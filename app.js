@@ -1,7 +1,7 @@
 // ==========================================
-// 1. STATE & STORAGE (Non-repeating Q&A)
+// 1. STATE & STORAGE (Bilingual + Non-repeating)
 // ==========================================
-const STORAGE_KEY = "cholo_biddut_progress_v1";
+const STORAGE_KEY = "cholo_biddut_progress_v2";
 
 let state = {
   filter: "all",
@@ -10,6 +10,8 @@ let state = {
   correctCount: 0,
   streak: 0,
   currentQuestion: null,
+  currentBankInfo: { en: "Bank status: ready", bn: "ব্যাংক স্ট্যাটাস: প্রস্তুত" },
+  selectedOption: null,
   answered: false,
   lang: "en"
 };
@@ -50,7 +52,7 @@ function updateStatsUI() {
 }
 
 // ==========================================
-// 2. INFINITE DYNAMIC QUESTION GENERATOR
+// 2. INFINITE BILINGUAL DYNAMIC GENERATOR
 // ==========================================
 function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -65,34 +67,40 @@ function shuffleArray(arr) {
   return copy;
 }
 
-function generateDynamicQuestion() {
-  const generators = [
-    // Dynamic 1: Ohm's Law Current Problem
+function generateDynamicQuestion(preferredCategory = "all") {
+  const elGenerators = [
+    // Dynamic Electronics 1: Ohm's Law Current
     () => {
       const rOptions = [10, 20, 25, 50, 100, 200, 250, 500];
       const R = rOptions[randInt(0, rOptions.length - 1)];
-      const I_mA = randInt(2, 40) * 10; // 20mA to 400mA
+      const I_mA = randInt(2, 40) * 10;
       const V = ((I_mA / 1000) * R).toFixed(2);
       const correctStr = `${I_mA} mA`;
-      const distractors = [
+      const opts = shuffleArray([
+        correctStr,
         `${I_mA * 2} mA`,
         `${Math.max(5, Math.round(I_mA / 2))} mA`,
-        `${(I_mA + 50)} mA`
-      ];
-      const opts = shuffleArray([correctStr, ...distractors]);
+        `${I_mA + 50} mA`
+      ]);
       return {
-        id: "dyn_" + Date.now(),
+        id: "dyn_el_" + Date.now(),
         category: "dynamic",
-        difficulty: "DYNAMIC MATH",
-        question: `A ${R} Ω resistor is connected across a ${V} V DC supply. How much current flows through the resistor?`,
+        difficulty: { en: "DYNAMIC ELECTRONICS", bn: "ডাইনামিক ইলেকট্রনিক্স" },
+        question: {
+          en: `A ${R} Ω resistor is connected across a ${V} V DC supply. How much current flows through the resistor?`,
+          bn: `একটি ${R} Ω রেজিস্টরকে ${V} V ডিসি সাপ্লাইয়ের সাথে যুক্ত করলে এর ভেতর দিয়ে কত কারেন্ট প্রবাহিত হবে?`
+        },
         code: "",
-        options: opts,
+        options: { en: opts, bn: opts },
         answer: opts.indexOf(correctStr),
-        explanation: `By Ohm's Law: I = V / R = ${V} V / ${R} Ω = ${(I_mA / 1000).toFixed(3)} A = ${I_mA} mA.`
+        explanation: {
+          en: `By Ohm's Law: I = V / R = ${V} V / ${R} Ω = ${(I_mA / 1000).toFixed(3)} A = ${I_mA} mA.`,
+          bn: `ওহমের সূত্র অনুযায়ী: I = V / R = ${V} V / ${R} Ω = ${(I_mA / 1000).toFixed(3)} A = ${I_mA} mA।`
+        }
       };
     },
 
-    // Dynamic 2: Voltage Divider Problem
+    // Dynamic Electronics 2: Voltage Divider
     () => {
       const Vin = [5, 9, 12, 15, 24][randInt(0, 4)];
       const R1 = [1, 2, 3, 4][randInt(0, 3)];
@@ -103,21 +111,31 @@ function generateDynamicQuestion() {
       const wrong2 = (Vin / 2).toFixed(2) + " V";
       const wrong3 = (Vin * 0.75).toFixed(2) + " V";
       const uniqueWrong = [...new Set([wrong1, wrong2, wrong3])].filter(x => x !== correctStr);
-      while (uniqueWrong.length < 3) uniqueWrong.push((parseFloat(Vout) + uniqueWrong.length + 1.1).toFixed(2) + " V");
+      while (uniqueWrong.length < 3) {
+        uniqueWrong.push((parseFloat(Vout) + uniqueWrong.length + 1.1).toFixed(2) + " V");
+      }
       const opts = shuffleArray([correctStr, ...uniqueWrong.slice(0, 3)]);
       return {
-        id: "dyn_" + Date.now(),
+        id: "dyn_el_" + Date.now(),
         category: "dynamic",
-        difficulty: "DYNAMIC MATH",
-        question: `In a voltage divider with Vin = ${Vin} V, R1 = ${R1} kΩ, and R2 = ${R2} kΩ, what is the output voltage across R2?`,
+        difficulty: { en: "DYNAMIC ELECTRONICS", bn: "ডাইনামিক ইলেকট্রনিক্স" },
+        question: {
+          en: `In a voltage divider with Vin = ${Vin} V, R1 = ${R1} kΩ, and R2 = ${R2} kΩ, what is the output voltage across R2?`,
+          bn: `একটি ভোল্টেজ ডিভাইডার সার্কিটে Vin = ${Vin} V, R1 = ${R1} kΩ এবং R2 = ${R2} kΩ হলে R2-এর আড়াআড়িতে আউটপুট ভোল্টেজ (Vout) কত হবে?`
+        },
         code: "",
-        options: opts,
+        options: { en: opts, bn: opts },
         answer: opts.indexOf(correctStr),
-        explanation: `Vout = Vin × [R2 / (R1 + R2)] = ${Vin} × [${R2} / (${R1} + ${R2})] = ${Vout} V.`
+        explanation: {
+          en: `Vout = Vin × [R2 / (R1 + R2)] = ${Vin} × [${R2} / (${R1} + ${R2})] = ${Vout} V.`,
+          bn: `সূত্র: Vout = Vin × [R2 / (R1 + R2)] = ${Vin} × [${R2} / (${R1} + ${R2})] = ${Vout} V।`
+        }
       };
-    },
+    }
+  ];
 
-    // Dynamic 3: C/C++ Loop Output Problem
+  const cppGenerators = [
+    // Dynamic C++ Loop Output
     () => {
       const start = randInt(1, 3);
       const end = randInt(5, 8);
@@ -134,58 +152,85 @@ function generateDynamicQuestion() {
         `${total + step + 2}`
       ]);
       return {
-        id: "dyn_" + Date.now(),
+        id: "dyn_cpp_" + Date.now(),
         category: "dynamic",
-        difficulty: "DYNAMIC C++",
-        question: "Predict the exact output printed by this C++ snippet:",
+        difficulty: { en: "DYNAMIC C++", bn: "ডাইনামিক C++" },
+        question: {
+          en: "Predict the exact output printed by this C++ snippet:",
+          bn: "নিচের C++ কোডটি রান করলে আউটপুটে কত প্রিন্ট হবে?"
+        },
         code: `int total = 0;\nfor (int i = ${start}; i &lt; ${end}; i += ${step}) {\n    total += i;\n}\ncout &lt;&lt; total;`,
-        options: opts,
+        options: { en: opts, bn: opts },
         answer: opts.indexOf(correctStr),
-        explanation: `The loop starts at i = ${start}, increments by ${step} while i < ${end}, and adds each value of i into 'total', resulting in ${total}.`
-      };
-    },
-
-    // Dynamic 4: C/C++ Bitwise & Modulo Problem
-    () => {
-      const a = randInt(6, 15);
-      const mask = [1, 3, 7][randInt(0, 2)];
-      const res = a & mask;
-      const correctStr = `${res}`;
-      const opts = shuffleArray([
-        `${res}`,
-        `${a | mask}`,
-        `${a ^ mask}`,
-        `${res + 2}`
-      ]);
-      return {
-        id: "dyn_" + Date.now(),
-        category: "dynamic",
-        difficulty: "DYNAMIC C",
-        question: "What is the result of this bitwise AND (&) operation in C?",
-        code: `int a = ${a};\nint result = a &amp; ${mask};\nprintf("%d", result);`,
-        options: opts,
-        answer: opts.indexOf(correctStr),
-        explanation: `Bitwise AND (&) keeps only the bits that are 1 in both numbers: ${a} (${a.toString(2)}) & ${mask} (${mask.toString(2)}) = ${res} (${res.toString(2)}).`
+        explanation: {
+          en: `The loop starts at i = ${start}, increments by ${step} while i < ${end}, and adds each value of i into 'total', giving ${total}.`,
+          bn: `লুপটি i = ${start} থেকে শুরু হয়ে i < ${end} পর্যন্ত প্রতিবার ${step} করে বাড়ে এবং total-এর সাথে যোগ হয়ে ফলাফল ${total} দেয়।`
+        }
       };
     }
   ];
 
-  const chosen = generators[randInt(0, generators.length - 1)];
+  const pyGenerators = [
+    // Dynamic Python Loop & Modulo
+    () => {
+      const limit = randInt(5, 9);
+      const mult = randInt(2, 4);
+      let ans = 0;
+      for (let n = 1; n <= limit; n++) {
+        if (n % 2 === 0) ans += n * mult;
+      }
+      const correctStr = `${ans}`;
+      const opts = shuffleArray([
+        `${ans}`,
+        `${ans + mult}`,
+        `${Math.max(2, ans - mult * 2)}`,
+        `${limit * mult}`
+      ]);
+      return {
+        id: "dyn_py_" + Date.now(),
+        category: "dynamic",
+        difficulty: { en: "DYNAMIC PYTHON", bn: "ডাইনামিক PYTHON" },
+        question: {
+          en: "What will be the output of this Python code?",
+          bn: "নিচের Python কোডটির আউটপুট কত হবে?"
+        },
+        code: `ans = 0\nfor n in range(1, ${limit + 1}):\n    if n % 2 == 0:\n        ans += n * ${mult}\nprint(ans)`,
+        options: { en: opts, bn: opts },
+        answer: opts.indexOf(correctStr),
+        explanation: {
+          en: `The loop checks numbers from 1 to ${limit}. For each even number (n % 2 == 0), it adds (n × ${mult}) to 'ans', resulting in ${ans}.`,
+          bn: `লুপটি 1 থেকে ${limit} পর্যন্ত প্রতিটি জোড় সংখ্যাকে (n % 2 == 0) ${mult} দিয়ে গুণ করে ans-এর সাথে যোগ করে, যার মোট মান ${ans}।`
+        }
+      };
+    }
+  ];
+
+  let pool = [...elGenerators, ...cppGenerators, ...pyGenerators];
+  if (preferredCategory === "electronics") pool = elGenerators;
+  else if (preferredCategory === "cpp") pool = cppGenerators;
+  else if (preferredCategory === "python") pool = pyGenerators;
+
+  const chosen = pool[randInt(0, pool.length - 1)];
   return chosen();
 }
 
 // ==========================================
-// 3. QUESTION SELECTION & RENDERING
+// 3. QUESTION SELECTION & BILINGUAL RENDERING
 // ==========================================
 function pickNextQuestion() {
   state.answered = false;
+  state.selectedOption = null;
   document.getElementById("explanationBox").classList.add("hidden");
 
-  // If user selected Dynamic filter OR 35% chance on "all" filter
-  if (state.filter === "dynamic" || (state.filter === "all" && Math.random() < 0.35)) {
-    const dynQ = generateDynamicQuestion();
+  // Trigger dynamic question on Dynamic tab OR 30% chance in other tabs
+  if (state.filter === "dynamic" || Math.random() < 0.3) {
+    const dynQ = generateDynamicQuestion(state.filter);
     state.currentQuestion = dynQ;
-    renderQuestion(dynQ, "Infinite Generator Active (Brand-new problem)");
+    state.currentBankInfo = {
+      en: "Infinite Generator Active (Brand-new problem)",
+      bn: "অসীম জেনারেটর চালু (সম্পূর্ণ নতুন অঙ্ক/কোড)"
+    };
+    renderQuestion();
     return;
   }
 
@@ -195,7 +240,6 @@ function pickNextQuestion() {
 
   let unseen = pool.filter(q => !state.solvedIds.includes(q.id));
 
-  // If all questions in this category were solved, recycle the category pool
   if (unseen.length === 0) {
     const poolIds = pool.map(q => q.id);
     state.solvedIds = state.solvedIds.filter(id => !poolIds.includes(id));
@@ -208,17 +252,22 @@ function pickNextQuestion() {
   state.currentQuestion = selected;
 
   const remaining = unseen.length - 1;
-  renderQuestion(
-    selected,
-    `Curated Bank: ${pool.length} questions (${remaining} unseen left in cycle)`
-  );
+  state.currentBankInfo = {
+    en: `Curated Bank: ${pool.length} questions (${remaining} unseen left in cycle)`,
+    bn: `প্রশ্নব্যাংক: মোট ${pool.length}টি প্রশ্ন (এই সাইকেলে আরও ${remaining}টি নতুন প্রশ্ন বাকি)`
+  };
+  renderQuestion();
 }
 
-function renderQuestion(q, bankStatusText) {
+function renderQuestion() {
+  const q = state.currentQuestion;
+  if (!q) return;
+  const lang = state.lang;
+
   document.getElementById("qBadge").textContent = `${q.id.toUpperCase()} // ${q.category.toUpperCase()}`;
-  document.getElementById("qDifficulty").textContent = q.difficulty;
-  document.getElementById("qText").textContent = q.question;
-  document.getElementById("bankInfo").textContent = bankStatusText;
+  document.getElementById("qDifficulty").textContent = q.difficulty[lang] || q.difficulty.en;
+  document.getElementById("qText").textContent = q.question[lang] || q.question.en;
+  document.getElementById("bankInfo").textContent = state.currentBankInfo[lang];
 
   const codeBox = document.getElementById("qCodeBox");
   const codeEl = document.getElementById("qCode");
@@ -232,21 +281,43 @@ function renderQuestion(q, bankStatusText) {
   const optionsGrid = document.getElementById("optionsGrid");
   optionsGrid.innerHTML = "";
   const letters = ["A", "B", "C", "D"];
+  const opts = q.options[lang] || q.options.en;
 
-  q.options.forEach((optText, idx) => {
+  opts.forEach((optText, idx) => {
     const btn = document.createElement("button");
     btn.className = "option-btn";
     btn.innerHTML = `<span class="opt-key">${letters[idx]}.</span><span>${optText}</span>`;
-    btn.onclick = () => handleAnswer(idx, btn);
+
+    if (state.answered) {
+      btn.disabled = true;
+      if (idx === q.answer) btn.classList.add("correct");
+      if (idx === state.selectedOption && idx !== q.answer) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => handleAnswer(idx, btn);
+    }
+
     optionsGrid.appendChild(btn);
   });
+
+  if (state.answered) {
+    const isCorrect = state.selectedOption === q.answer;
+    const expStatus = document.getElementById("expStatus");
+    expStatus.textContent = isCorrect
+      ? lang === "bn" ? "✓ সঠিক উত্তর!" : "✓ CORRECT"
+      : lang === "bn" ? "✕ ভুল উত্তর" : "✕ INCORRECT";
+    expStatus.style.color = isCorrect ? "var(--success)" : "var(--danger)";
+    document.getElementById("expText").textContent = q.explanation[lang] || q.explanation.en;
+    document.getElementById("explanationBox").classList.remove("hidden");
+  }
 }
 
 function handleAnswer(selectedIndex, clickedBtn) {
   if (state.answered) return;
   state.answered = true;
+  state.selectedOption = selectedIndex;
 
   const q = state.currentQuestion;
+  const lang = state.lang;
   const allButtons = document.querySelectorAll(".option-btn");
   allButtons.forEach(b => (b.disabled = true));
 
@@ -257,12 +328,12 @@ function handleAnswer(selectedIndex, clickedBtn) {
   if (isCorrect) {
     state.correctCount++;
     state.streak++;
-    expStatus.textContent = "✓ CORRECT";
+    expStatus.textContent = lang === "bn" ? "✓ সঠিক উত্তর!" : "✓ CORRECT";
     expStatus.style.color = "var(--success)";
   } else {
     clickedBtn.classList.add("wrong");
     state.streak = 0;
-    expStatus.textContent = "✕ INCORRECT";
+    expStatus.textContent = lang === "bn" ? "✕ ভুল উত্তর" : "✕ INCORRECT";
     expStatus.style.color = "var(--danger)";
   }
 
@@ -274,7 +345,7 @@ function handleAnswer(selectedIndex, clickedBtn) {
   saveProgress();
   updateStatsUI();
 
-  document.getElementById("expText").textContent = q.explanation;
+  document.getElementById("expText").textContent = q.explanation[lang] || q.explanation.en;
   document.getElementById("explanationBox").classList.remove("hidden");
 }
 
@@ -283,7 +354,8 @@ function handleAnswer(selectedIndex, clickedBtn) {
 // ==========================================
 function clearInputs(ids, resultId) {
   ids.forEach(id => (document.getElementById(id).value = ""));
-  document.getElementById(resultId).textContent = "Cleared. Enter new values.";
+  document.getElementById(resultId).textContent =
+    state.lang === "bn" ? "মুছে ফেলা হয়েছে। নতুন মান দিন।" : "Cleared. Enter new values.";
 }
 
 function calcOhmsLaw() {
@@ -309,7 +381,10 @@ function calcOhmsLaw() {
     const p = calcV * i;
     out.textContent = `V = ${calcV.toFixed(2)} V | Power P = ${p.toFixed(2)} W`;
   } else {
-    out.textContent = "Please enter any 2 valid non-zero values.";
+    out.textContent =
+      state.lang === "bn"
+        ? "যেকোনো ২টি সঠিক মান ইনপুট দিন।"
+        : "Please enter any 2 valid non-zero values.";
   }
 }
 
@@ -324,7 +399,10 @@ function calcLedResistor() {
     return;
   }
   if (vs <= vf) {
-    out.textContent = "Supply voltage Vs must be greater than LED Vf!";
+    out.textContent =
+      state.lang === "bn"
+        ? "সাপ্লাই ভোল্টেজ Vs অবশ্যই LED Vf-এর চেয়ে বেশি হতে হবে!"
+        : "Supply voltage Vs must be greater than LED Vf!";
     return;
   }
 
@@ -402,7 +480,7 @@ function calcTransformer() {
 }
 
 // ==========================================
-// 5. EVENT LISTENERS (Filters, Theme, Language)
+// 5. EVENT LISTENERS (Filters, Mobile Menu, Theme, Language)
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
   loadProgress();
@@ -432,6 +510,26 @@ document.addEventListener("DOMContentLoaded", () => {
     pickNextQuestion();
   });
 
+  // Mobile Menu Drawer Toggle
+  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+  const mobileNav = document.getElementById("mobileNav");
+  const menuIcon = document.getElementById("menuIcon");
+
+  mobileMenuBtn.addEventListener("click", () => {
+    const isHidden = mobileNav.classList.toggle("hidden");
+    menuIcon.textContent = isHidden ? "☰" : "✕";
+    mobileMenuBtn.setAttribute("aria-expanded", String(!isHidden));
+  });
+
+  // Close mobile drawer when any mobile link is clicked
+  document.querySelectorAll(".mobile-link").forEach(link => {
+    link.addEventListener("click", () => {
+      mobileNav.classList.add("hidden");
+      menuIcon.textContent = "☰";
+      mobileMenuBtn.setAttribute("aria-expanded", "false");
+    });
+  });
+
   // Dark / Light Theme toggle
   const themeToggle = document.getElementById("themeToggle");
   const themeIcon = document.getElementById("themeIcon");
@@ -442,14 +540,17 @@ document.addEventListener("DOMContentLoaded", () => {
     themeIcon.textContent = isDark ? "☾" : "☀";
   });
 
-  // English / বাংলা toggle
+  // English / বাংলা Language toggle (Translates UI + Current Question)
   const langToggle = document.getElementById("langToggle");
   langToggle.addEventListener("click", () => {
     state.lang = state.lang === "en" ? "bn" : "en";
-    langToggle.textContent = state.lang === "en" ? "বাংলা" : "EN";
+    langToggle.textContent = state.lang === "en" ? "🌐 বাংলা" : "🌐 EN";
 
     document.querySelectorAll("[data-en]").forEach(el => {
       el.textContent = el.getAttribute(`data-${state.lang}`);
     });
+
+    // Re-render current question immediately in the selected language
+    renderQuestion();
   });
 });
