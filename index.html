@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cholo Biddut | Electronics & C/C++ Interactive Lab</title>
+  <link rel="icon" type="image/png" href="CholoBiddut.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient Orange Glow -->
+  <div class="ambient-glow glow-top"></div>
+
+  <!-- Sticky Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand-logo">
+        <img src="CholoBiddut.png" alt="Cholo Biddut Logo" />
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#home" class="active" data-en="Home" data-bn="হোম">Home</a>
+        <a href="#qa-arena" data-en="Q&A Arena" data-bn="প্রশ্নোত্তর">Q&amp;A Arena</a>
+        <a href="#calculators" data-en="Calculators" data-bn="ক্যালকুলেটর">Calculators</a>
+        <a href="#about" data-en="About" data-bn="সম্পর্কে">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="langToggle" class="pill-btn" title="Switch Language">বাংলা</button>
+        <button id="themeToggle" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">
+          <span id="themeIcon">☀</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="home" class="hero">
+    <div class="container hero-grid">
+      <div class="hero-left">
+        <div class="status-badge">
+          <span class="pulse-dot"></span>
+          <span class="mono" data-en="INTERACTIVE ELECTRONICS & C/C++ LAB" data-bn="ইলেকট্রনিক্স ও C/C++ প্র্যাকটিস ল্যাব">INTERACTIVE ELECTRONICS &amp; C/C++ LAB</span>
+        </div>
+
+        <p class="mono hero-tags">// ELECTRONICS • C / C++ • ELECTRICAL MATH</p>
+
+        <h1 class="hero-title">
+          <span data-en="PRACTICE." data-bn="শিখুন.">PRACTICE.</span><br />
+          <span data-en="CALCULATE." data-bn="হিসাব করুন.">CALCULATE.</span><br />
+          <span class="accent" data-en="MASTER." data-bn="দক্ষ হোন.">MASTER.</span>
+        </h1>
+
+        <p class="hero-desc" data-en="Test your Electronics and C/C++ programming skills with non-repeating random questions, infinite dynamic problems, and instant electrical circuit calculators."
+           data-bn="ইলেকট্রনিক্স এবং C/C++ প্রোগ্রামিংয়ের র‍্যান্ডম প্রশ্নোত্তর প্র্যাকটিস করুন এবং ইলেকট্রিক্যাল সার্কিটের যেকোনো অঙ্ক মুহূর্তেই সমাধান করুন।">
+          Test your Electronics and C/C++ programming skills with non-repeating random questions, infinite dynamic problems, and instant electrical circuit calculators.
+        </p>
+
+        <div class="hero-cta">
+          <a href="#qa-arena" class="btn-primary" data-en="Start Q&A Challenge →" data-bn="প্রশ্নোত্তর শুরু করুন →">Start Q&amp;A Challenge →</a>
+          <a href="#calculators" class="btn-outline" data-en="Open Calculators" data-bn="ক্যালকুলেটর দেখুন">Open Calculators</a>
+        </div>
+      </div>
+
+      <!-- Terminal Status Box (Matching your Video Style) -->
+      <div class="hero-right">
+        <div class="terminal-card">
+          <div class="terminal-header">
+            <div class="dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <span class="mono terminal-title">cholo_biddut://lab</span>
+          </div>
+          <div class="terminal-body mono">
+            <p class="cmd">&gt; system.init()</p>
+            <p class="ok">[✓] Electronics Q&amp;A module loaded</p>
+            <p class="ok">[✓] C / C++ code engine loaded</p>
+            <p class="ok">[✓] Infinite math generator ready</p>
+            <p class="ok">[✓] 6 Electrical calculators online</p>
+            <p class="cmd">&gt; system.status</p>
+            <p class="status-ready">ONLINE // READY FOR EXPERIMENT<span class="cursor">_</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 01: Random Q&A Arena -->
+  <section id="qa-arena" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="mono section-index">01 / Q&amp;A ARENA</span>
+        <h2 class="section-title">
+          <span data-en="Test." data-bn="প্রশ্ন.">Test.</span>
+          <span class="accent" data-en="Learn." data-bn="উত্তর.">Learn.</span>
+        </h2>
+        <p class="section-sub" data-en="Curated theory questions + unlimited auto-generated Electronics math & C/C++ output challenges."
+           data-bn="বাছাইকৃত থিওরি প্রশ্ন এবং অসীম ডাইনামিক ইলেকট্রনিক্স ম্যাথ ও C/C++ আউটপুট চ্যালেঞ্জ।">
+          Curated theory questions + unlimited auto-generated Electronics math &amp; C/C++ output challenges.
+        </p>
+      </div>
+
+      <!-- Filter Pills & Stats -->
+      <div class="toolbar">
+        <div class="filter-group" id="qaFilters">
+          <button class="filter-pill active" data-filter="all">All Mix</button>
+          <button class="filter-pill" data-filter="electronics">Electronics</button>
+          <button class="filter-pill" data-filter="cpp">C / C++</button>
+          <button class="filter-pill" data-filter="dynamic">⚡ Infinite Dynamic</button>
+        </div>
+
+        <div class="stats-bar mono">
+          <span>SOLVED: <strong id="statSolved" class="accent">0</strong></span>
+          <span>CORRECT: <strong id="statCorrect" class="accent">0</strong></span>
+          <span>STREAK: <strong id="statStreak" class="accent">0</strong></span>
+          <button id="resetProgressBtn" class="mini-reset" title="Reset Solved History">Reset</button>
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div class="qa-card" id="qaCard">
+        <div class="qa-top mono">
+          <span id="qBadge" class="q-tag">QUESTION_001 // ELECTRONICS</span>
+          <span id="qDifficulty" class="q-diff">BASIC</span>
+        </div>
+
+        <h3 id="qText" class="q-text">Loading question...</h3>
+
+        <pre id="qCodeBox" class="code-snippet hidden"><code id="qCode"></code></pre>
+
+        <div id="optionsGrid" class="options-grid">
+          <!-- Options injected by JS -->
+        </div>
+
+        <div id="explanationBox" class="explanation-box hidden">
+          <div class="exp-header mono">
+            <span id="expStatus">✓ CORRECT</span>
+            <span>// EXPLANATION</span>
+          </div>
+          <p id="expText"></p>
+        </div>
+
+        <div class="qa-footer">
+          <span class="mono bank-info" id="bankInfo">Bank status: ready</span>
+          <button id="nextQuestionBtn" class="btn-primary">Next Random Question →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 02: Electrical & Electronics Calculators -->
+  <section id="calculators" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="mono section-index">02 / ENGINEERING LAB</span>
+        <h2 class="section-title">
+          <span data-en="Circuit" data-bn="সার্কিট">Circuit</span>
+          <span class="accent" data-en="Calculators." data-bn="ক্যালকুলেটর.">Calculators.</span>
+        </h2>
+        <p class="section-sub" data-en="Instant formulas and component sizing tools for daily electronics and electrical math."
+           data-bn="দৈনন্দিন ইলেকট্রনিক্স এবং ইলেকট্রিক্যাল অঙ্ক সমাধানের জন্য তাৎক্ষণিক ক্যালকুলেটর।">
+          Instant formulas and component sizing tools for daily electronics and electrical math.
+        </p>
+      </div>
+
+      <div class="calc-grid">
+        <!-- Calculator 1: Ohm's Law & Power -->
+        <div class="calc-card">
+          <div class="calc-head mono">
+            <span>CALC_01 // OHM'S LAW</span>
+            <span class="accent">V = I × R</span>
+          </div>
+          <h3>Ohm's Law &amp; Power</h3>
+          <p class="calc-note">Enter any <strong>2 values</strong> and click Calculate.</p>
+          <div class="input-row">
+            <label>Voltage (V)</label>
+            <input type="number" id="ohmV" placeholder="e.g. 12" step="any" />
+          </div>
+          <div class="input-row">
+            <label>Current (A)</label>
+            <input type="number" id="ohmI" placeholder="e.g. 0.5" step="any" />
+          </div>
+          <div class="input-row">
+            <label>Resistance (Ω)</label>
+            <input type="number" id="ohmR" placeholder="e.g. 24" step="any" />
+          </div>
+          <div class="calc-actions">
+            <button class="btn-calc" onclick="calcOhmsLaw()">Calculate</button>
+            <button class="btn-clear" onclick="clearInputs(['ohmV','ohmI','ohmR'], 'ohmResult')">Clear</button>
+          </div>
+          <div id="ohmResult" class="calc-result mono">Result will appear here...</div>
+        </div>
+
+        <!-- Calculator 2: LED Series Resistor -->
+        <div class="calc-card">
+          <div class="calc-head mono">
+            <span>CALC_02 // LED DRIVER</span>
+            <span class="accent">R = (Vs - Vf) / If</span>
+          </div>
+          <h3>LED Current-Limiting Resistor</h3>
+          <p class="calc-note">Protect your LED from burning out.</p>
+          <div class="input-row">
+            <label>Supply Voltage Vs (V)</label>
+            <input type="number" id="ledVs" value="5" step="any" />
+          </div>
+          <div class="input-row">
+            <label>LED Forward Vf (V)</label>
+            <select id="ledPreset" onchange="document.getElementById('ledVf').value = this.value">
+              <option value="2.0">Red / Yellow (~2.0V)</option>
+              <option value="2.2">Green Standard (~2.2V)</option>
+              <option value="3.2" selected>Blue / White (~3.2V)</option>
+              <option value="1.2">IR LED (~1.2V)</option>
+            </select>
+          </div>
+          <div class="input-row">
+            <label>Custom Vf (V) &amp; If (mA)</label>
+            <div class="dual-input">
+              <input type="number" id="ledVf" value="3.2" step="any" title="Forward Voltage (V)" />
+              <input type="number" id="ledIf" value="20" step="any" title="Forward Current (mA)" />
+            </div>
+          </div>
+          <div class="calc-actions">
+            <button class="btn-calc" onclick="calcLedResistor()">Calculate</button>
+          </div>
+          <div id="ledResult" class="calc-result mono">5V, 3.2V LED, 20mA → R = 90 Ω (Use 100 Ω)</div>
+        </div>
+
+        <!-- Calculator 3: Voltage Divider -->
+        <div class="calc-card">
+          <div class="calc-head mono">
+            <span>CALC_03 // ANALOG</span>
+            <span class="accent">Vout = Vin·R2/(R1+R2)</span>
+          </div>
+          <h3>Voltage Divider</h3>
+          <p class="calc-note">Step down sensor signals (e.g. 5V to 3.3V).</p>
+          <div class="input-row">
+            <label>Input Voltage Vin (V)</label>
+            <input type="number" id="vdVin" value="5" step="any" />
+          </div>
+          <div class="input-row">
+            <label>Resistor R1 (Ω)</label>
+            <input type="number" id="vdR1" value="1000" step="any" />
+          </div>
+          <div class="input-row">
+            <label>Resistor R2 (Ω)</label>
+            <input type="number" id="vdR2" value="2000" step="any" />
+          </div>
+          <div class="calc-actions">
+            <button class="btn-calc" onclick="calcVoltageDivider()">Calculate</button>
+          </div>
+          <div id="vdResult" class="calc-result mono">Vout = 3.33 V | Current = 1.67 mA</div>
+        </div>
+
+        <!-- Calculator 4: Series & Parallel Resistors -->
+        <div class="calc-card">
+          <div class="calc-head mono">
+            <span>CALC_04 // NETWORK</span>
+            <span class="accent">Rs &amp; Rp</span>
+          </div>
+          <h3>Series &amp; Parallel Resistors</h3>
+          <p class="calc-note">Enter resistor values in Ohms separated by commas.</p>
+          <div class="input-row">
+            <label>Resistors (Ω)</label>
+            <input type="text" id="resList" value="100, 220, 330" placeholder="e.g. 100, 220, 470" />
+          </div>
+          <div class="calc-actions">
+            <button class="btn-calc" onclick="calcResistorNetwork()">Calculate</button>
+          </div>
+          <div id="resNetResult" class="calc-result mono">Series: 650.00 Ω | Parallel: 56.90 Ω</div>
+        </div>
+
+        <!-- Calculator 5: 555 Timer Astable -->
+        <div class="calc-card">
+          <div class="calc-head mono">
+            <span>CALC_05 // OSCILLATOR</span>
+            <span class="accent">f = 1.44 / ((R1+2R2)C)</span>
+          </div>
+          <h3>IC 555 Astable Timer</h3>
+          <p class="calc-note">Calculate PWM frequency and duty cycle.</p>
+          <div class="input-row">
+            <label>R1 (kΩ) &amp; R2 (kΩ)</label>
+            <div class="dual-input">
+              <input type="number" id="t555R1" value="1" step="any" placeholder="R1 (kΩ)" />
+              <input type="number" id="t555R2" value="10" step="any" placeholder="R2 (kΩ)" />
+            </div>
+          </div>
+          <div class="input-row">
+            <label>Capacitor C (μF)</label>
+            <input type="number" id="t555C" value="10" step="any" />
+          </div>
+          <div class="calc-actions">
+            <button class="btn-calc" onclick="calc555Timer()">Calculate</button>
+          </div>
+          <div id="t555Result" class="calc-result mono">Freq: 6.86 Hz | Duty: 52.38%</div>
+        </div>
+
+        <!-- Calculator 6: Transformer & AC Power -->
+        <div class="calc-card">
+          <div class="calc-head mono">
+            <span>CALC_06 // ELECTRICAL</span>
+            <span class="accent">Vp/Vs = Np/Ns</span>
+          </div>
+          <h3>Transformer Ratio &amp; AC Power</h3>
+          <p class="calc-note">Calculate Secondary Voltage, Current &amp; VA rating.</p>
+          <div class="input-row">
+            <label>Primary Vp (V) &amp; Secondary Vs (V)</label>
+            <div class="dual-input">
+              <input type="number" id="trVp" value="220" step="any" placeholder="Vp (V)" />
+              <input type="number" id="trVs" value="12" step="any" placeholder="Vs (V)" />
+            </div>
+          </div>
+          <div class="input-row">
+            <label>Secondary Load Current Is (A)</label>
+            <input type="number" id="trIs" value="2" step="any" />
+          </div>
+          <div class="calc-actions">
+            <button class="btn-calc" onclick="calcTransformer()">Calculate</button>
+          </div>
+          <div id="trResult" class="calc-result mono">Turns Ratio: 18.33:1 | Ip: 0.109 A | Power: 24 VA</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="section about-section">
+    <div class="container about-grid">
+      <div>
+        <span class="mono section-index">03 / ABOUT CHOLO BIDDUT</span>
+        <h2 class="section-title">
+          <span data-en="Making Technology" data-bn="প্রযুক্তিকে করি">Making Technology</span><br />
+          <span class="accent" data-en="Understandable." data-bn="সহজবোধ্য।">Understandable.</span>
+        </h2>
+        <p class="about-text" data-en="Cholo Biddut is a practical learning platform focused on Electronics, C/C++ Programming, Arduino/ESP32, and Electrical Engineering fundamentals—built to explain why components work and how circuits behave in real life."
+           data-bn="চলো বিদ্যুৎ হলো ইলেকট্রনিক্স, C/C++ প্রোগ্রামিং, Arduino/ESP32 এবং ইলেকট্রিক্যাল ইঞ্জিনিয়ারিং শেখার একটি সহজ প্ল্যাটফর্ম—যেখানে প্রতিটি কম্পোনেন্ট কেন ব্যবহার করা হয় এবং কীভাবে কাজ করে তা সহজ ভাষায় তুলে ধরা হয়।">
+          Cholo Biddut is a practical learning platform focused on Electronics, C/C++ Programming, Arduino/ESP32, and Electrical Engineering fundamentals—built to explain why components work and how circuits behave in real life.
+        </p>
+      </div>
+
+      <div class="json-card mono">
+        <pre>{
+  <span class="key">"platform"</span>: <span class="str">"Cholo Biddut"</span>,
+  <span class="key">"focus"</span>: [
+    <span class="str">"Electronics"</span>,
+    <span class="str">"C / C++ Programming"</span>,
+    <span class="str">"Electrical Math"</span>,
+    <span class="str">"Embedded Systems"</span>
+  ],
+  <span class="key">"hosting"</span>: <span class="str">"GitHub Pages (Static + Dynamic JS)"</span>,
+  <span class="key">"mission"</span>: <span class="str">"Build. Learn. Experiment."</span>
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <img src="CholoBiddut.png" alt="Cholo Biddut" class="footer-logo" />
+      <p class="mono footer-tags">Electronics • C/C++ • Electrical Math • Engineering Lab</p>
+      <p class="copyright">© 2026-27 Cholo Biddut. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
