@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Admin Panel | Cholo Biddut Lab</title>
+  <title>Admin Command Center | Cholo Biddut Lab</title>
   <link rel="icon" type="image/png" href="CholoBiddut.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,122 +13,113 @@
     .admin-wrap {
       position: relative;
       z-index: 1;
-      padding: 44px 0 72px;
+      padding: 36px 0 72px;
     }
-
-    .gate-card,
-    .admin-card {
+    .gate-card, .admin-card {
       background: var(--bg-card);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border-color);
       border-radius: 16px;
-      padding: 28px;
-      margin-bottom: 28px;
+      padding: 26px;
+      margin-bottom: 24px;
     }
-
     .gate-card {
       max-width: 520px;
       margin: 40px auto;
       text-align: center;
     }
-
-    .gate-card h2 {
-      margin: 10px 0 12px;
-      font-size: 1.65rem;
-    }
-
-    .gate-card p {
-      color: var(--text-muted);
-      margin-bottom: 22px;
-    }
-
-    .admin-header-bar {
+    .admin-tabs {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 24px;
+      gap: 8px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 14px;
     }
-
+    .admin-tab-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 9px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .admin-tab-btn.active, .admin-tab-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text-main);
+    }
+    .pending-badge {
+      background: var(--accent);
+      color: #050505;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.74rem;
+      margin-left: 5px;
+    }
     .form-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      gap: 14px;
     }
-
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
     .field-group {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-
     .field-group label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       font-weight: 600;
       color: var(--text-muted);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
-
-    .field-group input,
-    .field-group select,
-    .field-group textarea {
+    .field-group input, .field-group select, .field-group textarea {
       width: 100%;
       background: var(--bg-input);
       color: var(--text-main);
       border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 11px 13px;
+      border-radius: 9px;
+      padding: 10px 12px;
       font-family: var(--font-sans);
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       outline: none;
-      transition: border-color 0.2s;
     }
-
     .field-group textarea {
-      min-height: 92px;
+      min-height: 84px;
       resize: vertical;
-      line-height: 1.5;
     }
-
     .field-group textarea.code-input {
       font-family: var(--font-mono);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       min-height: 110px;
     }
-
-    .field-group input:focus,
-    .field-group select:focus,
-    .field-group textarea:focus {
+    .field-group input:focus, .field-group select:focus, .field-group textarea:focus {
       border-color: var(--accent);
     }
-
     .options-editor {
       background: rgba(6, 9, 19, 0.55);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
-
-    .options-editor-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
     .opt-pair-row {
       display: grid;
-      grid-template-columns: 36px 1fr 1fr;
+      grid-template-columns: 34px 1fr 1fr;
       gap: 10px;
       align-items: center;
       margin-bottom: 10px;
     }
-
     .opt-letter-badge {
-      height: 38px;
+      height: 36px;
       border-radius: 8px;
       background: var(--accent-soft);
       color: var(--accent);
@@ -138,32 +129,11 @@
       align-items: center;
       justify-content: center;
     }
-
-    .status-banner {
-      padding: 12px 16px;
-      border-radius: 10px;
-      margin-top: 16px;
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-
-    .status-banner.ok {
-      background: rgba(34, 197, 94, 0.15);
-      border: 1px solid var(--success);
-      color: var(--success);
-    }
-
-    .status-banner.err {
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid var(--danger);
-      color: var(--danger);
-    }
-
     .q-list-item {
       background: var(--bg-input);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 16px 18px;
+      padding: 15px 17px;
       margin-bottom: 12px;
       display: flex;
       flex-wrap: wrap;
@@ -171,53 +141,50 @@
       align-items: flex-start;
       gap: 14px;
     }
-
     .q-list-meta {
       font-size: 0.76rem;
       color: var(--accent);
-      margin-bottom: 5px;
-    }
-
-    .q-list-title {
-      font-weight: 700;
-      font-size: 1rem;
       margin-bottom: 4px;
     }
-
-    .q-list-bn {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-
     .btn-delete {
       background: rgba(239, 68, 68, 0.14);
       color: #f87171;
       border: 1px solid rgba(239, 68, 68, 0.45);
       border-radius: 8px;
-      padding: 7px 14px;
+      padding: 6px 13px;
       font-family: var(--font-mono);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      flex-shrink: 0;
     }
-
     .btn-delete:hover {
       background: var(--danger);
-      color: #ffffff;
+      color: #fff;
     }
-
+    .btn-approve {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      border-radius: 8px;
+      padding: 6px 13px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-approve:hover {
+      background: var(--success);
+      color: #050505;
+    }
+    .pin-builder-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.3fr 38px;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
     @media (max-width: 768px) {
-      .form-grid-2 {
+      .form-grid-2, .form-grid-3, .opt-pair-row, .pin-builder-row {
         grid-template-columns: 1fr;
-      }
-      .opt-pair-row {
-        grid-template-columns: 1fr;
-        padding-bottom: 12px;
-        border-bottom: 1px dashed var(--border-color);
-      }
-      .opt-letter-badge {
-        width: 44px;
       }
     }
   </style>
@@ -225,8 +192,8 @@
 <body>
   <div class="bg-grid-dots" aria-hidden="true"></div>
   <div class="ambient-glow glow-orange" aria-hidden="true"></div>
+  <div id="toastContainer" class="toast-container"></div>
 
-  <!-- Navbar -->
   <header class="navbar">
     <div class="container nav-inner">
       <a href="index.html" class="brand-logo" aria-label="Back to Cholo Biddut">
@@ -241,161 +208,307 @@
 
   <main class="admin-wrap">
     <div class="container">
-      <!-- State 1: Checking Auth -->
+      <!-- Auth States -->
       <div id="loadingBox" class="gate-card">
         <span class="mono section-index">SECURITY CHECK</span>
         <h2>Verifying Admin Session...</h2>
-        <p class="mono">Please wait a moment.</p>
       </div>
 
-      <!-- State 2: Not Logged In -->
       <div id="loginBox" class="gate-card hidden">
         <span class="mono section-index">ADMIN AUTHENTICATION</span>
-        <h2>Cholo Biddut <span class="accent">Admin Panel</span></h2>
-        <p>Sign in with your authorized Admin Gmail account to add or manage live Q&amp;A questions.</p>
+        <h2>Cholo Biddut <span class="accent">Command Center</span></h2>
+        <p style="color:var(--text-muted); margin:12px 0 20px;">Sign in with your authorized Admin Gmail account.</p>
         <button id="adminLoginBtn" class="google-login-btn" style="margin:0 auto;">
-          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.3 0 10.1 0 12s.6 3.7 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
           <span>Sign in with Admin Google Account</span>
         </button>
       </div>
 
-      <!-- State 3: Unauthorized User -->
       <div id="deniedBox" class="gate-card hidden">
         <span class="mono section-index" style="color:var(--danger);">403 // ACCESS DENIED</span>
         <h2>Unauthorized Account</h2>
-        <p id="deniedMsg">You do not have admin permissions for this panel.</p>
-        <a href="index.html" class="btn-primary">Return to Main Website</a>
+        <p id="deniedMsg" style="color:var(--text-muted); margin:12px 0 20px;"></p>
+        <a href="index.html" class="btn-primary">Return to Website</a>
       </div>
 
-      <!-- State 4: Authorized Admin Dashboard -->
+      <!-- Authorized Admin Control Center -->
       <div id="dashboardBox" class="hidden">
-        <div class="admin-header-bar">
+        <div class="section-top-flex" style="margin-bottom:16px;">
           <div>
-            <span class="mono section-index">ADMIN CONTROL CENTER</span>
-            <h1 class="section-title">Publish <span class="accent">New Question.</span></h1>
+            <span class="mono section-index">FULL PLATFORM CONTROL</span>
+            <h1 class="section-title">Admin <span class="accent">Control Center.</span></h1>
           </div>
           <div class="stats-bar mono">
             <span>ADMIN: <strong class="accent" id="adminEmailDisplay"></strong></span>
           </div>
         </div>
 
-        <!-- Question Creation Form -->
-        <div class="admin-card">
-          <form id="questionForm">
-            <div class="form-grid-2">
-              <div class="field-group">
-                <label for="qCategory">Subject Category (বিষয়)</label>
-                <select id="qCategory" required>
-                  <option value="electronics">Electronics (ইলেকট্রনিক্স)</option>
-                  <option value="cpp">C / C++ Programming</option>
-                  <option value="python">Python Programming</option>
-                </select>
-              </div>
-
-              <div class="field-group">
-                <label for="qDifficulty">Difficulty / Tag (কঠিনতার স্তর)</label>
-                <select id="qDifficulty" required>
-                  <option value="BASIC|বেসিক">Basic (বেসিক)</option>
-                  <option value="INTERMEDIATE|মাঝারি">Intermediate (মাঝারি)</option>
-                  <option value="PRACTICAL|প্র্যাকটিক্যাল">Practical (প্র্যাকটিক্যাল)</option>
-                  <option value="TROUBLESHOOTING|প্রবলেম সলভিং">Troubleshooting (প্রবলেম সলভিং)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-grid-2">
-              <div class="field-group">
-                <label for="qEn">Question in English *</label>
-                <textarea id="qEn" placeholder="e.g. Why is a pull-up resistor used on an I2C bus, and what happens without it?" required></textarea>
-              </div>
-
-              <div class="field-group">
-                <label for="qBn">প্রশ্ন বাংলায় (Question in Bangla) *</label>
-                <textarea id="qBn" placeholder="যেমন: I2C লাইনে কেন Pull-up রেজিস্টর ব্যবহার করা হয়, এবং না থাকলে কী হবে?" required></textarea>
-              </div>
-            </div>
-
-            <div class="field-group">
-              <label for="qCode">Code Snippet (Optional — C/C++ বা Python কোড থাকলে এখানে পেস্ট করুন)</label>
-              <textarea id="qCode" class="code-input" placeholder="#include <stdio.h>&#10;int main() {&#10;    printf(&quot;Cholo Biddut&quot;);&#10;    return 0;&#10;}"></textarea>
-            </div>
-
-            <!-- 4 Options Editor -->
-            <div class="options-editor">
-              <div class="options-editor-top">
-                <strong class="mono" style="font-size:0.85rem; color:var(--accent);">OPTIONS (A, B, C, D) — ENGLISH &amp; বাংলা</strong>
-                <button type="button" id="copyOptsBtn" class="mini-reset" title="Copy English options to Bangla if options are numbers/code">
-                  Copy EN → BN Options
-                </button>
-              </div>
-
-              <div class="opt-pair-row">
-                <span class="opt-letter-badge">A</span>
-                <input type="text" id="optEn0" placeholder="Option A (English)" required />
-                <input type="text" id="optBn0" placeholder="অপশন A (বাংলা)" required />
-              </div>
-
-              <div class="opt-pair-row">
-                <span class="opt-letter-badge">B</span>
-                <input type="text" id="optEn1" placeholder="Option B (English)" required />
-                <input type="text" id="optBn1" placeholder="অপশন B (বাংলা)" required />
-              </div>
-
-              <div class="opt-pair-row">
-                <span class="opt-letter-badge">C</span>
-                <input type="text" id="optEn2" placeholder="Option C (English)" required />
-                <input type="text" id="optBn2" placeholder="অপশন C (বাংলা)" required />
-              </div>
-
-              <div class="opt-pair-row" style="margin-bottom:0;">
-                <span class="opt-letter-badge">D</span>
-                <input type="text" id="optEn3" placeholder="Option D (English)" required />
-                <input type="text" id="optBn3" placeholder="অপশন D (বাংলা)" required />
-              </div>
-            </div>
-
-            <div class="field-group">
-              <label for="qAnswer">Correct Answer (সঠিক উত্তর কোনটি?)</label>
-              <select id="qAnswer" required>
-                <option value="0">Option A</option>
-                <option value="1">Option B</option>
-                <option value="2">Option C</option>
-                <option value="3">Option D</option>
-              </select>
-            </div>
-
-            <div class="form-grid-2">
-              <div class="field-group">
-                <label for="expEn">Detailed Explanation (English) *</label>
-                <textarea id="expEn" placeholder="Explain why it is used / how it works, or explain the code line-by-line..." required></textarea>
-              </div>
-
-              <div class="field-group">
-                <label for="expBn">বিস্তারিত ব্যাখ্যা (বাংলা) *</label>
-                <textarea id="expBn" placeholder="কেন ব্যবহার করা হয়, কী কাজ করে, না করলে কী হবে অথবা কোডের লাইন-বাই-লাইন ব্যাখ্যা লিখুন..." required></textarea>
-              </div>
-            </div>
-
-            <button type="submit" id="publishBtn" class="btn-primary" style="width:100%;">
-              🚀 Publish Question to Live Website
-            </button>
-
-            <div id="formStatus" class="status-banner hidden"></div>
-          </form>
+        <!-- 5 Navigation Tabs -->
+        <div class="admin-tabs">
+          <button type="button" class="admin-tab-btn active" data-tab="tabQuestions">1. Questions Bank</button>
+          <button type="button" class="admin-tab-btn" data-tab="tabPending">
+            2. User Submissions <span id="pendingCountBadge" class="pending-badge">0</span>
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="tabCalculators">3. Calculators</button>
+          <button type="button" class="admin-tab-btn" data-tab="tabBoards">4. Pinouts &amp; Boards</button>
+          <button type="button" class="admin-tab-btn" data-tab="tabSnippets">5. Code Templates</button>
         </div>
 
-        <!-- Manage Cloud Questions List -->
-        <div class="admin-card">
-          <div class="admin-header-bar" style="margin-bottom:16px;">
-            <div>
-              <span class="mono section-index">CLOUD DATABASE QUESTIONS</span>
-              <h2 style="font-size:1.5rem;">Published via Admin Panel (<span id="cloudQCount" class="accent">0</span>)</h2>
-            </div>
-            <button type="button" id="refreshCloudQBtn" class="pill-btn mono">↻ Refresh List</button>
+        <!-- =========================================================
+             TAB 1: QUESTIONS BANK
+             ========================================================= -->
+        <div id="tabQuestions" class="admin-tab-panel">
+          <div class="admin-card">
+            <h3 style="margin-bottom:16px;">Publish New Bilingual Question</h3>
+            <form id="questionForm">
+              <div class="form-grid-3">
+                <div class="field-group">
+                  <label>Category</label>
+                  <select id="qCategory" required>
+                    <option value="electronics">Electronics</option>
+                    <option value="cpp">C / C++</option>
+                    <option value="python">Python</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label>Difficulty Tag</label>
+                  <select id="qDifficulty" required>
+                    <option value="BASIC|বেসিক">Basic (বেসিক)</option>
+                    <option value="INTERMEDIATE|মাঝারি">Intermediate (মাঝারি)</option>
+                    <option value="PRACTICAL|প্র্যাকটিক্যাল">Practical (প্র্যাকটিক্যাল)</option>
+                    <option value="TROUBLESHOOTING|প্রবলেম সলভিং">Troubleshooting (প্রবলেম সলভিং)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label>YouTube Video Explanation URL (Optional)</label>
+                  <input type="url" id="qYoutube" placeholder="https://youtube.com/watch?v=..." />
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label>Question (English) *</label>
+                  <textarea id="qEn" required></textarea>
+                </div>
+                <div class="field-group">
+                  <label>প্রশ্ন (বাংলা) *</label>
+                  <textarea id="qBn" required></textarea>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>Code Snippet (Optional)</label>
+                <textarea id="qCode" class="code-input" placeholder="Paste C/C++ or Python code here..."></textarea>
+              </div>
+
+              <div class="options-editor">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                  <strong class="mono" style="font-size:0.83rem; color:var(--accent);">OPTIONS (A, B, C, D)</strong>
+                  <button type="button" id="copyOptsBtn" class="mini-reset">Copy EN → BN</button>
+                </div>
+                <div class="opt-pair-row"><span class="opt-letter-badge">A</span><input type="text" id="optEn0" placeholder="Option A (EN)" required /><input type="text" id="optBn0" placeholder="অপশন A (BN)" required /></div>
+                <div class="opt-pair-row"><span class="opt-letter-badge">B</span><input type="text" id="optEn1" placeholder="Option B (EN)" required /><input type="text" id="optBn1" placeholder="অপশন B (BN)" required /></div>
+                <div class="opt-pair-row"><span class="opt-letter-badge">C</span><input type="text" id="optEn2" placeholder="Option C (EN)" required /><input type="text" id="optBn2" placeholder="অপশন C (BN)" required /></div>
+                <div class="opt-pair-row" style="margin-bottom:0;"><span class="opt-letter-badge">D</span><input type="text" id="optEn3" placeholder="Option D (EN)" required /><input type="text" id="optBn3" placeholder="অপশন D (BN)" required /></div>
+              </div>
+
+              <div class="field-group">
+                <label>Correct Answer</label>
+                <select id="qAnswer">
+                  <option value="0">Option A</option>
+                  <option value="1">Option B</option>
+                  <option value="2">Option C</option>
+                  <option value="3">Option D</option>
+                </select>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label>Detailed Explanation (English) *</label>
+                  <textarea id="expEn" required></textarea>
+                </div>
+                <div class="field-group">
+                  <label>বিস্তারিত ব্যাখ্যা (বাংলা) *</label>
+                  <textarea id="expBn" required></textarea>
+                </div>
+              </div>
+
+              <button type="submit" id="publishQBtn" class="btn-primary" style="width:100%;">🚀 Publish Question to Live Website</button>
+            </form>
           </div>
 
-          <div id="cloudQuestionsList">
-            <p class="mono" style="color:var(--text-muted);">Loading cloud questions...</p>
+          <div class="admin-card">
+            <h3 style="margin-bottom:14px;">Published Cloud Questions (<span id="cloudQCount" class="accent">0</span>)</h3>
+            <div id="cloudQuestionsList"></div>
+          </div>
+        </div>
+
+        <!-- =========================================================
+             TAB 2: PENDING USER SUBMISSIONS
+             ========================================================= -->
+        <div id="tabPending" class="admin-tab-panel hidden">
+          <div class="admin-card">
+            <h3 style="margin-bottom:6px;">Community Submitted Questions</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+              Review questions submitted by users. Clicking <strong>Approve &amp; Publish</strong> moves the question directly into the live question bank!
+            </p>
+            <div id="pendingListContainer"></div>
+          </div>
+        </div>
+
+        <!-- =========================================================
+             TAB 3: CUSTOM CALCULATOR BUILDER
+             ========================================================= -->
+        <div id="tabCalculators" class="admin-tab-panel hidden">
+          <div class="admin-card">
+            <h3 style="margin-bottom:6px;">Create Custom Formula Calculator</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+              Define input variables (e.g., <code>f</code>, <code>C</code>) and write a math formula using <code>+ - * / ^ PI sqrt() pow() sin() cos() log10()</code>.
+            </p>
+            <form id="calcBuilderForm">
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label>Calculator Title *</label>
+                  <input type="text" id="cTitleEn" placeholder="e.g. Capacitive Reactance (Xc)" required />
+                </div>
+                <div class="field-group">
+                  <label>Formula Display Label *</label>
+                  <input type="text" id="cFormulaDisp" placeholder="e.g. Xc = 1 / (2 × π × f × C)" required />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>Short Description / Instructions</label>
+                <input type="text" id="cDesc" placeholder="e.g. Enter AC frequency in Hz and capacitance in microfarads (μF)." />
+              </div>
+
+              <div class="options-editor">
+                <strong class="mono" style="display:block; font-size:0.82rem; color:var(--accent); margin-bottom:10px;">INPUT VARIABLES (UP TO 3)</strong>
+                <div class="form-grid-3" style="margin-bottom:8px;">
+                  <input type="text" id="cSym0" placeholder="Symbol 1 (e.g. f) *" required />
+                  <input type="text" id="cLbl0" placeholder="Label 1 (e.g. Frequency Hz) *" required />
+                  <input type="number" id="cDef0" placeholder="Default (e.g. 50)" step="any" />
+                </div>
+                <div class="form-grid-3" style="margin-bottom:8px;">
+                  <input type="text" id="cSym1" placeholder="Symbol 2 (e.g. C)" />
+                  <input type="text" id="cLbl1" placeholder="Label 2 (e.g. Capacitance uF)" />
+                  <input type="number" id="cDef1" placeholder="Default (e.g. 10)" step="any" />
+                </div>
+                <div class="form-grid-3">
+                  <input type="text" id="cSym2" placeholder="Symbol 3 (Optional)" />
+                  <input type="text" id="cLbl2" placeholder="Label 3 (Optional)" />
+                  <input type="number" id="cDef2" placeholder="Default" step="any" />
+                </div>
+              </div>
+
+              <div class="form-grid-3">
+                <div class="field-group">
+                  <label>Math Formula Expression *</label>
+                  <input type="text" id="cFormula" class="mono" placeholder="e.g. 1 / (2 * PI * f * C * 1e-6)" required />
+                </div>
+                <div class="field-group">
+                  <label>Output Label *</label>
+                  <input type="text" id="cOutLabel" placeholder="e.g. Reactance Xc" required />
+                </div>
+                <div class="field-group">
+                  <label>Output Unit</label>
+                  <input type="text" id="cOutUnit" placeholder="e.g. Ω" />
+                </div>
+              </div>
+
+              <button type="submit" class="btn-primary" style="width:100%;">⚡ Publish Custom Calculator to Dropdown</button>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <h3 style="margin-bottom:14px;">Active Custom Calculators (<span id="cloudCalcCount" class="accent">0</span>)</h3>
+            <div id="cloudCalcList"></div>
+          </div>
+        </div>
+
+        <!-- =========================================================
+             TAB 4: PINOUTS & BOARDS MANAGER
+             ========================================================= -->
+        <div id="tabBoards" class="admin-tab-panel hidden">
+          <div class="admin-card">
+            <h3 style="margin-bottom:6px;">Add Microcontroller / IC Pinout Reference</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+              Add boards like <strong>ESP8266 NodeMCU</strong>, <strong>STM32 BluePill</strong>, or <strong>IC 555 / 74HC595</strong> to the Pinout Dropdown.
+            </p>
+            <form id="boardBuilderForm">
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label>Board / IC Name *</label>
+                  <input type="text" id="bName" placeholder="e.g. ESP8266 NodeMCU (ESP-12E)" required />
+                </div>
+                <div class="field-group">
+                  <label>Key Specifications Strip *</label>
+                  <input type="text" id="bSpecs" placeholder="e.g. MCU: 80 MHz • Logic: 3.3V • Wi-Fi Built-in • 1 ADC Pin" required />
+                </div>
+              </div>
+
+              <div class="options-editor">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <strong class="mono" style="font-size:0.82rem; color:var(--accent);">PINOUT ROWS</strong>
+                  <button type="button" id="addPinRowBtn" class="mini-reset">+ Add Row</button>
+                </div>
+                <div id="pinRowsEditor">
+                  <div class="pin-builder-row">
+                    <input type="text" class="p-bus" placeholder="Interface (e.g. I2C Bus)" required />
+                    <input type="text" class="p-pins" placeholder="Pins (e.g. D2 SDA, D1 SCL)" required />
+                    <input type="text" class="p-note" placeholder="Usage Note" required />
+                    <button type="button" class="btn-delete" onclick="this.parentElement.remove()">✕</button>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-primary" style="width:100%;">📌 Publish Board Pinout to Dropdown</button>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <h3 style="margin-bottom:14px;">Published Custom Pinouts (<span id="cloudBoardCount" class="accent">0</span>)</h3>
+            <div id="cloudBoardList"></div>
+          </div>
+        </div>
+
+        <!-- =========================================================
+             TAB 5: CODE TEMPLATES MANAGER
+             ========================================================= -->
+        <div id="tabSnippets" class="admin-tab-panel hidden">
+          <div class="admin-card">
+            <h3 style="margin-bottom:6px;">Add New Code Template</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+              Publish ready-to-copy Arduino, ESP32, C/C++, or Python code templates directly to the Code Vault dropdown.
+            </p>
+            <form id="snippetBuilderForm">
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label>Template Title *</label>
+                  <input type="text" id="sTitle" placeholder="e.g. L298N Motor Speed & Direction Control" required />
+                </div>
+                <div class="field-group">
+                  <label>Language / Category Tag *</label>
+                  <input type="text" id="sLangTag" placeholder="e.g. C++ // ARDUINO MOTOR" required />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>Short Usage Note</label>
+                <input type="text" id="sNote" placeholder="e.g. Connect ENA to a PWM pin (~) for speed control." />
+              </div>
+
+              <div class="field-group">
+                <label>Source Code *</label>
+                <textarea id="sCode" class="code-input" placeholder="Paste full working code here..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn-primary" style="width:100%;">💻 Publish Code Template to Dropdown</button>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <h3 style="margin-bottom:14px;">Published Custom Code Templates (<span id="cloudSnipCount" class="accent">0</span>)</h3>
+            <div id="cloudSnipList"></div>
           </div>
         </div>
       </div>
@@ -404,21 +517,8 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      getDocs,
-      deleteDoc,
-      doc
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // ==========================================
     // 1. FIREBASE CONFIG (তোমার আগের ৩টি মান বসাও)
@@ -439,12 +539,6 @@
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
-    const loadingBox = document.getElementById("loadingBox");
-    const loginBox = document.getElementById("loginBox");
-    const deniedBox = document.getElementById("deniedBox");
-    const dashboardBox = document.getElementById("dashboardBox");
-    const logoutBtn = document.getElementById("adminLogoutBtn");
-
     function escapeHTML(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -452,162 +546,368 @@
         .replace(/>/g, "&gt;");
     }
 
-    function showStatus(msg, isError = false) {
-      const box = document.getElementById("formStatus");
-      box.textContent = msg;
-      box.className = `status-banner ${isError ? "err" : "ok"}`;
-      box.classList.remove("hidden");
+    function toast(msg, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast-item ${type}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
     }
 
-    // Auth Listeners
-    document.getElementById("adminLoginBtn").addEventListener("click", async () => {
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        alert("Login failed: " + err.message);
-      }
+    // Tab Navigation
+    document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const targetId = btn.dataset.tab;
+        document.querySelectorAll(".admin-tab-panel").forEach(panel => {
+          panel.classList.toggle("hidden", panel.id !== targetId);
+        });
+      });
     });
 
-    logoutBtn.addEventListener("click", async () => {
-      await signOut(auth);
-    });
+    // Auth Handling
+    document.getElementById("adminLoginBtn").addEventListener("click", () => signInWithPopup(auth, provider));
+    document.getElementById("adminLogoutBtn").addEventListener("click", () => signOut(auth));
 
     onAuthStateChanged(auth, async user => {
-      loadingBox.classList.add("hidden");
+      document.getElementById("loadingBox").classList.add("hidden");
+      const logoutBtn = document.getElementById("adminLogoutBtn");
 
       if (!user) {
-        loginBox.classList.remove("hidden");
-        deniedBox.classList.add("hidden");
-        dashboardBox.classList.add("hidden");
+        document.getElementById("loginBox").classList.remove("hidden");
+        document.getElementById("deniedBox").classList.add("hidden");
+        document.getElementById("dashboardBox").classList.add("hidden");
         logoutBtn.classList.add("hidden");
         return;
       }
 
       logoutBtn.classList.remove("hidden");
-
       if (user.email !== ADMIN_EMAIL) {
-        loginBox.classList.add("hidden");
-        dashboardBox.classList.add("hidden");
-        deniedBox.classList.remove("hidden");
-        document.getElementById("deniedMsg").textContent =
-          `Signed in as ${user.email}. Only ${ADMIN_EMAIL} is authorized to access this Admin Panel.`;
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("dashboardBox").classList.add("hidden");
+        document.getElementById("deniedBox").classList.remove("hidden");
+        document.getElementById("deniedMsg").textContent = `Signed in as ${user.email}. Only ${ADMIN_EMAIL} is authorized.`;
         return;
       }
 
-      // Authorized Admin
-      loginBox.classList.add("hidden");
-      deniedBox.classList.add("hidden");
-      dashboardBox.classList.remove("hidden");
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("deniedBox").classList.add("hidden");
+      document.getElementById("dashboardBox").classList.remove("hidden");
       document.getElementById("adminEmailDisplay").textContent = user.email;
 
+      await Promise.all([
+        loadCloudQuestions(),
+        loadPendingSubmissions(),
+        loadCloudCalculators(),
+        loadCloudBoards(),
+        loadCloudSnippets()
+      ]);
+    });
+
+    // ==========================================
+    // TAB 1: QUESTIONS BANK
+    // ==========================================
+    document.getElementById("copyOptsBtn").addEventListener("click", () => {
+      for (let i = 0; i < 4; i++) {
+        const v = document.getElementById(`optEn${i}`).value;
+        if (v.trim()) document.getElementById(`optBn${i}`).value = v;
+      }
+    });
+
+    document.getElementById("questionForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const [diffEn, diffBn] = document.getElementById("qDifficulty").value.split("|");
+      const rawCode = document.getElementById("qCode").value.trim();
+
+      await addDoc(collection(db, "questions"), {
+        category: document.getElementById("qCategory").value,
+        difficulty: { en: diffEn, bn: diffBn },
+        question: {
+          en: document.getElementById("qEn").value.trim(),
+          bn: document.getElementById("qBn").value.trim()
+        },
+        code: rawCode ? escapeHTML(rawCode) : "",
+        options: {
+          en: [0, 1, 2, 3].map(i => document.getElementById(`optEn${i}`).value.trim()),
+          bn: [0, 1, 2, 3].map(i => document.getElementById(`optBn${i}`).value.trim())
+        },
+        answer: Number(document.getElementById("qAnswer").value),
+        explanation: {
+          en: document.getElementById("expEn").value.trim(),
+          bn: document.getElementById("expBn").value.trim()
+        },
+        youtubeUrl: document.getElementById("qYoutube").value.trim(),
+        createdAt: new Date().toISOString()
+      });
+
+      toast("✅ Question published live!");
+      e.target.reset();
       await loadCloudQuestions();
     });
 
-    // Helper: Copy English options to Bangla (useful for numeric/code options)
-    document.getElementById("copyOptsBtn").addEventListener("click", () => {
-      for (let i = 0; i < 4; i++) {
-        const enVal = document.getElementById(`optEn${i}`).value;
-        if (enVal.trim() !== "") {
-          document.getElementById(`optBn${i}`).value = enVal;
-        }
-      }
-    });
-
-    // Submit New Question to Firestore
-    document.getElementById("questionForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const publishBtn = document.getElementById("publishBtn");
-      publishBtn.disabled = true;
-      publishBtn.textContent = "Publishing to Cloud...";
-
-      try {
-        const category = document.getElementById("qCategory").value;
-        const [diffEn, diffBn] = document.getElementById("qDifficulty").value.split("|");
-        const qEn = document.getElementById("qEn").value.trim();
-        const qBn = document.getElementById("qBn").value.trim();
-        const rawCode = document.getElementById("qCode").value.trim();
-        const safeCode = rawCode ? escapeHTML(rawCode) : "";
-
-        const optionsEn = [0, 1, 2, 3].map(i => document.getElementById(`optEn${i}`).value.trim());
-        const optionsBn = [0, 1, 2, 3].map(i => document.getElementById(`optBn${i}`).value.trim());
-        const answer = Number(document.getElementById("qAnswer").value);
-        const expEn = document.getElementById("expEn").value.trim();
-        const expBn = document.getElementById("expBn").value.trim();
-
-        const newQuestionDoc = {
-          category,
-          difficulty: { en: diffEn, bn: diffBn },
-          question: { en: qEn, bn: qBn },
-          code: safeCode,
-          options: { en: optionsEn, bn: optionsBn },
-          answer,
-          explanation: { en: expEn, bn: expBn },
-          createdAt: new Date().toISOString()
-        };
-
-        await addDoc(collection(db, "questions"), newQuestionDoc);
-
-        showStatus("✅ Question published successfully! It is now live on Cholo Biddut Lab.");
-        document.getElementById("questionForm").reset();
-        await loadCloudQuestions();
-      } catch (err) {
-        console.error("Publish Error:", err);
-        showStatus("❌ Failed to publish: " + err.message, true);
-      } finally {
-        publishBtn.disabled = false;
-        publishBtn.textContent = "🚀 Publish Question to Live Website";
-      }
-    });
-
-    // Load & Delete Cloud Questions
     async function loadCloudQuestions() {
-      const container = document.getElementById("cloudQuestionsList");
-      const countEl = document.getElementById("cloudQCount");
-      container.innerHTML = `<p class="mono" style="color:var(--text-muted);">Loading...</p>`;
-
-      try {
-        const snapshot = await getDocs(collection(db, "questions"));
-        const items = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
-        items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-
-        countEl.textContent = items.length;
-
-        if (items.length === 0) {
-          container.innerHTML = `<p style="color:var(--text-muted);">No cloud questions added yet. Use the form above to publish your first question!</p>`;
-          return;
-        }
-
-        container.innerHTML = "";
-        items.forEach(q => {
-          const card = document.createElement("div");
-          card.className = "q-list-item";
-          card.innerHTML = `
-            <div style="flex:1; min-width:220px;">
-              <div class="q-list-meta mono">${escapeHTML(q.category).toUpperCase()} // ${escapeHTML(q.difficulty?.en || "")}</div>
-              <div class="q-list-title">${escapeHTML(q.question?.en || "")}</div>
-              <div class="q-list-bn">${escapeHTML(q.question?.bn || "")}</div>
-            </div>
-            <button class="btn-delete" data-id="${escapeHTML(q.docId)}">Delete</button>
-          `;
-
-          card.querySelector(".btn-delete").addEventListener("click", async () => {
-            if (!confirm("Delete this question permanently from the live database?")) return;
-            try {
-              await deleteDoc(doc(db, "questions", q.docId));
-              await loadCloudQuestions();
-            } catch (err) {
-              alert("Delete failed: " + err.message);
-            }
-          });
-
-          container.appendChild(card);
-        });
-      } catch (err) {
-        container.innerHTML = `<p style="color:var(--danger);">Error loading questions: ${escapeHTML(err.message)}</p>`;
+      const snap = await getDocs(collection(db, "questions"));
+      const items = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+      document.getElementById("cloudQCount").textContent = items.length;
+      const list = document.getElementById("cloudQuestionsList");
+      if (!items.length) {
+        list.innerHTML = `<p style="color:var(--text-muted);">No cloud questions yet.</p>`;
+        return;
       }
+      list.innerHTML = "";
+      items.forEach(q => {
+        const div = document.createElement("div");
+        div.className = "q-list-item";
+        div.innerHTML = `
+          <div style="flex:1;">
+            <div class="q-list-meta mono">${escapeHTML(q.category).toUpperCase()} ${q.youtubeUrl ? "• 🎥 VIDEO" : ""}</div>
+            <strong>${escapeHTML(q.question?.en)}</strong>
+            <div style="color:var(--text-muted); font-size:0.88rem;">${escapeHTML(q.question?.bn)}</div>
+          </div>
+          <button class="btn-delete">Delete</button>
+        `;
+        div.querySelector(".btn-delete").addEventListener("click", async () => {
+          if (!confirm("Delete this question?")) return;
+          await deleteDoc(doc(db, "questions", q.docId));
+          toast("Deleted.");
+          await loadCloudQuestions();
+        });
+        list.appendChild(div);
+      });
     }
 
-    document.getElementById("refreshCloudQBtn").addEventListener("click", loadCloudQuestions);
+    // ==========================================
+    // TAB 2: PENDING USER SUBMISSIONS
+    // ==========================================
+    async function loadPendingSubmissions() {
+      const snap = await getDocs(collection(db, "pending_questions"));
+      const items = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+      document.getElementById("pendingCountBadge").textContent = items.length;
+      const container = document.getElementById("pendingListContainer");
+
+      if (!items.length) {
+        container.innerHTML = `<p style="color:var(--text-muted);">No pending user submissions right now.</p>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "q-list-item";
+        const opts = item.options?.en || [];
+        div.innerHTML = `
+          <div style="flex:1; min-width:240px;">
+            <div class="q-list-meta mono">${escapeHTML(item.category).toUpperCase()} • SUBMITTED BY: ${escapeHTML(item.submittedBy)} (${escapeHTML(item.submitterEmail)})</div>
+            <strong style="display:block; margin-bottom:4px;">${escapeHTML(item.question?.en)}</strong>
+            <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:6px;">
+              Options: ${opts.map((o, idx) => `${idx === item.answer ? "✅" : "•"} ${escapeHTML(o)}`).join(" | ")}
+            </div>
+            <div style="font-size:0.84rem; color:var(--accent);">Explanation: ${escapeHTML(item.explanation?.en)}</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-approve">✓ Approve &amp; Publish</button>
+            <button class="btn-delete">Reject</button>
+          </div>
+        `;
+
+        div.querySelector(".btn-approve").addEventListener("click", async () => {
+          const { docId, ...cleanData } = item;
+          cleanData.approvedAt = new Date().toISOString();
+          await addDoc(collection(db, "questions"), cleanData);
+          await deleteDoc(doc(db, "pending_questions", docId));
+          toast("✅ Approved & published to live bank!");
+          await loadPendingSubmissions();
+          await loadCloudQuestions();
+        });
+
+        div.querySelector(".btn-delete").addEventListener("click", async () => {
+          if (!confirm("Reject and delete this submission?")) return;
+          await deleteDoc(doc(db, "pending_questions", item.docId));
+          toast("Submission rejected.");
+          await loadPendingSubmissions();
+        });
+
+        container.appendChild(div);
+      });
+    }
+
+    // ==========================================
+    // TAB 3: CUSTOM CALCULATOR BUILDER
+    // ==========================================
+    document.getElementById("calcBuilderForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const inputs = [];
+      for (let i = 0; i < 3; i++) {
+        const sym = document.getElementById(`cSym${i}`).value.trim();
+        const lbl = document.getElementById(`cLbl${i}`).value.trim();
+        const defVal = document.getElementById(`cDef${i}`).value;
+        if (sym && lbl) {
+          inputs.push({ symbol: sym, labelEn: lbl, defaultVal: defVal !== "" ? Number(defVal) : "" });
+        }
+      }
+
+      await addDoc(collection(db, "custom_calculators"), {
+        titleEn: document.getElementById("cTitleEn").value.trim(),
+        formulaDisplay: document.getElementById("cFormulaDisp").value.trim(),
+        description: document.getElementById("cDesc").value.trim(),
+        inputs,
+        formula: document.getElementById("cFormula").value.trim(),
+        outputLabel: document.getElementById("cOutLabel").value.trim(),
+        outputUnit: document.getElementById("cOutUnit").value.trim(),
+        createdAt: new Date().toISOString()
+      });
+
+      toast("⚡ Custom calculator added to dropdown!");
+      e.target.reset();
+      await loadCloudCalculators();
+    });
+
+    async function loadCloudCalculators() {
+      const snap = await getDocs(collection(db, "custom_calculators"));
+      const items = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+      document.getElementById("cloudCalcCount").textContent = items.length;
+      const list = document.getElementById("cloudCalcList");
+      if (!items.length) {
+        list.innerHTML = `<p style="color:var(--text-muted);">No custom calculators created yet.</p>`;
+        return;
+      }
+      list.innerHTML = "";
+      items.forEach(c => {
+        const div = document.createElement("div");
+        div.className = "q-list-item";
+        div.innerHTML = `
+          <div>
+            <div class="q-list-meta mono">${escapeHTML(c.formulaDisplay)}</div>
+            <strong>${escapeHTML(c.titleEn)}</strong>
+          </div>
+          <button class="btn-delete">Delete</button>
+        `;
+        div.querySelector(".btn-delete").addEventListener("click", async () => {
+          if (!confirm("Delete this calculator?")) return;
+          await deleteDoc(doc(db, "custom_calculators", c.docId));
+          toast("Calculator deleted.");
+          await loadCloudCalculators();
+        });
+        list.appendChild(div);
+      });
+    }
+
+    // ==========================================
+    // TAB 4: PINOUTS & BOARDS MANAGER
+    // ==========================================
+    document.getElementById("addPinRowBtn").addEventListener("click", () => {
+      const row = document.createElement("div");
+      row.className = "pin-builder-row";
+      row.innerHTML = `
+        <input type="text" class="p-bus" placeholder="Interface / Bus" required />
+        <input type="text" class="p-pins" placeholder="Pin Numbers" required />
+        <input type="text" class="p-note" placeholder="Usage Note" required />
+        <button type="button" class="btn-delete" onclick="this.parentElement.remove()">✕</button>
+      `;
+      document.getElementById("pinRowsEditor").appendChild(row);
+    });
+
+    document.getElementById("boardBuilderForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const rows = [];
+      document.querySelectorAll("#pinRowsEditor .pin-builder-row").forEach(rowEl => {
+        const bus = rowEl.querySelector(".p-bus").value.trim();
+        const pins = rowEl.querySelector(".p-pins").value.trim();
+        const note = rowEl.querySelector(".p-note").value.trim();
+        if (bus && pins) rows.push({ bus, pins, noteEn: note, noteBn: note });
+      });
+
+      await addDoc(collection(db, "custom_boards"), {
+        name: document.getElementById("bName").value.trim(),
+        specs: document.getElementById("bSpecs").value.trim(),
+        rows,
+        createdAt: new Date().toISOString()
+      });
+
+      toast("📌 Board pinout added to dropdown!");
+      e.target.reset();
+      await loadCloudBoards();
+    });
+
+    async function loadCloudBoards() {
+      const snap = await getDocs(collection(db, "custom_boards"));
+      const items = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+      document.getElementById("cloudBoardCount").textContent = items.length;
+      const list = document.getElementById("cloudBoardList");
+      if (!items.length) {
+        list.innerHTML = `<p style="color:var(--text-muted);">No custom boards added yet.</p>`;
+        return;
+      }
+      list.innerHTML = "";
+      items.forEach(b => {
+        const div = document.createElement("div");
+        div.className = "q-list-item";
+        div.innerHTML = `
+          <div>
+            <div class="q-list-meta mono">${(b.rows || []).length} PIN ROWS</div>
+            <strong>${escapeHTML(b.name)}</strong>
+          </div>
+          <button class="btn-delete">Delete</button>
+        `;
+        div.querySelector(".btn-delete").addEventListener("click", async () => {
+          if (!confirm("Delete this board pinout?")) return;
+          await deleteDoc(doc(db, "custom_boards", b.docId));
+          toast("Board deleted.");
+          await loadCloudBoards();
+        });
+        list.appendChild(div);
+      });
+    }
+
+    // ==========================================
+    // TAB 5: CODE TEMPLATES MANAGER
+    // ==========================================
+    document.getElementById("snippetBuilderForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      await addDoc(collection(db, "custom_snippets"), {
+        title: document.getElementById("sTitle").value.trim(),
+        langTag: document.getElementById("sLangTag").value.trim(),
+        note: document.getElementById("sNote").value.trim(),
+        code: document.getElementById("sCode").value,
+        createdAt: new Date().toISOString()
+      });
+
+      toast("💻 Code template added to dropdown!");
+      e.target.reset();
+      await loadCloudSnippets();
+    });
+
+    async function loadCloudSnippets() {
+      const snap = await getDocs(collection(db, "custom_snippets"));
+      const items = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+      document.getElementById("cloudSnipCount").textContent = items.length;
+      const list = document.getElementById("cloudSnipList");
+      if (!items.length) {
+        list.innerHTML = `<p style="color:var(--text-muted);">No custom code templates added yet.</p>`;
+        return;
+      }
+      list.innerHTML = "";
+      items.forEach(s => {
+        const div = document.createElement("div");
+        div.className = "q-list-item";
+        div.innerHTML = `
+          <div>
+            <div class="q-list-meta mono">${escapeHTML(s.langTag)}</div>
+            <strong>${escapeHTML(s.title)}</strong>
+          </div>
+          <button class="btn-delete">Delete</button>
+        `;
+        div.querySelector(".btn-delete").addEventListener("click", async () => {
+          if (!confirm("Delete this code template?")) return;
+          await deleteDoc(doc(db, "custom_snippets", s.docId));
+          toast("Code template deleted.");
+          await loadCloudSnippets();
+        });
+        list.appendChild(div);
+      });
+    }
   </script>
 </body>
 </html>
