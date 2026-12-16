@@ -28,6 +28,7 @@
         <a href="#home" class="active" data-en="Home" data-bn="হোম">Home</a>
         <a href="#qa-arena" data-en="Q&A Arena" data-bn="প্রশ্নোত্তর">Q&amp;A Arena</a>
         <a href="#calculators" data-en="Calculators" data-bn="ক্যালকুলেটর">Calculators</a>
+        <a href="#leaderboard" data-en="Leaderboard" data-bn="লিডারবোর্ড">Leaderboard</a>
         <a href="#about" data-en="About" data-bn="সম্পর্কে">About</a>
       </nav>
 
@@ -36,6 +37,8 @@
         <button id="themeToggle" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">
           <span id="themeIcon">☀</span>
         </button>
+        <!-- Google Login / Profile Slot -->
+        <div id="authSlot"></div>
         <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" aria-label="Open Navigation Menu" aria-expanded="false">
           <span id="menuIcon">☰</span>
         </button>
@@ -45,9 +48,11 @@
     <!-- Mobile Dropdown Navigation Drawer -->
     <div class="mobile-nav hidden" id="mobileNav">
       <div class="container mobile-nav-inner">
+        <div id="mobileAuthSlot" class="mobile-auth-wrap"></div>
         <a href="#home" class="mobile-link" data-en="Home" data-bn="হোম">Home</a>
         <a href="#qa-arena" class="mobile-link" data-en="Q&A Arena" data-bn="প্রশ্নোত্তর">Q&amp;A Arena</a>
         <a href="#calculators" class="mobile-link" data-en="Calculators" data-bn="ক্যালকুলেটর">Calculators</a>
+        <a href="#leaderboard" class="mobile-link" data-en="Leaderboard" data-bn="লিডারবোর্ড">Leaderboard</a>
         <a href="#about" class="mobile-link" data-en="About & Socials" data-bn="সম্পর্কে ও সোশ্যাল মিডিয়া">About &amp; Socials</a>
         <div class="mobile-socials">
           <a href="https://youtube.com/@cholobiddut?si=h1rgq0c96xgEDLVs" target="_blank" rel="noopener noreferrer" class="social-chip yt">
@@ -79,14 +84,14 @@
         </h1>
 
         <p class="hero-desc"
-           data-en="Test your Electronics, C/C++, and Python programming skills with non-repeating random questions in English & Bangla, plus instant electrical circuit calculators."
-           data-bn="ইংরেজি ও বাংলা উভয় ভাষায় ইলেকট্রনিক্স, C/C++ এবং Python প্রোগ্রামিংয়ের র‍্যান্ডম প্রশ্নোত্তর প্র্যাকটিস করুন এবং ইলেকট্রিক্যাল সার্কিটের যেকোনো অঙ্ক মুহূর্তেই সমাধান করুন।">
-          Test your Electronics, C/C++, and Python programming skills with non-repeating random questions in English &amp; Bangla, plus instant electrical circuit calculators.
+           data-en="Test your Electronics, C/C++, and Python programming skills with non-repeating random questions in English & Bangla, compete on the Global Leaderboard, and solve electrical math instantly."
+           data-bn="ইংরেজি ও বাংলা উভয় ভাষায় ইলেকট্রনিক্স, C/C++ এবং Python প্রোগ্রামিংয়ের র‍্যান্ডম প্রশ্নোত্তর প্র্যাকটিস করুন, লিডারবোর্ডে নিজের অবস্থান দেখুন এবং সার্কিটের অঙ্ক মুহূর্তেই সমাধান করুন।">
+          Test your Electronics, C/C++, and Python programming skills with non-repeating random questions in English &amp; Bangla, compete on the Global Leaderboard, and solve electrical math instantly.
         </p>
 
         <div class="hero-cta">
           <a href="#qa-arena" class="btn-primary" data-en="Start Q&A Challenge →" data-bn="প্রশ্নোত্তর শুরু করুন →">Start Q&amp;A Challenge →</a>
-          <a href="#calculators" class="btn-outline" data-en="Open Calculators" data-bn="ক্যালকুলেটর দেখুন">Open Calculators</a>
+          <a href="#leaderboard" class="btn-outline" data-en="View Leaderboard" data-bn="লিডারবোর্ড দেখুন">View Leaderboard</a>
         </div>
       </div>
 
@@ -99,16 +104,16 @@
               <span class="dot yellow"></span>
               <span class="dot green"></span>
             </div>
-            <span class="mono terminal-title">cholo_biddut://lab_v2</span>
+            <span class="mono terminal-title">cholo_biddut://cloud_sync</span>
           </div>
           <div class="terminal-body mono">
             <p class="cmd">&gt; system.init()</p>
-            <p class="ok">[✓] Electronics Q&amp;A module loaded</p>
-            <p class="ok">[✓] C / C++ &amp; Python engines ready</p>
+            <p class="ok">[✓] Electronics, C/C++ &amp; Python loaded</p>
             <p class="ok">[✓] Bilingual mode (EN / বাংলা) active</p>
+            <p class="ok">[✓] Firebase Auth &amp; Leaderboard connected</p>
             <p class="ok">[✓] 6 Electrical calculators online</p>
             <p class="cmd">&gt; system.status</p>
-            <p class="status-ready">ONLINE // READY FOR EXPERIMENT<span class="cursor">_</span></p>
+            <p class="status-ready">ONLINE // CLOUD SYNC READY<span class="cursor">_</span></p>
           </div>
         </div>
       </div>
@@ -125,9 +130,9 @@
           <span class="accent" data-en="Learn." data-bn="উত্তর.">Learn.</span>
         </h2>
         <p class="section-sub"
-           data-en="Curated theory questions + unlimited auto-generated Electronics math, C/C++ & Python code challenges. Switch language anytime from the top bar."
-           data-bn="বাছাইকৃত থিওরি প্রশ্ন এবং অসীম ডাইনামিক ইলেকট্রনিক্স ম্যাথ, C/C++ ও Python কোড চ্যালেঞ্জ। উপরের বাটন থেকে যেকোনো সময় ভাষা পরিবর্তন করুন।">
-          Curated theory questions + unlimited auto-generated Electronics math, C/C++ &amp; Python code challenges. Switch language anytime from the top bar.
+           data-en="Curated troubleshooting & concept questions + dynamic engineering challenges. Sign in with Google to save your score globally."
+           data-bn="বাছাইকৃত প্রবলেম-সলভিং প্রশ্ন এবং ডাইনামিক ইঞ্জিনিয়ারিং চ্যালেঞ্জ। স্কোর সেভ করতে Google দিয়ে লগইন করুন।">
+          Curated troubleshooting &amp; concept questions + dynamic engineering challenges. Sign in with Google to save your score globally.
         </p>
       </div>
 
@@ -379,11 +384,57 @@
     </div>
   </section>
 
-  <!-- About & Social Media Section -->
+  <!-- Section 03: Global Leaderboard -->
+  <section id="leaderboard" class="section">
+    <div class="container">
+      <div class="lb-top-bar">
+        <div>
+          <span class="mono section-index" data-en="03 / GLOBAL LEADERBOARD" data-bn="০৩ / গ্লোবাল লিডারবোর্ড">03 / GLOBAL LEADERBOARD</span>
+          <h2 class="section-title">
+            <span data-en="Top" data-bn="সেরা">Top</span>
+            <span class="accent" data-en="Learners." data-bn="শিক্ষার্থীরা।">Learners.</span>
+          </h2>
+          <p class="section-sub" style="margin-bottom: 0;"
+             data-en="Live ranking of learners solving Electronics, C/C++, and Python challenges."
+             data-bn="ইলেকট্রনিক্স, C/C++ এবং Python প্রশ্ন সমাধানকারী সেরা শিক্ষার্থীদের লাইভ র‍্যাংকিং।">
+            Live ranking of learners solving Electronics, C/C++, and Python challenges.
+          </p>
+        </div>
+
+        <button id="refreshLbBtn" class="pill-btn mono" data-en="↻ Refresh" data-bn="↻ রিফ্রেশ">↻ Refresh</button>
+      </div>
+
+      <div class="lb-card">
+        <div class="table-responsive">
+          <table class="lb-table">
+            <thead>
+              <tr class="mono">
+                <th data-en="RANK" data-bn="র‍্যাংক">RANK</th>
+                <th data-en="LEARNER" data-bn="নাম">LEARNER</th>
+                <th data-en="CORRECT" data-bn="সঠিক উত্তর">CORRECT</th>
+                <th data-en="SOLVED" data-bn="সমাধান">SOLVED</th>
+                <th data-en="ACCURACY" data-bn="সঠিকতা">ACCURACY</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+              <tr>
+                <td colspan="5" class="lb-empty mono">Loading rankings...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="lb-footer-note" id="lbUserStatus">
+          🔒 Sign in with Google to save your progress and appear on the Global Leaderboard!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 04: About & Social Media Section -->
   <section id="about" class="section about-section">
     <div class="container about-grid">
       <div>
-        <span class="mono section-index" data-en="03 / ABOUT CHOLO BIDDUT" data-bn="০৩ / চলো বিদ্যুৎ সম্পর্কে">03 / ABOUT CHOLO BIDDUT</span>
+        <span class="mono section-index" data-en="04 / ABOUT CHOLO BIDDUT" data-bn="০৪ / চলো বিদ্যুৎ সম্পর্কে">04 / ABOUT CHOLO BIDDUT</span>
         <h2 class="section-title">
           <span data-en="Making Technology" data-bn="প্রযুক্তিকে করি">Making Technology</span><br />
           <span class="accent" data-en="Understandable." data-bn="সহজবোধ্য।">Understandable.</span>
@@ -421,7 +472,7 @@
     <span class="str">"Python Programming"</span>,
     <span class="str">"Electrical Engineering"</span>
   ],
-  <span class="key">"languages"</span>: [<span class="str">"English"</span>, <span class="str">"বাংলা"</span>],
+  <span class="key">"cloud_features"</span>: [<span class="str">"Google Auth"</span>, <span class="str">"Global Leaderboard"</span>],
   <span class="key">"mission"</span>: <span class="str">"Build. Learn. Experiment."</span>
 }</pre>
       </div>
