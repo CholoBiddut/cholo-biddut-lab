@@ -1,5 +1,5 @@
 // ==========================================
-// 1. STATE & STORAGE (Bilingual + Non-repeating)
+// 1. STATE & STORAGE (Bilingual + Cloud Sync)
 // ==========================================
 const STORAGE_KEY = "cholo_biddut_progress_v3";
 
@@ -52,6 +52,30 @@ function updateStatsUI() {
   document.getElementById("statStreak").textContent = state.streak;
 }
 
+// Expose helpers for firebase-backend.js
+window.getCholoStats = () => ({
+  correct: state.correctCount,
+  solved: state.solvedCount
+});
+
+window.syncCholoStatsFromCloud = (cloudCorrect, cloudSolved) => {
+  state.correctCount = Math.max(state.correctCount, cloudCorrect);
+  state.solvedCount = Math.max(state.solvedCount, cloudSolved);
+  saveProgress();
+  updateStatsUI();
+};
+
+window.appendDatabaseQuestions = dbQuestions => {
+  if (!Array.isArray(dbQuestions)) return;
+  const existingIds = new Set(QUESTION_BANK.map(q => q.id));
+  dbQuestions.forEach(q => {
+    if (q && q.id && !existingIds.has(q.id)) {
+      QUESTION_BANK.push(q);
+      existingIds.add(q.id);
+    }
+  });
+};
+
 // ==========================================
 // 2. DIVERSE BILINGUAL DYNAMIC GENERATOR (10 Concepts)
 // ==========================================
@@ -83,12 +107,12 @@ function uniqueOptions(correct, candidates) {
 
 function generateDynamicQuestion(preferredCategory = "all") {
   const elGenerators = [
-    // Concept 1: ADC Resolution & Step Voltage (Arduino 10-bit vs ESP32 12-bit)
+    // Concept 1: ADC Resolution & Step Voltage
     () => {
       const isEsp32 = Math.random() < 0.5;
       const bits = isEsp32 ? 12 : 10;
       const vref = isEsp32 ? 3.3 : 5.0;
-      const levels = Math.pow(2, bits); // 1024 or 4096
+      const levels = Math.pow(2, bits);
       const adcVal = isEsp32 ? randInt(500, 3800) : randInt(150, 950);
       const measuredV = ((adcVal / (levels - 1)) * vref).toFixed(2);
       const correctStr = `${measuredV} V`;
@@ -117,7 +141,7 @@ function generateDynamicQuestion(preferredCategory = "all") {
 
     // Concept 2: MOSFET Conduction Power Loss & Heatsink Need
     () => {
-      const current = randInt(4, 15); // Amps
+      const current = randInt(4, 15);
       const rds_mOhm = [10, 20, 40, 50, 80][randInt(0, 4)];
       const rds = rds_mOhm / 1000;
       const lossW = (current * current * rds).toFixed(2);
@@ -145,11 +169,11 @@ function generateDynamicQuestion(preferredCategory = "all") {
       };
     },
 
-    // Concept 3: RC Time Constant (Button Debouncing / Filter)
+    // Concept 3: RC Time Constant
     () => {
       const R_k = [10, 22, 47, 100][randInt(0, 3)];
       const C_uF = [1, 2, 5, 10][randInt(0, 3)];
-      const tau_ms = R_k * C_uF; // kΩ * μF = ms!
+      const tau_ms = R_k * C_uF;
       const correctStr = `${tau_ms} ms`;
       const opts = uniqueOptions(correctStr, [
         `${tau_ms * 5} ms`,
@@ -208,7 +232,7 @@ function generateDynamicQuestion(preferredCategory = "all") {
     // Concept 5: Bitwise Clear / Masking Register Bit
     () => {
       const bit = randInt(1, 3);
-      const initial = 15; // 0b00001111
+      const initial = 15;
       const result = initial & ~(1 << bit);
       const correctStr = `${result}`;
       const opts = uniqueOptions(correctStr, [
@@ -378,7 +402,6 @@ function generateDynamicQuestion(preferredCategory = "all") {
   else if (preferredCategory === "cpp") pool = cppGenerators;
   else if (preferredCategory === "python") pool = pyGenerators;
 
-  // Prevent picking the exact same generator concept back-to-back
   let idx = randInt(0, pool.length - 1);
   if (pool.length > 1 && state.recentDynamicIndices.includes(idx)) {
     const alternatives = pool.map((_, i) => i).filter(i => !state.recentDynamicIndices.includes(i));
@@ -402,7 +425,6 @@ function pickNextQuestion() {
   state.selectedOption = null;
   document.getElementById("explanationBox").classList.add("hidden");
 
-  // Trigger dynamic concept question ONLY on Dynamic tab OR 25% chance in other tabs
   if (state.filter === "dynamic" || Math.random() < 0.25) {
     const dynQ = generateDynamicQuestion(state.filter);
     state.currentQuestion = dynQ;
@@ -524,6 +546,11 @@ function handleAnswer(selectedIndex, clickedBtn) {
 
   saveProgress();
   updateStatsUI();
+
+  // Sync updated score to Firebase Leaderboard if user is logged in
+  if (window.CholoBackend && window.CholoBackend.syncScoreToCloud) {
+    window.CholoBackend.syncScoreToCloud(state.correctCount, state.solvedCount);
+  }
 
   document.getElementById("expText").textContent = q.explanation[lang] || q.explanation.en;
   document.getElementById("explanationBox").classList.remove("hidden");
