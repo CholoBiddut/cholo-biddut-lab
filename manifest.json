@@ -1,0 +1,21 @@
+{
+  "name": "Cholo Biddut | Electronics & Programming Lab",
+  "short_name": "Cholo Biddut",
+  "description": "Interactive Electronics, C/C++, Python Q&A, Circuit Calculators, Pinouts & Code Templates.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060913",
+  "theme_color": "#ff9900",
+  "icons": [
+    {
+      "src": "CholoBiddut.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "CholoBiddut.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
