@@ -9,6 +9,7 @@ import {
 import {
   getFirestore,
   collection,
+  addDoc,
   getDocs,
   doc,
   getDoc,
@@ -20,7 +21,7 @@ import {
 
 // ==========================================
 // 1. FIREBASE CONFIGURATION
-// (Firebase Settings -> General থেকে নিচের ৩টি মান বসাও)
+// (তোমার আগের ৩টি মান এখানে বসাও)
 // ==========================================
 const firebaseConfig = {
   apiKey: "AIzaSyB5JJwIRV1OKL2jiN_0p_-G_RaBwhd5LgI",
@@ -40,6 +41,8 @@ const provider = new GoogleAuthProvider();
 
 let currentUser = null;
 
+window.getCholoCurrentUserName = () => (currentUser ? currentUser.displayName : null);
+
 function escapeHTML(str) {
   return String(str || "Learner")
     .replace(/&/g, "&amp;")
@@ -48,30 +51,26 @@ function escapeHTML(str) {
     .replace(/"/g, "&quot;");
 }
 
-// ==========================================
-// 2. GOOGLE LOGIN & LOGOUT
-// ==========================================
 async function handleGoogleLogin() {
   try {
     await signInWithPopup(auth, provider);
+    window.showCholoToast?.("Signed in successfully!", "success");
   } catch (err) {
-    console.error("Login Error:", err);
-    alert("Login failed: " + err.message);
+    window.showCholoToast?.("Login failed: " + err.message);
   }
 }
 
 async function handleGoogleLogout() {
   try {
     await signOut(auth);
-  } catch (err) {
-    console.error("Logout Error:", err);
-  }
+    window.showCholoToast?.("Signed out.");
+  } catch (err) {}
 }
 
 // ==========================================
-// 3. SCORE SYNC & GLOBAL LEADERBOARD
+// 2. LEADERBOARD & BADGES SYNC
 // ==========================================
-async function syncScoreToCloud(correctCount, solvedCount) {
+async function syncScoreToCloud(correctCount, solvedCount, badges = []) {
   if (!currentUser) return;
   try {
     const userRef = doc(db, "leaderboard", currentUser.uid);
@@ -82,6 +81,7 @@ async function syncScoreToCloud(correctCount, solvedCount) {
         photo: currentUser.photoURL || "",
         correct: Number(correctCount) || 0,
         solved: Number(solvedCount) || 0,
+        badges: Array.isArray(badges) ? badges : [],
         updatedAt: new Date().toISOString()
       },
       { merge: true }
@@ -96,7 +96,7 @@ async function mergeCloudAndLocalScore(user) {
   try {
     const userRef = doc(db, "leaderboard", user.uid);
     const snap = await getDoc(userRef);
-    const localStats = window.getCholoStats ? window.getCholoStats() : { correct: 0, solved: 0 };
+    const localStats = window.getCholoStats ? window.getCholoStats() : { correct: 0, solved: 0, badges: [] };
 
     let bestCorrect = localStats.correct;
     let bestSolved = localStats.solved;
@@ -111,19 +111,16 @@ async function mergeCloudAndLocalScore(user) {
       window.syncCholoStatsFromCloud(bestCorrect, bestSolved);
     }
 
-    if (bestSolved > 0 || !snap.exists()) {
-      await syncScoreToCloud(bestCorrect, bestSolved);
-    }
+    const updatedStats = window.getCholoStats ? window.getCholoStats() : localStats;
+    await syncScoreToCloud(bestCorrect, bestSolved, updatedStats.badges);
   } catch (err) {
-    console.error("Merge Score Error:", err);
+    console.error("Merge Error:", err);
   }
 }
 
 async function loadLeaderboard() {
   const tbody = document.getElementById("leaderboardBody");
   if (!tbody) return;
-
-  tbody.innerHTML = `<tr><td colspan="5" class="lb-empty mono">Loading rankings...</td></tr>`;
 
   try {
     const q = query(collection(db, "leaderboard"), orderBy("correct", "desc"), limit(15));
@@ -145,6 +142,7 @@ async function loadLeaderboard() {
       const accuracy = solved > 0 ? Math.round((correct / solved) * 100) : 0;
       const safeName = escapeHTML(data.name);
       const initial = safeName.charAt(0).toUpperCase();
+      const badges = Array.isArray(data.badges) ? data.badges : [];
 
       let rankBadge = `<span class="rank-num">#${rank}</span>`;
       if (rank === 1) rankBadge = `<span class="rank-badge rank-1">🥇 #1</span>`;
@@ -155,13 +153,20 @@ async function loadLeaderboard() {
         ? `<img src="${escapeHTML(data.photo)}" alt="${safeName}" class="lb-avatar" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="lb-avatar-fallback" style="display:none;">${initial}</span>`
         : `<span class="lb-avatar-fallback">${initial}</span>`;
 
+      const badgesHTML = badges.length
+        ? `<div class="lb-badges-mini">${badges.map(b => `<span class="lb-mini-badge">${escapeHTML(b)}</span>`).join("")}</div>`
+        : "";
+
       html += `
         <tr class="${isMe ? "lb-row-me" : ""}">
           <td>${rankBadge}</td>
           <td>
             <div class="lb-user">
               ${avatarHTML}
-              <span class="lb-name">${safeName} ${isMe ? '<span class="you-tag">(You)</span>' : ""}</span>
+              <div>
+                <span class="lb-name">${safeName} ${isMe ? '<span class="you-tag">(You)</span>' : ""}</span>
+                ${badgesHTML}
+              </div>
             </div>
           </td>
           <td class="mono accent"><strong>${correct}</strong></td>
@@ -174,30 +179,94 @@ async function loadLeaderboard() {
 
     tbody.innerHTML = html;
   } catch (err) {
-    console.error("Leaderboard Load Error:", err);
-    tbody.innerHTML = `<tr><td colspan="5" class="lb-empty">Check your firebaseConfig API key in firebase-backend.js to load Leaderboard.</td></tr>`;
+    console.error("Leaderboard Error:", err);
   }
 }
 
 // ==========================================
-// 4. LOAD EXTRA QUESTIONS FROM FIRESTORE (FOR ADMIN PANEL)
+// 3. LOAD DYNAMIC CLOUD CONTENT (QUESTIONS, CALCULATORS, BOARDS, SNIPPETS)
 // ==========================================
-async function loadDatabaseQuestions() {
+async function loadAllCloudContent() {
   try {
-    const snapshot = await getDocs(collection(db, "questions"));
-    if (snapshot.empty) return;
+    const [qSnap, calcSnap, boardSnap, snipSnap] = await Promise.all([
+      getDocs(collection(db, "questions")),
+      getDocs(collection(db, "custom_calculators")),
+      getDocs(collection(db, "custom_boards")),
+      getDocs(collection(db, "custom_snippets"))
+    ]);
 
-    const dbQuestions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-    if (window.appendDatabaseQuestions) {
-      window.appendDatabaseQuestions(dbQuestions);
+    if (!qSnap.empty && window.appendDatabaseQuestions) {
+      window.appendDatabaseQuestions(qSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+    }
+    if (!calcSnap.empty && window.registerCloudCalculators) {
+      window.registerCloudCalculators(calcSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+    }
+    if (!boardSnap.empty && window.registerCloudBoards) {
+      window.registerCloudBoards(boardSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+    }
+    if (!snipSnap.empty && window.registerCloudSnippets) {
+      window.registerCloudSnippets(snipSnap.docs.map(d => ({ id: d.id, ...d.data() })));
     }
   } catch (err) {
-    console.warn("DB Questions fetch skipped:", err.message);
+    console.warn("Cloud content load info:", err.message);
   }
 }
 
 // ==========================================
-// 5. AUTH UI RENDERING
+// 4. COMMUNITY USER QUESTION SUBMISSION
+// ==========================================
+function initUserSubmissionForm() {
+  const form = document.getElementById("userSubmitQForm");
+  if (!form) return;
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!currentUser) {
+      window.showCholoToast?.("Please sign in with Google first to submit a question!");
+      await handleGoogleLogin();
+      return;
+    }
+
+    const btn = document.getElementById("submitUserQBtn");
+    btn.disabled = true;
+    btn.textContent = "Submitting...";
+
+    try {
+      const qEn = document.getElementById("subQEn").value.trim();
+      const qBn = document.getElementById("subQBn").value.trim() || qEn;
+      const rawCode = document.getElementById("subCode").value.trim();
+      const safeCode = rawCode ? escapeHTML(rawCode) : "";
+      const opts = [0, 1, 2, 3].map(i => document.getElementById(`subOpt${i}`).value.trim());
+      const answer = Number(document.getElementById("subAnswer").value);
+      const exp = document.getElementById("subExp").value.trim();
+
+      await addDoc(collection(db, "pending_questions"), {
+        category: document.getElementById("subCategory").value,
+        difficulty: { en: "COMMUNITY", bn: "কমিউনিটি" },
+        question: { en: qEn, bn: qBn },
+        code: safeCode,
+        options: { en: opts, bn: opts },
+        answer,
+        explanation: { en: exp, bn: exp },
+        submittedBy: currentUser.displayName || "Learner",
+        submitterEmail: currentUser.email || "",
+        createdAt: new Date().toISOString()
+      });
+
+      form.reset();
+      document.getElementById("submitQModal").classList.add("hidden");
+      window.showCholoToast?.("✅ Submitted! Your question is now awaiting Admin review.", "success");
+    } catch (err) {
+      window.showCholoToast?.("Submission failed: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Submit Question for Admin Approval";
+    }
+  });
+}
+
+// ==========================================
+// 5. AUTH UI & INIT
 // ==========================================
 function renderAuthUI(user) {
   const desktopSlot = document.getElementById("authSlot");
@@ -208,7 +277,7 @@ function renderAuthUI(user) {
     const firstName = escapeHTML((user.displayName || "User").split(" ")[0]);
     const isAdmin = user.email === ADMIN_EMAIL;
     const adminLink = isAdmin
-      ? `<a href="admin.html" class="admin-pill mono" title="Admin Panel">Admin</a>`
+      ? `<a href="admin.html" class="admin-pill mono" title="Admin Control Center">Admin</a>`
       : "";
 
     if (desktopSlot) {
@@ -217,7 +286,7 @@ function renderAuthUI(user) {
           ${user.photoURL ? `<img src="${escapeHTML(user.photoURL)}" alt="${firstName}" class="nav-avatar" />` : ""}
           <span class="user-name">${firstName}</span>
           ${adminLink}
-          <button id="logoutBtn" class="logout-mini" title="Sign Out">Logout</button>
+          <button id="logoutBtn" class="logout-mini">Logout</button>
         </div>
       `;
       document.getElementById("logoutBtn")?.addEventListener("click", handleGoogleLogout);
@@ -237,7 +306,7 @@ function renderAuthUI(user) {
     }
 
     if (lbStatus) {
-      lbStatus.innerHTML = `✅ Logged in as <strong>${escapeHTML(user.displayName)}</strong> — Your score updates automatically on the Global Leaderboard!`;
+      lbStatus.innerHTML = `✅ Logged in as <strong>${escapeHTML(user.displayName)}</strong> — Your score & badges sync automatically!`;
     }
   } else {
     const googleSVG = `<svg width="16" height="16" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.3 0 10.1 0 12s.6 3.7 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>`;
@@ -253,14 +322,11 @@ function renderAuthUI(user) {
     }
 
     if (lbStatus) {
-      lbStatus.innerHTML = `🔒 Sign in with Google to save your progress and appear on the Global Leaderboard!`;
+      lbStatus.innerHTML = `🔒 Sign in with Google to save your progress, unlock badges, and appear on the Leaderboard!`;
     }
   }
 }
 
-// ==========================================
-// 6. INITIALIZATION & GLOBAL BRIDGE
-// ==========================================
 window.CholoBackend = {
   syncScoreToCloud,
   loadLeaderboard
@@ -268,8 +334,9 @@ window.CholoBackend = {
 
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("refreshLbBtn")?.addEventListener("click", loadLeaderboard);
+  initUserSubmissionForm();
   loadLeaderboard();
-  loadDatabaseQuestions();
+  loadAllCloudContent();
 });
 
 onAuthStateChanged(auth, async user => {
