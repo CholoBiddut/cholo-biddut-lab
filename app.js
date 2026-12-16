@@ -14,7 +14,9 @@ let state = {
   selectedOption: null,
   answered: false,
   lang: "en",
-  recentDynamicIndices: []
+  recentDynamicIndices: [],
+  resistorBands: 4,
+  activeBoard: "uno"
 };
 
 function loadProgress() {
@@ -77,7 +79,7 @@ window.appendDatabaseQuestions = dbQuestions => {
 };
 
 // ==========================================
-// 2. DIVERSE BILINGUAL DYNAMIC GENERATOR (10 Concepts)
+// 2. DIVERSE BILINGUAL DYNAMIC GENERATOR
 // ==========================================
 function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -107,7 +109,6 @@ function uniqueOptions(correct, candidates) {
 
 function generateDynamicQuestion(preferredCategory = "all") {
   const elGenerators = [
-    // Concept 1: ADC Resolution & Step Voltage
     () => {
       const isEsp32 = Math.random() < 0.5;
       const bits = isEsp32 ? 12 : 10;
@@ -138,8 +139,6 @@ function generateDynamicQuestion(preferredCategory = "all") {
         }
       };
     },
-
-    // Concept 2: MOSFET Conduction Power Loss & Heatsink Need
     () => {
       const current = randInt(4, 15);
       const rds_mOhm = [10, 20, 40, 50, 80][randInt(0, 4)];
@@ -168,8 +167,6 @@ function generateDynamicQuestion(preferredCategory = "all") {
         }
       };
     },
-
-    // Concept 3: RC Time Constant
     () => {
       const R_k = [10, 22, 47, 100][randInt(0, 3)];
       const C_uF = [1, 2, 5, 10][randInt(0, 3)];
@@ -197,8 +194,6 @@ function generateDynamicQuestion(preferredCategory = "all") {
         }
       };
     },
-
-    // Concept 4: Battery Runtime Estimation
     () => {
       const cap = [1000, 1500, 2000, 2500, 3000][randInt(0, 4)];
       const load = [50, 100, 200, 250, 500][randInt(0, 4)];
@@ -229,7 +224,6 @@ function generateDynamicQuestion(preferredCategory = "all") {
   ];
 
   const cppGenerators = [
-    // Concept 5: Bitwise Clear / Masking Register Bit
     () => {
       const bit = randInt(1, 3);
       const initial = 15;
@@ -257,8 +251,6 @@ function generateDynamicQuestion(preferredCategory = "all") {
         }
       };
     },
-
-    // Concept 6: uint8_t Integer Overflow Rollover
     () => {
       const start = randInt(250, 254);
       const add = randInt(4, 9);
@@ -286,8 +278,6 @@ function generateDynamicQuestion(preferredCategory = "all") {
         }
       };
     },
-
-    // Concept 7: Pointer Arithmetic Offset
     () => {
       const base = randInt(2, 5) * 10;
       const step = randInt(1, 3);
@@ -318,7 +308,6 @@ function generateDynamicQuestion(preferredCategory = "all") {
   ];
 
   const pyGenerators = [
-    // Concept 8: Negative Indexing & Reverse Slicing
     () => {
       const items = ["'VCC'", "'GND'", "'SDA'", "'SCL'", "'MOSI'"];
       const negIdx = randInt(1, 3);
@@ -341,8 +330,6 @@ function generateDynamicQuestion(preferredCategory = "all") {
         }
       };
     },
-
-    // Concept 9: Dictionary Lookup with Default Fallback
     () => {
       const temp = randInt(24, 35);
       const fallback = randInt(50, 70);
@@ -366,8 +353,6 @@ function generateDynamicQuestion(preferredCategory = "all") {
         }
       };
     },
-
-    // Concept 10: List Comprehension Filtering
     () => {
       const thresh = randInt(3, 5);
       const nums = [2, 3, 4, 5, 6];
@@ -547,7 +532,6 @@ function handleAnswer(selectedIndex, clickedBtn) {
   saveProgress();
   updateStatsUI();
 
-  // Sync updated score to Firebase Leaderboard if user is logged in
   if (window.CholoBackend && window.CholoBackend.syncScoreToCloud) {
     window.CholoBackend.syncScoreToCloud(state.correctCount, state.solvedCount);
   }
@@ -557,7 +541,108 @@ function handleAnswer(selectedIndex, clickedBtn) {
 }
 
 // ==========================================
-// 4. ELECTRICAL & ELECTRONICS CALCULATORS
+// 4. VISUAL RESISTOR COLOR CODE CALCULATOR
+// ==========================================
+const RESISTOR_COLORS = [
+  { name: "Black (কালো)", digit: 0, mult: 1, hex: "#111827" },
+  { name: "Brown (বাদামী)", digit: 1, mult: 10, tol: 1, hex: "#78350f" },
+  { name: "Red (লাল)", digit: 2, mult: 100, tol: 2, hex: "#dc2626" },
+  { name: "Orange (কমলা)", digit: 3, mult: 1000, hex: "#f97316" },
+  { name: "Yellow (হলুদ)", digit: 4, mult: 10000, hex: "#eab308" },
+  { name: "Green (সবুজ)", digit: 5, mult: 100000, tol: 0.5, hex: "#16a34a" },
+  { name: "Blue (নীল)", digit: 6, mult: 1000000, tol: 0.25, hex: "#2563eb" },
+  { name: "Violet (বেগুনি)", digit: 7, mult: 10000000, tol: 0.1, hex: "#7c3aed" },
+  { name: "Grey (ধূসর)", digit: 8, mult: 100000000, tol: 0.05, hex: "#6b7280" },
+  { name: "White (সাদা)", digit: 9, mult: 1000000000, hex: "#f8fafc" },
+  { name: "Gold (সোনালী)", mult: 0.1, tol: 5, hex: "#d4af37" },
+  { name: "Silver (রুপালী)", mult: 0.01, tol: 10, hex: "#cbd5e1" }
+];
+
+function formatOhms(ohms) {
+  if (ohms >= 1e9) return `${+(ohms / 1e9).toFixed(2)} GΩ`;
+  if (ohms >= 1e6) return `${+(ohms / 1e6).toFixed(2)} MΩ`;
+  if (ohms >= 1e3) return `${+(ohms / 1e3).toFixed(2)} kΩ`;
+  return `${+ohms.toFixed(2)} Ω`;
+}
+
+function initResistorDecoder() {
+  const b1 = document.getElementById("resBand1");
+  const b2 = document.getElementById("resBand2");
+  const b3 = document.getElementById("resBand3");
+  const mul = document.getElementById("resBandMul");
+  const tol = document.getElementById("resBandTol");
+  if (!b1) return;
+
+  RESISTOR_COLORS.forEach((c, idx) => {
+    if (c.digit !== undefined) {
+      if (c.digit > 0) {
+        b1.add(new Option(`${c.digit} - ${c.name}`, idx));
+      }
+      b2.add(new Option(`${c.digit} - ${c.name}`, idx));
+      b3.add(new Option(`${c.digit} - ${c.name}`, idx));
+    }
+    if (c.mult !== undefined) {
+      mul.add(new Option(`×${formatOhms(c.mult).replace(" Ω", "")} - ${c.name}`, idx));
+    }
+    if (c.tol !== undefined) {
+      tol.add(new Option(`±${c.tol}% - ${c.name}`, idx));
+    }
+  });
+
+  // Default: Brown (1), Black (0), Black (0), Red (×100), Gold (±5%) -> 1 kΩ ±5%
+  b1.value = "1";
+  b2.value = "0";
+  b3.value = "0";
+  mul.value = "2";
+  tol.value = "10";
+
+  [b1, b2, b3, mul, tol].forEach(sel => sel.addEventListener("change", updateResistorVisual));
+
+  document.querySelectorAll(".band-mode-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".band-mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.resistorBands = Number(btn.dataset.bands);
+
+      const is5Band = state.resistorBands === 5;
+      document.getElementById("band3Wrap").classList.toggle("hidden", !is5Band);
+      document.getElementById("svgBand3").classList.toggle("hidden", !is5Band);
+      updateResistorVisual();
+    });
+  });
+
+  updateResistorVisual();
+}
+
+function updateResistorVisual() {
+  const c1 = RESISTOR_COLORS[Number(document.getElementById("resBand1").value)];
+  const c2 = RESISTOR_COLORS[Number(document.getElementById("resBand2").value)];
+  const c3 = RESISTOR_COLORS[Number(document.getElementById("resBand3").value)];
+  const cMul = RESISTOR_COLORS[Number(document.getElementById("resBandMul").value)];
+  const cTol = RESISTOR_COLORS[Number(document.getElementById("resBandTol").value)];
+
+  document.getElementById("svgBand1").setAttribute("fill", c1.hex);
+  document.getElementById("svgBand2").setAttribute("fill", c2.hex);
+  document.getElementById("svgBand3").setAttribute("fill", c3.hex);
+  document.getElementById("svgBandMul").setAttribute("fill", cMul.hex);
+  document.getElementById("svgBandTol").setAttribute("fill", cTol.hex);
+
+  const significant =
+    state.resistorBands === 5
+      ? c1.digit * 100 + c2.digit * 10 + c3.digit
+      : c1.digit * 10 + c2.digit;
+
+  const ohms = significant * cMul.mult;
+  const tolPct = cTol.tol;
+  const minOhms = ohms * (1 - tolPct / 100);
+  const maxOhms = ohms * (1 + tolPct / 100);
+
+  document.getElementById("resColorValue").textContent = `${formatOhms(ohms)} ±${tolPct}%`;
+  document.getElementById("resColorRange").textContent = `Range: ${formatOhms(minOhms)} – ${formatOhms(maxOhms)}`;
+}
+
+// ==========================================
+// 5. ALL 9 ELECTRICAL & ELECTRONICS CALCULATORS
 // ==========================================
 function clearInputs(ids, resultId) {
   ids.forEach(id => (document.getElementById(id).value = ""));
@@ -686,16 +771,190 @@ function calcTransformer() {
   out.textContent = `Ratio: ${ratio.toFixed(2)}:1 | Ip: ${ip.toFixed(3)} A | Power: ${va.toFixed(1)} VA`;
 }
 
+// NEW Calc 7: Battery Backup & Inverter Load
+function calcBatteryBackup() {
+  const v = parseFloat(document.getElementById("batV").value);
+  const ah = parseFloat(document.getElementById("batAh").value);
+  const loadW = parseFloat(document.getElementById("batLoad").value);
+  const out = document.getElementById("batResult");
+
+  if (isNaN(v) || isNaN(ah) || isNaN(loadW) || v <= 0 || ah <= 0 || loadW <= 0) {
+    out.textContent = "Enter valid positive Voltage, Ah, and Load Watts.";
+    return;
+  }
+  const efficiency = 0.85;
+  const usableWh = v * ah * efficiency;
+  const hours = usableWh / loadW;
+  const wholeHrs = Math.floor(hours);
+  const mins = Math.round((hours - wholeHrs) * 60);
+  const dcCurrent = loadW / (v * efficiency);
+
+  out.textContent = `Backup: ${hours.toFixed(2)} hrs (${wholeHrs}h ${mins}m) | Draw: ${dcCurrent.toFixed(2)} A`;
+}
+
+// NEW Calc 8: Capacitor Charge & Discharge (RC)
+function calcCapacitorRC() {
+  const vs = parseFloat(document.getElementById("capVs").value);
+  const rOhm = parseFloat(document.getElementById("capR").value) * 1000;
+  const cFarad = parseFloat(document.getElementById("capC").value) * 1e-6;
+  const out = document.getElementById("capResult");
+
+  if (isNaN(vs) || isNaN(rOhm) || isNaN(cFarad) || rOhm <= 0 || cFarad <= 0) {
+    out.textContent = "Enter valid positive values for R and C.";
+    return;
+  }
+  const tauSec = rOhm * cFarad;
+  const fullSec = tauSec * 5;
+  const energyMj = 0.5 * cFarad * vs * vs * 1000;
+
+  const tauLabel = tauSec < 1 ? `${(tauSec * 1000).toFixed(1)} ms` : `${tauSec.toFixed(2)} s`;
+  const fullLabel = fullSec < 1 ? `${(fullSec * 1000).toFixed(1)} ms` : `${fullSec.toFixed(2)} s`;
+
+  out.textContent = `τ = ${tauLabel} | Full (5τ) = ${fullLabel} | ${energyMj.toFixed(2)} mJ`;
+}
+
+// NEW Calc 9: LM317 / 7805 Voltage Regulator
+function applyRegPreset() {
+  const val = document.getElementById("regPreset").value;
+  const [r1, r2] = val.split(",");
+  document.getElementById("regR1").value = r1;
+  document.getElementById("regR2").value = r2;
+  calcRegulator();
+}
+
+function calcRegulator() {
+  const vin = parseFloat(document.getElementById("regVin").value);
+  const r1 = parseFloat(document.getElementById("regR1").value);
+  const r2 = parseFloat(document.getElementById("regR2").value);
+  const iload = parseFloat(document.getElementById("regIload").value);
+  const out = document.getElementById("regResult");
+
+  if (isNaN(vin) || isNaN(r1) || isNaN(r2) || isNaN(iload) || r1 <= 0 || r2 < 0 || iload < 0) {
+    out.textContent = "Enter valid positive values for Vin, R1, R2, and Load.";
+    return;
+  }
+  const vout = 1.25 * (1 + r2 / r1);
+  if (vin < vout + 1.5) {
+    out.textContent = `Vout = ${vout.toFixed(2)} V (Warning: Vin needs ≥ ${(vout + 2).toFixed(1)} V dropout!)`;
+    return;
+  }
+  const heatW = (vin - vout) * iload;
+  const heatsinkNote = heatW >= 1.5 ? " (Heatsink!)" : " (Safe)";
+  out.textContent = `Vout: ${vout.toFixed(2)} V | Heat: ${heatW.toFixed(2)} W${heatsinkNote}`;
+}
+
 // ==========================================
-// 5. EVENT LISTENERS (Filters, Mobile Menu, Theme, Language)
+// 6. ARDUINO & ESP32 PINOUT REFERENCE
+// ==========================================
+const BOARD_DATA = {
+  uno: {
+    specs: {
+      en: "MCU: <strong>ATmega328P (16 MHz)</strong> • Logic: <strong>5V</strong> • Max Pin Current: <strong>20 mA (40 mA abs)</strong> • Flash: <strong>32 KB</strong>",
+      bn: "চিপ: <strong>ATmega328P (16 MHz)</strong> • লজিক: <strong>5V</strong> • সর্বোচ্চ পিন কারেন্ট: <strong>20 mA</strong> • ফ্ল্যাশ: <strong>32 KB</strong>"
+    },
+    rows: [
+      { bus: "I2C (OLED, MPU6050)", pins: "A4 (SDA), A5 (SCL)", noteEn: "Requires 4.7kΩ pull-ups if module lacks them", noteBn: "মডিউলে না থাকলে 4.7kΩ Pull-up রেজিস্টর লাগে" },
+      { bus: "SPI (SD Card, NRF24)", pins: "D11 (MOSI), D12 (MISO), D13 (SCK), D10 (SS)", noteEn: "D13 is also connected to the built-in LED", noteBn: "D13 পিনটি অনবোর্ড LED-এর সাথেও যুক্ত থাকে" },
+      { bus: "UART Serial", pins: "D0 (RX), D1 (TX)", noteEn: "Shared with USB; disconnect sensors during upload", noteBn: "USB-এর সাথে শেয়ার করা; কোড আপলোডের সময় খুলে রাখুন" },
+      { bus: "PWM (~ Analog Out)", pins: "D3, D5, D6, D9, D10, D11", noteEn: "8-bit PWM (0–255) for motor speed & LED dimming", noteBn: "8-বিট PWM (0–255), মোটর স্পিড ও LED কন্ট্রোলের জন্য" },
+      { bus: "ADC (Analog In)", pins: "A0 – A5 (10-bit: 0–1023)", noteEn: "0–5V range; ~4.88 mV resolution per step", noteBn: "0–5V ইনপুট রেঞ্জ; প্রতি ধাপে ~4.88 mV সূক্ষ্মতা" },
+      { bus: "External Interrupts", pins: "D2 (INT0), D3 (INT1)", noteEn: "Best for rotary encoders & IR speed sensors", noteBn: "রোটারি এনকোডার ও স্পিড সেন্সরের জন্য সেরা পিন" }
+    ]
+  },
+  nano: {
+    specs: {
+      en: "MCU: <strong>ATmega328P (16 MHz)</strong> • Logic: <strong>5V</strong> • Breadboard Friendly • Extra Analog: <strong>A6, A7 (Input Only)</strong>",
+      bn: "চিপ: <strong>ATmega328P (16 MHz)</strong> • লজিক: <strong>5V</strong> • ব্রেডবোর্ড ফ্রেন্ডলি • অতিরিক্ত অ্যানালগ: <strong>A6, A7 (শুধু ইনপুট)</strong>"
+    },
+    rows: [
+      { bus: "I2C (OLED, RTC)", pins: "A4 (SDA), A5 (SCL)", noteEn: "Same hardware I2C pins as Arduino UNO", noteBn: "Arduino UNO-এর মতোই A4 এবং A5 পিন" },
+      { bus: "SPI Bus", pins: "D11 (MOSI), D12 (MISO), D13 (SCK), D10 (CS)", noteEn: "High-speed bus for TFT displays & RF modules", noteBn: "TFT ডিসপ্লে ও RF মডিউলের জন্য হাই-স্পিড বাস" },
+      { bus: "UART Serial", pins: "D0 (RX), D1 (TX)", noteEn: "Uses CH340 or FT232 USB-to-Serial chip", noteBn: "CH340 বা FT232 চিপের মাধ্যমে কম্পিউটারে যুক্ত হয়" },
+      { bus: "PWM (~)", pins: "D3, D5, D6, D9, D10, D11", noteEn: "Use analogWrite(pin, 0..255)", noteBn: "analogWrite(pin, 0..255) ফাংশন দিয়ে ব্যবহৃত হয়" },
+      { bus: "ADC (Analog In)", pins: "A0 – A7 (8 Channels)", noteEn: "A6 & A7 CANNOT be used as digitalWrite() pins!", noteBn: "সতর্কতা: A6 ও A7 পিনে digitalWrite() কাজ করে না!" },
+      { bus: "Power Input", pins: "VIN (7–12V), 5V, 3.3V", noteEn: "3.3V pin is weak (~50mA max from USB chip)", noteBn: "3.3V পিনে সর্বোচ্চ ~50mA পাওয়া যায় (ESP8266 চালাবেন না)" }
+    ]
+  },
+  esp32: {
+    specs: {
+      en: "MCU: <strong>Dual-Core Xtensa 240 MHz</strong> • Logic: <strong>3.3V ONLY (Not 5V Tolerant!)</strong> • Wi-Fi + Bluetooth • <strong>12-bit ADC</strong>",
+      bn: "চিপ: <strong>ডুয়াল-কোর 240 MHz</strong> • লজিক: <strong>শুধুমাত্র 3.3V (5V দেবেন না!)</strong> • Wi-Fi + Bluetooth • <strong>12-বিট ADC</strong>"
+    },
+    rows: [
+      { bus: "Default I2C", pins: "GPIO 21 (SDA), GPIO 22 (SCL)", noteEn: "Can be remapped to almost any GPIO via Wire.begin(SDA, SCL)", noteBn: "Wire.begin(SDA, SCL) দিয়ে যেকোনো পিনে সেট করা যায়" },
+      { bus: "VSPI (Default SPI)", pins: "GPIO 23 (MOSI), 19 (MISO), 18 (SCK), 5 (CS)", noteEn: "Fast hardware SPI up to 40+ MHz", noteBn: "খুবই দ্রুতগতির হার্ডওয়্যার SPI বাস" },
+      { bus: "UART Serial", pins: "UART0 (GPIO 1/3), UART2 (GPIO 16/17)", noteEn: "Use GPIO 16 (RX2) & 17 (TX2) for GPS / GSM modules", noteBn: "GPS বা GSM মডিউলের জন্য GPIO 16 ও 17 ব্যবহার করুন" },
+      { bus: "ADC1 (Safe with Wi-Fi)", pins: "GPIO 32, 33, 34, 35, 36, 39", noteEn: "ADC2 pins fail when Wi-Fi is ON; always prefer ADC1!", noteBn: "Wi-Fi চালু থাকলে ADC2 কাজ করে না; সবসময় ADC1 পিন ব্যবহার করুন!" },
+      { bus: "Input-Only Pins", pins: "GPIO 34, 35, 36 (VP), 39 (VN)", noteEn: "No internal pull-up/pull-down resistors on these 4 pins", noteBn: "এই ৪টি পিনে ভেতরে Pull-up/Pull-down রেজিস্টর নেই" },
+      { bus: "Strapping / Boot Pins", pins: "GPIO 0, GPIO 2, GPIO 12, GPIO 15", noteEn: "Avoid heavy loads here; pulling GPIO 12 HIGH breaks boot", noteBn: "বুট হওয়ার সময় GPIO 12 HIGH থাকলে ESP32 চালু হবে না" }
+    ]
+  }
+};
+
+function renderBoardPinout() {
+  const data = BOARD_DATA[state.activeBoard];
+  if (!data) return;
+  const lang = state.lang;
+
+  document.getElementById("boardSpecBox").innerHTML = data.specs[lang] || data.specs.en;
+
+  const tbody = document.getElementById("boardPinTableBody");
+  tbody.innerHTML = data.rows
+    .map(
+      row => `
+      <tr>
+        <td><strong>${row.bus}</strong></td>
+        <td class="mono accent">${row.pins}</td>
+        <td>${lang === "bn" ? row.noteBn : row.noteEn}</td>
+      </tr>
+    `
+    )
+    .join("");
+}
+
+function initCheatSheet() {
+  document.querySelectorAll(".board-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".board-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.activeBoard = btn.dataset.board;
+      renderBoardPinout();
+    });
+  });
+
+  document.querySelectorAll(".copy-code-btn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const targetEl = document.getElementById(btn.dataset.target);
+      if (!targetEl) return;
+      try {
+        await navigator.clipboard.writeText(targetEl.textContent);
+        btn.classList.add("copied");
+        btn.textContent = state.lang === "bn" ? "✓ কপি হয়েছে!" : "✓ Copied!";
+        setTimeout(() => {
+          btn.classList.remove("copied");
+          btn.textContent = btn.getAttribute(`data-${state.lang}`) || "Copy";
+        }, 1800);
+      } catch (err) {
+        alert("Copy failed. Please select and copy manually.");
+      }
+    });
+  });
+
+  renderBoardPinout();
+}
+
+// ==========================================
+// 7. EVENT LISTENERS (Filters, Mobile Menu, Theme, Language)
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
   loadProgress();
   pickNextQuestion();
+  initResistorDecoder();
+  initCheatSheet();
 
-  document.querySelectorAll(".filter-pill").forEach(btn => {
+  document.querySelectorAll(".filter-pill:not(.board-tab)").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".filter-pill:not(.board-tab)").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       state.filter = btn.dataset.filter;
       state.recentDynamicIndices = [];
@@ -753,5 +1012,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     renderQuestion();
+    renderBoardPinout();
   });
 });
