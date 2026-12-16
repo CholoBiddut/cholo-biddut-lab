@@ -4,7 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Cholo Biddut | Electronics, C/C++ & Python Interactive Lab</title>
+
+  <!-- SEO & Open Graph Social Media Preview Tags -->
+  <meta name="description" content="Practice Electronics, C/C++, and Python Q&A in English & Bangla, take Timed Challenges, use Smart Circuit Calculators, and explore Arduino/ESP32 Pinouts & Code." />
+  <meta name="keywords" content="Cholo Biddut, Electronics Bangla, C Programming, C++, Python, Arduino Pinout, ESP32, Resistor Calculator, Ohm Law" />
+  <meta name="theme-color" content="#ff9900" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Cholo Biddut | Interactive Electronics & Programming Lab" />
+  <meta property="og:description" content="Test your Electronics, C/C++ & Python skills, download your Scorecard, and solve electrical math with smart circuit calculators." />
+  <meta property="og:url" content="https://cholobiddut.github.io/cholo-biddut-lab/" />
+  <meta property="og:image" content="https://cholobiddut.github.io/cholo-biddut-lab/CholoBiddut.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Cholo Biddut | Electronics & Programming Lab" />
+  <meta name="twitter:image" content="https://cholobiddut.github.io/cholo-biddut-lab/CholoBiddut.png" />
+
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="CholoBiddut.png" />
+  <link rel="apple-touch-icon" href="CholoBiddut.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
@@ -15,6 +31,9 @@
   <div class="bg-grid-dots" aria-hidden="true"></div>
   <div class="ambient-glow glow-orange" aria-hidden="true"></div>
   <div class="ambient-glow glow-navy" aria-hidden="true"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- Sticky Navbar -->
   <header class="navbar">
@@ -34,11 +53,11 @@
       </nav>
 
       <div class="nav-actions">
+        <button id="installAppBtn" class="pill-btn install-btn hidden" title="Install App">📲 App</button>
         <button id="langToggle" class="pill-btn" title="Switch Language (English / বাংলা)">🌐 বাংলা</button>
         <button id="themeToggle" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">
           <span id="themeIcon">☀</span>
         </button>
-        <!-- Google Login / Profile Slot -->
         <div id="authSlot"></div>
         <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" aria-label="Open Navigation Menu" aria-expanded="false">
           <span id="menuIcon">☰</span>
@@ -57,19 +76,15 @@
         <a href="#leaderboard" class="mobile-link" data-en="Leaderboard" data-bn="লিডারবোর্ড">Leaderboard</a>
         <a href="#about" class="mobile-link" data-en="About & Socials" data-bn="সম্পর্কে ও সোশ্যাল মিডিয়া">About &amp; Socials</a>
         <div class="mobile-socials">
-          <a href="https://youtube.com/@cholobiddut?si=h1rgq0c96xgEDLVs" target="_blank" rel="noopener noreferrer" class="social-chip yt">
-            YouTube
-          </a>
-          <a href="https://www.facebook.com/share/1DvG13gdrh/" target="_blank" rel="noopener noreferrer" class="social-chip fb">
-            Facebook
-          </a>
+          <a href="https://youtube.com/@cholobiddut?si=h1rgq0c96xgEDLVs" target="_blank" rel="noopener noreferrer" class="social-chip yt">YouTube</a>
+          <a href="https://www.facebook.com/share/1DvG13gdrh/" target="_blank" rel="noopener noreferrer" class="social-chip fb">Facebook</a>
         </div>
       </div>
     </div>
   </header>
 
   <!-- Hero Section -->
-  <section id="home" class="hero">
+  <section id="home" class="hero reveal">
     <div class="container hero-grid">
       <div class="hero-left">
         <div class="status-badge">
@@ -77,7 +92,7 @@
           <span class="mono" data-en="ELECTRONICS • C/C++ • PYTHON LAB" data-bn="ইলেকট্রনিক্স • C/C++ • PYTHON ল্যাব">ELECTRONICS • C/C++ • PYTHON LAB</span>
         </div>
 
-        <p class="mono hero-tags">// LEARN • PRACTICE • CALCULATE</p>
+        <p class="mono hero-tags">// LEARN • PRACTICE • COMPETE</p>
 
         <h1 class="hero-title">
           <span data-en="PRACTICE." data-bn="শিখুন.">PRACTICE.</span><br />
@@ -86,15 +101,15 @@
         </h1>
 
         <p class="hero-desc"
-           data-en="Test your Electronics, C/C++, and Python skills with random challenges in English & Bangla, use visual circuit calculators, and grab Arduino/ESP32 pinouts & code templates."
-           data-bn="ইংরেজি ও বাংলা উভয় ভাষায় ইলেকট্রনিক্স, C/C++ এবং Python প্রোগ্রামিং প্র্যাকটিস করুন, ভিজ্যুয়াল ক্যালকুলেটর ব্যবহার করুন এবং Arduino/ESP32 পিনআউট ও কোড টেমপ্লেট কপি করুন।">
-          Test your Electronics, C/C++, and Python skills with random challenges in English &amp; Bangla, use visual circuit calculators, and grab Arduino/ESP32 pinouts &amp; code templates.
+           data-en="Master Electronics, C/C++, and Python with bilingual Q&A, 5-minute Timed Challenges with shareable Scorecards, Smart Circuit Calculators, and Arduino/ESP32 Pinouts."
+           data-bn="ইংরেজি ও বাংলায় ইলেকট্রনিক্স, C/C++ ও Python প্রশ্নোত্তর প্র্যাকটিস করুন, টাইমড কুইজ খেলে Scorecard শেয়ার করুন এবং স্মার্ট ক্যালকুলেটর ও Arduino/ESP32 পিনআউট ব্যবহার করুন।">
+          Master Electronics, C/C++, and Python with bilingual Q&amp;A, 5-minute Timed Challenges with shareable Scorecards, Smart Circuit Calculators, and Arduino/ESP32 Pinouts.
         </p>
 
         <div class="hero-cta">
-          <a href="#qa-arena" class="btn-primary" data-en="Start Q&A Challenge →" data-bn="প্রশ্নোত্তর শুরু করুন →">Start Q&amp;A Challenge →</a>
-          <a href="#calculators" class="btn-outline" data-en="Circuit Calculators" data-bn="সার্কিট ক্যালকুলেটর">Circuit Calculators</a>
-          <a href="#cheatsheet" class="btn-outline" data-en="Pinouts & Code" data-bn="পিনআউট ও কোড">Pinouts &amp; Code</a>
+          <a href="#qa-arena" class="btn-primary" data-en="Start Practice →" data-bn="প্র্যাকটিস শুরু করুন →">Start Practice →</a>
+          <button type="button" id="heroTimedBtn" class="btn-outline" data-en="⏱ 5-Min Timed Quiz" data-bn="⏱ ৫-মিনিট কুইজ চ্যালেঞ্জ">⏱ 5-Min Timed Quiz</button>
+          <a href="#calculators" class="btn-outline" data-en="Calculators" data-bn="ক্যালকুলেটর">Calculators</a>
         </div>
       </div>
 
@@ -107,40 +122,58 @@
               <span class="dot yellow"></span>
               <span class="dot green"></span>
             </div>
-            <span class="mono terminal-title">cholo_biddut://pro_lab</span>
+            <span class="mono terminal-title">cholo_biddut://lab_pro</span>
           </div>
           <div class="terminal-body mono">
-            <p class="cmd">&gt; system.init()</p>
-            <p class="ok">[✓] Electronics, C/C++ &amp; Python Q&amp;A loaded</p>
-            <p class="ok">[✓] Visual Resistor Color Decoder online</p>
-            <p class="ok">[✓] 9 Electrical &amp; Power Calculators ready</p>
-            <p class="ok">[✓] Arduino UNO, Nano &amp; ESP32 Pinouts loaded</p>
-            <p class="cmd">&gt; system.status</p>
-            <p class="status-ready">ONLINE // ALL ENGINEERING TOOLS ACTIVE<span class="cursor">_</span></p>
+            <p class="cmd">&gt; system.boot()</p>
+            <p class="ok">[✓] Bilingual Q&amp;A + Timed Scorecard Engine</p>
+            <p class="ok">[✓] Achievement Badges &amp; Leaderboard Sync</p>
+            <p class="ok">[✓] Smart Calculator Suite (Dynamic + Custom)</p>
+            <p class="ok">[✓] Arduino/ESP32 Pinouts &amp; Code Vault</p>
+            <p class="cmd">&gt; status</p>
+            <p class="status-ready">ONLINE // READY FOR EXPERIMENT<span class="cursor">_</span></p>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Section 01: Random Q&A Arena -->
-  <section id="qa-arena" class="section">
+  <!-- Section 01: Random Q&A Arena + Timed Quiz + Community Submit -->
+  <section id="qa-arena" class="section reveal">
     <div class="container">
-      <div class="section-header">
-        <span class="mono section-index" data-en="01 / Q&A ARENA" data-bn="০১ / প্রশ্নোত্তর পর্ব">01 / Q&amp;A ARENA</span>
-        <h2 class="section-title">
-          <span data-en="Test." data-bn="প্রশ্ন.">Test.</span>
-          <span class="accent" data-en="Learn." data-bn="উত্তর.">Learn.</span>
-        </h2>
-        <p class="section-sub"
-           data-en="Curated troubleshooting & concept questions + dynamic engineering challenges. Sign in with Google to save your score globally."
-           data-bn="বাছাইকৃত প্রবলেম-সলভিং প্রশ্ন এবং ডাইনামিক ইঞ্জিনিয়ারিং চ্যালেঞ্জ। স্কোর সেভ করতে Google দিয়ে লগইন করুন।">
-          Curated troubleshooting &amp; concept questions + dynamic engineering challenges. Sign in with Google to save your score globally.
-        </p>
+      <div class="section-top-flex">
+        <div>
+          <span class="mono section-index" data-en="01 / INTERACTIVE Q&A ARENA" data-bn="০১ / ইন্টারঅ্যাক্টিভ প্রশ্নোত্তর">01 / INTERACTIVE Q&amp;A ARENA</span>
+          <h2 class="section-title">
+            <span data-en="Test." data-bn="প্রশ্ন.">Test.</span>
+            <span class="accent" data-en="Learn." data-bn="উত্তর.">Learn.</span>
+          </h2>
+        </div>
+
+        <!-- Mode Switcher & Community Submit Button -->
+        <div class="arena-mode-actions">
+          <div class="mode-switch-group">
+            <button type="button" id="modePracticeBtn" class="mode-btn active" data-en="Practice Mode" data-bn="প্র্যাকটিস মোড">Practice Mode</button>
+            <button type="button" id="modeTimedBtn" class="mode-btn" data-en="⏱ Timed Quiz (10 Q)" data-bn="⏱ টাইমড কুইজ (১০টি)">⏱ Timed Quiz (10 Q)</button>
+          </div>
+          <button type="button" id="openSubmitQBtn" class="pill-btn" data-en="+ Submit a Question" data-bn="+ প্রশ্ন পাঠান">+ Submit a Question</button>
+        </div>
+      </div>
+
+      <!-- Timed Quiz HUD (Hidden in Practice Mode) -->
+      <div id="timedQuizBar" class="timed-hud hidden">
+        <div class="timed-hud-top mono">
+          <span>⏱ TIME LEFT: <strong id="quizTimerDisplay" class="accent">05:00</strong></span>
+          <span>PROGRESS: <strong id="quizProgressText" class="accent">1 / 10</strong></span>
+          <button type="button" id="quitTimedBtn" class="mini-reset" data-en="Exit Quiz" data-bn="বাদ দিন">Exit Quiz</button>
+        </div>
+        <div class="progress-track">
+          <div id="quizProgressBar" class="progress-fill" style="width: 10%;"></div>
+        </div>
       </div>
 
       <!-- Filter Pills & Stats -->
-      <div class="toolbar">
+      <div class="toolbar" id="practiceToolbar">
         <div class="filter-group" id="qaFilters">
           <button class="filter-pill active" data-filter="all" data-en="All Mix" data-bn="সব মিশ্রিত">All Mix</button>
           <button class="filter-pill" data-filter="electronics" data-en="Electronics" data-bn="ইলেকট্রনিক্স">Electronics</button>
@@ -157,6 +190,9 @@
         </div>
       </div>
 
+      <!-- Achievement Badges Strip -->
+      <div class="badges-bar" id="badgesStrip"></div>
+
       <!-- Active Question Card -->
       <div class="qa-card" id="qaCard">
         <div class="qa-top mono">
@@ -168,9 +204,7 @@
 
         <pre id="qCodeBox" class="code-snippet hidden"><code id="qCode"></code></pre>
 
-        <div id="optionsGrid" class="options-grid">
-          <!-- Options injected by JS -->
-        </div>
+        <div id="optionsGrid" class="options-grid"></div>
 
         <div id="explanationBox" class="explanation-box hidden">
           <div class="exp-header mono">
@@ -178,6 +212,11 @@
             <span data-en="// EXPLANATION" data-bn="// ব্যাখ্যা">// EXPLANATION</span>
           </div>
           <p id="expText"></p>
+          <div id="videoExplainWrap" class="video-link-wrap hidden">
+            <a id="videoExplainLink" href="#" target="_blank" rel="noopener noreferrer" class="yt-watch-btn">
+              ▶ <span data-en="Watch Video Explanation on Cholo Biddut" data-bn="চলো বিদ্যুৎ চ্যানেলে ভিডিও ব্যাখ্যা দেখুন">Watch Video Explanation on Cholo Biddut</span>
+            </a>
+          </div>
         </div>
 
         <div class="qa-footer">
@@ -188,110 +227,131 @@
     </div>
   </section>
 
-  <!-- Section 02: Electrical & Electronics Calculators -->
-  <section id="calculators" class="section">
+  <!-- Section 02: Dropdown-Based Smart Calculators Suite -->
+  <section id="calculators" class="section reveal">
     <div class="container">
-      <div class="section-header">
-        <span class="mono section-index" data-en="02 / ENGINEERING LAB" data-bn="০২ / ইঞ্জিনিয়ারিং ল্যাব">02 / ENGINEERING LAB</span>
-        <h2 class="section-title">
-          <span data-en="Circuit" data-bn="সার্কিট">Circuit</span>
-          <span class="accent" data-en="Calculators." data-bn="ক্যালকুলেটর.">Calculators.</span>
-        </h2>
-        <p class="section-sub"
-           data-en="Visual Resistor Color Code Decoder + 9 essential electronics and electrical math calculators."
-           data-bn="ভিজ্যুয়াল রেজিস্টর কালার কোড ডিকোডার এবং দৈনন্দিন ইলেকট্রনিক্স ও ইলেকট্রিক্যাল অঙ্ক সমাধানের ৯টি ক্যালকুলেটর।">
-          Visual Resistor Color Code Decoder + 9 essential electronics and electrical math calculators.
-        </p>
-      </div>
-
-      <!-- Featured Tool: Visual Resistor Color Code Calculator -->
-      <div class="resistor-studio-card">
-        <div class="res-studio-header">
-          <div>
-            <span class="mono calc-head-tag">FEATURED_TOOL // COLOR CODE DECODER</span>
-            <h3 data-en="Visual Resistor Color Code Calculator" data-bn="ভিজ্যুয়াল রেজিস্টর কালার কোড ক্যালকুলেটর">Visual Resistor Color Code Calculator</h3>
-          </div>
-          <div class="band-mode-group">
-            <button type="button" class="band-mode-btn active" data-bands="4" data-en="4-Band" data-bn="৪-ব্যান্ড">4-Band</button>
-            <button type="button" class="band-mode-btn" data-bands="5" data-en="5-Band" data-bn="৫-ব্যান্ড">5-Band</button>
-          </div>
+      <div class="section-top-flex">
+        <div>
+          <span class="mono section-index" data-en="02 / ENGINEERING LAB" data-bn="০২ / ইঞ্জিনিয়ারিং ল্যাব">02 / ENGINEERING LAB</span>
+          <h2 class="section-title">
+            <span data-en="Circuit" data-bn="সার্কিট">Circuit</span>
+            <span class="accent" data-en="Calculators." data-bn="ক্যালকুলেটর.">Calculators.</span>
+          </h2>
+          <p class="section-sub" style="margin-bottom:0;"
+             data-en="Choose any built-in or Admin-published calculator from the dropdown menu below."
+             data-bn="নিচের ড্রপডাউন মেনু থেকে যেকোনো ইলেকট্রনিক্স বা ইলেকট্রিক্যাল ক্যালকুলেটর বেছে নিন।">
+            Choose any built-in or Admin-published calculator from the dropdown menu below.
+          </p>
         </div>
 
-        <div class="res-studio-body">
-          <!-- Interactive SVG Resistor Graphic -->
-          <div class="resistor-visual-box">
-            <svg viewBox="0 0 420 110" class="resistor-svg" role="img" aria-label="Visual Resistor Color Bands">
-              <!-- Left & Right Metal Leads -->
-              <line x1="10" y1="55" x2="95" y2="55" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" />
-              <line x1="325" y1="55" x2="410" y2="55" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" />
-              <!-- Resistor Axial Ceramic Body -->
-              <path d="M95,30 Q95,22 105,22 L135,22 Q148,28 160,28 L260,28 Q272,28 285,22 L315,22 Q325,22 325,30 L325,80 Q325,88 315,88 L285,88 Q272,82 260,82 L160,82 Q148,82 135,88 L105,88 Q95,88 95,80 Z"
-                    fill="#e7c697" stroke="#b08954" stroke-width="2" />
-              <!-- Color Bands -->
-              <rect id="svgBand1" x="116" y="23" width="14" height="64" rx="2" fill="#78350f" />
-              <rect id="svgBand2" x="155" y="29" width="14" height="52" rx="2" fill="#111827" />
-              <rect id="svgBand3" x="190" y="29" width="14" height="52" rx="2" fill="#111827" class="hidden" />
-              <rect id="svgBandMul" x="228" y="29" width="14" height="52" rx="2" fill="#dc2626" />
-              <rect id="svgBandTol" x="292" y="23" width="14" height="64" rx="2" fill="#d4af37" />
-            </svg>
-
-            <div class="resistor-readout">
-              <div class="mono res-ohm-val" id="resColorValue">1 kΩ ±5%</div>
-              <div class="mono res-range-val" id="resColorRange">Range: 950 Ω – 1.05 kΩ</div>
-            </div>
-          </div>
-
-          <!-- Band Selectors -->
-          <div class="res-selectors-grid" id="resSelectorsGrid">
-            <div class="input-row">
-              <label data-en="Band 1 (1st Digit)" data-bn="ব্যান্ড ১ (প্রথম অঙ্ক)">Band 1 (1st Digit)</label>
-              <select id="resBand1"></select>
-            </div>
-            <div class="input-row">
-              <label data-en="Band 2 (2nd Digit)" data-bn="ব্যান্ড ২ (দ্বিতীয় অঙ্ক)">Band 2 (2nd Digit)</label>
-              <select id="resBand2"></select>
-            </div>
-            <div class="input-row hidden" id="band3Wrap">
-              <label data-en="Band 3 (3rd Digit)" data-bn="ব্যান্ড ৩ (তৃতীয় অঙ্ক)">Band 3 (3rd Digit)</label>
-              <select id="resBand3"></select>
-            </div>
-            <div class="input-row">
-              <label data-en="Multiplier" data-bn="গুণক (Multiplier)">Multiplier</label>
-              <select id="resBandMul"></select>
-            </div>
-            <div class="input-row">
-              <label data-en="Tolerance" data-bn="টলারেন্স">Tolerance</label>
-              <select id="resBandTol"></select>
-            </div>
-          </div>
+        <!-- Master Calculator Selector Dropdown -->
+        <div class="dropdown-selector-box">
+          <label for="calculatorSelect" class="mono" data-en="SELECT CALCULATOR:" data-bn="ক্যালকুলেটর নির্বাচন করুন:">SELECT CALCULATOR:</label>
+          <select id="calculatorSelect" class="pro-select">
+            <optgroup label="Visual Component Decoders">
+              <option value="resistor-color" selected>🎨 Visual Resistor Color Code Calculator (4 &amp; 5 Band)</option>
+            </optgroup>
+            <optgroup label="Electrical & Electronics Calculators">
+              <option value="ohms-law">⚡ Ohm's Law &amp; Power (V = I × R)</option>
+              <option value="led-resistor">💡 LED Current-Limiting Resistor</option>
+              <option value="voltage-divider">📉 Voltage Divider (Vin → Vout)</option>
+              <option value="resistor-network">🔗 Series &amp; Parallel Resistors</option>
+              <option value="timer-555">⏱ IC 555 Astable Timer &amp; PWM</option>
+              <option value="transformer">🔌 Transformer Ratio &amp; AC Power</option>
+              <option value="battery-backup">🔋 Battery Backup &amp; Inverter Load</option>
+              <option value="capacitor-rc">⚡ Capacitor Charge/Discharge (RC &amp; Energy)</option>
+              <option value="regulator-lm317">🌡 LM317 / 7805 Voltage Regulator &amp; Heat</option>
+            </optgroup>
+            <optgroup id="customCalcOptgroup" label="Custom Lab Calculators (Admin)" class="hidden"></optgroup>
+          </select>
         </div>
       </div>
 
-      <!-- 9 Circuit & Power Calculators Grid -->
-      <div class="calc-grid">
-        <!-- Calculator 1: Ohm's Law & Power -->
-        <div class="calc-card">
-          <div>
+      <!-- Single Active Calculator Workspace -->
+      <div id="calculatorPanels" class="calc-workspace-wrap" style="margin-top: 24px;">
+        <!-- Panel 0: Visual Resistor Color Code -->
+        <div class="calc-panel" data-calc-id="resistor-color">
+          <div class="resistor-studio-card" style="margin-bottom:0;">
+            <div class="res-studio-header">
+              <div>
+                <span class="mono calc-head-tag">DECODER_00 // COLOR BANDS</span>
+                <h3 data-en="Visual Resistor Color Code Calculator" data-bn="ভিজ্যুয়াল রেজিস্টর কালার কোড ক্যালকুলেটর">Visual Resistor Color Code Calculator</h3>
+              </div>
+              <div class="band-mode-group">
+                <button type="button" class="band-mode-btn active" data-bands="4" data-en="4-Band" data-bn="৪-ব্যান্ড">4-Band</button>
+                <button type="button" class="band-mode-btn" data-bands="5" data-en="5-Band" data-bn="৫-ব্যান্ড">5-Band</button>
+              </div>
+            </div>
+
+            <div class="res-studio-body">
+              <div class="resistor-visual-box">
+                <svg viewBox="0 0 420 110" class="resistor-svg" role="img" aria-label="Visual Resistor Color Bands">
+                  <line x1="10" y1="55" x2="95" y2="55" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" />
+                  <line x1="325" y1="55" x2="410" y2="55" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" />
+                  <path d="M95,30 Q95,22 105,22 L135,22 Q148,28 160,28 L260,28 Q272,28 285,22 L315,22 Q325,22 325,30 L325,80 Q325,88 315,88 L285,88 Q272,82 260,82 L160,82 Q148,82 135,88 L105,88 Q95,88 95,80 Z"
+                        fill="#e7c697" stroke="#b08954" stroke-width="2" />
+                  <rect id="svgBand1" x="116" y="23" width="14" height="64" rx="2" fill="#78350f" />
+                  <rect id="svgBand2" x="155" y="29" width="14" height="52" rx="2" fill="#111827" />
+                  <rect id="svgBand3" x="190" y="29" width="14" height="52" rx="2" fill="#111827" class="hidden" />
+                  <rect id="svgBandMul" x="228" y="29" width="14" height="52" rx="2" fill="#dc2626" />
+                  <rect id="svgBandTol" x="292" y="23" width="14" height="64" rx="2" fill="#d4af37" />
+                </svg>
+
+                <div class="resistor-readout">
+                  <div class="mono res-ohm-val" id="resColorValue">1 kΩ ±5%</div>
+                  <div class="mono res-range-val" id="resColorRange">Range: 950 Ω – 1.05 kΩ</div>
+                </div>
+              </div>
+
+              <div class="res-selectors-grid" id="resSelectorsGrid">
+                <div class="input-row">
+                  <label data-en="Band 1 (1st Digit)" data-bn="ব্যান্ড ১ (প্রথম অঙ্ক)">Band 1 (1st Digit)</label>
+                  <select id="resBand1"></select>
+                </div>
+                <div class="input-row">
+                  <label data-en="Band 2 (2nd Digit)" data-bn="ব্যান্ড ২ (দ্বিতীয় অঙ্ক)">Band 2 (2nd Digit)</label>
+                  <select id="resBand2"></select>
+                </div>
+                <div class="input-row hidden" id="band3Wrap">
+                  <label data-en="Band 3 (3rd Digit)" data-bn="ব্যান্ড ৩ (তৃতীয় অঙ্ক)">Band 3 (3rd Digit)</label>
+                  <select id="resBand3"></select>
+                </div>
+                <div class="input-row">
+                  <label data-en="Multiplier" data-bn="গুণক (Multiplier)">Multiplier</label>
+                  <select id="resBandMul"></select>
+                </div>
+                <div class="input-row">
+                  <label data-en="Tolerance" data-bn="টলারেন্স">Tolerance</label>
+                  <select id="resBandTol"></select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 1: Ohm's Law -->
+        <div class="calc-panel hidden" data-calc-id="ohms-law">
+          <div class="calc-card single-calc-card">
             <div class="calc-head mono">
               <span>CALC_01 // OHM'S LAW</span>
-              <span class="accent">V = I × R</span>
+              <span class="accent">V = I × R | P = V × I</span>
             </div>
             <h3 data-en="Ohm's Law & Power" data-bn="ওহমের সূত্র ও পাওয়ার">Ohm's Law &amp; Power</h3>
             <p class="calc-note" data-en="Enter any 2 values and click Calculate." data-bn="যেকোনো ২টি মান দিয়ে Calculate চাপুন।">Enter any 2 values and click Calculate.</p>
-            <div class="input-row">
-              <label data-en="Voltage (V)" data-bn="ভোল্টেজ (V)">Voltage (V)</label>
-              <input type="number" id="ohmV" placeholder="e.g. 12" step="any" />
+            <div class="calc-inputs-3">
+              <div class="input-row">
+                <label data-en="Voltage (V)" data-bn="ভোল্টেজ (V)">Voltage (V)</label>
+                <input type="number" id="ohmV" placeholder="e.g. 12" step="any" />
+              </div>
+              <div class="input-row">
+                <label data-en="Current (A)" data-bn="কারেন্ট (A)">Current (A)</label>
+                <input type="number" id="ohmI" placeholder="e.g. 0.5" step="any" />
+              </div>
+              <div class="input-row">
+                <label data-en="Resistance (Ω)" data-bn="রেজিস্ট্যান্স (Ω)">Resistance (Ω)</label>
+                <input type="number" id="ohmR" placeholder="e.g. 24" step="any" />
+              </div>
             </div>
-            <div class="input-row">
-              <label data-en="Current (A)" data-bn="কারেন্ট (A)">Current (A)</label>
-              <input type="number" id="ohmI" placeholder="e.g. 0.5" step="any" />
-            </div>
-            <div class="input-row">
-              <label data-en="Resistance (Ω)" data-bn="রেজিস্ট্যান্স (Ω)">Resistance (Ω)</label>
-              <input type="number" id="ohmR" placeholder="e.g. 24" step="any" />
-            </div>
-          </div>
-          <div>
             <div class="calc-actions">
               <button class="btn-calc" onclick="calcOhmsLaw()" data-en="Calculate" data-bn="হিসাব করুন">Calculate</button>
               <button class="btn-clear" onclick="clearInputs(['ohmV','ohmI','ohmR'], 'ohmResult')" data-en="Clear" data-bn="মুছুন">Clear</button>
@@ -300,67 +360,67 @@
           </div>
         </div>
 
-        <!-- Calculator 2: LED Series Resistor -->
-        <div class="calc-card">
-          <div>
+        <!-- Panel 2: LED Resistor -->
+        <div class="calc-panel hidden" data-calc-id="led-resistor">
+          <div class="calc-card single-calc-card">
             <div class="calc-head mono">
               <span>CALC_02 // LED DRIVER</span>
               <span class="accent">R = (Vs - Vf) / If</span>
             </div>
             <h3 data-en="LED Current-Limiting Resistor" data-bn="LED রেজিস্টর ক্যালকুলেটর">LED Current-Limiting Resistor</h3>
-            <p class="calc-note" data-en="Protect your LED from burning out." data-bn="অতিরিক্ত কারেন্টে LED পুড়ে যাওয়া থেকে রক্ষা করুন।">Protect your LED from burning out.</p>
-            <div class="input-row">
-              <label data-en="Supply Voltage Vs (V)" data-bn="সাপ্লাই ভোল্টেজ Vs (V)">Supply Voltage Vs (V)</label>
-              <input type="number" id="ledVs" value="5" step="any" />
-            </div>
-            <div class="input-row">
-              <label data-en="LED Color Preset" data-bn="LED কালার বাছাই করুন">LED Color Preset</label>
-              <select id="ledPreset" onchange="document.getElementById('ledVf').value = this.value">
-                <option value="2.0">Red / Yellow (~2.0V)</option>
-                <option value="2.2">Green Standard (~2.2V)</option>
-                <option value="3.2" selected>Blue / White (~3.2V)</option>
-                <option value="1.2">IR LED (~1.2V)</option>
-              </select>
-            </div>
-            <div class="input-row">
-              <label data-en="Custom Vf (V) & If (mA)" data-bn="Vf (V) এবং কারেন্ট If (mA)">Custom Vf (V) &amp; If (mA)</label>
-              <div class="dual-input">
-                <input type="number" id="ledVf" value="3.2" step="any" title="Forward Voltage (V)" />
-                <input type="number" id="ledIf" value="20" step="any" title="Forward Current (mA)" />
+            <p class="calc-note" data-en="Protect your LED from burning out and find the nearest standard E24 resistor." data-bn="অতিরিক্ত কারেন্টে LED পুড়ে যাওয়া থেকে রক্ষা করুন এবং কাছাকাছি স্ট্যান্ডার্ড রেজিস্টর মান বের করুন।">Protect your LED from burning out and find the nearest standard E24 resistor.</p>
+            <div class="calc-inputs-3">
+              <div class="input-row">
+                <label data-en="Supply Voltage Vs (V)" data-bn="সাপ্লাই ভোল্টেজ Vs (V)">Supply Voltage Vs (V)</label>
+                <input type="number" id="ledVs" value="5" step="any" />
+              </div>
+              <div class="input-row">
+                <label data-en="LED Color Preset" data-bn="LED কালার বাছাই করুন">LED Color Preset</label>
+                <select id="ledPreset" onchange="document.getElementById('ledVf').value = this.value">
+                  <option value="2.0">Red / Yellow (~2.0V)</option>
+                  <option value="2.2">Green Standard (~2.2V)</option>
+                  <option value="3.2" selected>Blue / White (~3.2V)</option>
+                  <option value="1.2">IR LED (~1.2V)</option>
+                </select>
+              </div>
+              <div class="input-row">
+                <label data-en="Vf (V) & Current If (mA)" data-bn="Vf (V) এবং কারেন্ট If (mA)">Vf (V) &amp; Current If (mA)</label>
+                <div class="dual-input">
+                  <input type="number" id="ledVf" value="3.2" step="any" />
+                  <input type="number" id="ledIf" value="20" step="any" />
+                </div>
               </div>
             </div>
-          </div>
-          <div>
             <div class="calc-actions">
               <button class="btn-calc" onclick="calcLedResistor()" data-en="Calculate" data-bn="হিসাব করুন">Calculate</button>
             </div>
-            <div id="ledResult" class="calc-result mono">5V, 3.2V LED, 20mA → R = 90 Ω (Use 100 Ω)</div>
+            <div id="ledResult" class="calc-result mono">Exact: 90.0 Ω → Use 100 Ω (36 mW)</div>
           </div>
         </div>
 
-        <!-- Calculator 3: Voltage Divider -->
-        <div class="calc-card">
-          <div>
+        <!-- Panel 3: Voltage Divider -->
+        <div class="calc-panel hidden" data-calc-id="voltage-divider">
+          <div class="calc-card single-calc-card">
             <div class="calc-head mono">
               <span>CALC_03 // ANALOG</span>
-              <span class="accent">Vout = Vin·R2/(R1+R2)</span>
+              <span class="accent">Vout = Vin · R2 / (R1 + R2)</span>
             </div>
             <h3 data-en="Voltage Divider" data-bn="ভোল্টেজ ডিভাইডার">Voltage Divider</h3>
-            <p class="calc-note" data-en="Step down sensor signals (e.g. 5V to 3.3V)." data-bn="বেশি ভোল্টেজ কমিয়ে সেন্সর বা মাইক্রোকন্ট্রোলারে দিন।">Step down sensor signals (e.g. 5V to 3.3V).</p>
-            <div class="input-row">
-              <label data-en="Input Voltage Vin (V)" data-bn="ইনপুট ভোল্টেজ Vin (V)">Input Voltage Vin (V)</label>
-              <input type="number" id="vdVin" value="5" step="any" />
+            <p class="calc-note" data-en="Step down 5V Arduino signals safely to 3.3V for ESP32/sensors." data-bn="বেশি ভোল্টেজ কমিয়ে সেন্সর বা মাইক্রোকন্ট্রোলারে দিন।">Step down 5V Arduino signals safely to 3.3V for ESP32/sensors.</p>
+            <div class="calc-inputs-3">
+              <div class="input-row">
+                <label data-en="Input Voltage Vin (V)" data-bn="ইনপুট ভোল্টেজ Vin (V)">Input Voltage Vin (V)</label>
+                <input type="number" id="vdVin" value="5" step="any" />
+              </div>
+              <div class="input-row">
+                <label data-en="Top Resistor R1 (Ω)" data-bn="রেজিস্টর R1 (Ω)">Top Resistor R1 (Ω)</label>
+                <input type="number" id="vdR1" value="1000" step="any" />
+              </div>
+              <div class="input-row">
+                <label data-en="Bottom Resistor R2 (Ω)" data-bn="রেজিস্টর R2 (Ω)">Bottom Resistor R2 (Ω)</label>
+                <input type="number" id="vdR2" value="2000" step="any" />
+              </div>
             </div>
-            <div class="input-row">
-              <label data-en="Resistor R1 (Ω)" data-bn="রেজিস্টর R1 (Ω)">Resistor R1 (Ω)</label>
-              <input type="number" id="vdR1" value="1000" step="any" />
-            </div>
-            <div class="input-row">
-              <label data-en="Resistor R2 (Ω)" data-bn="রেজিস্টর R2 (Ω)">Resistor R2 (Ω)</label>
-              <input type="number" id="vdR2" value="2000" step="any" />
-            </div>
-          </div>
-          <div>
             <div class="calc-actions">
               <button class="btn-calc" onclick="calcVoltageDivider()" data-en="Calculate" data-bn="হিসাব করুন">Calculate</button>
             </div>
@@ -368,21 +428,19 @@
           </div>
         </div>
 
-        <!-- Calculator 4: Series & Parallel Resistors -->
-        <div class="calc-card">
-          <div>
+        <!-- Panel 4: Series & Parallel Resistors -->
+        <div class="calc-panel hidden" data-calc-id="resistor-network">
+          <div class="calc-card single-calc-card">
             <div class="calc-head mono">
               <span>CALC_04 // NETWORK</span>
-              <span class="accent">Rs &amp; Rp</span>
+              <span class="accent">Rs = R1+R2... | 1/Rp = 1/R1+1/R2...</span>
             </div>
             <h3 data-en="Series & Parallel Resistors" data-bn="সিরিজ ও প্যারালাল রেজিস্টর">Series &amp; Parallel Resistors</h3>
-            <p class="calc-note" data-en="Enter resistor values in Ohms separated by commas." data-bn="কমা (,) দিয়ে একাধিক রেজিস্টরের মান লিখুন।">Enter resistor values in Ohms separated by commas.</p>
+            <p class="calc-note" data-en="Enter any number of resistor values in Ohms separated by commas." data-bn="কমা (,) দিয়ে একাধিক রেজিস্টরের মান লিখুন।">Enter any number of resistor values in Ohms separated by commas.</p>
             <div class="input-row">
-              <label data-en="Resistors (Ω)" data-bn="রেজিস্টরসমূহ (Ω)">Resistors (Ω)</label>
-              <input type="text" id="resList" value="100, 220, 330" placeholder="e.g. 100, 220, 470" />
+              <label data-en="Resistor Values (Ω)" data-bn="রেজিস্টরসমূহ (Ω)">Resistor Values (Ω)</label>
+              <input type="text" id="resList" value="100, 220, 330" placeholder="e.g. 100, 220, 470, 1000" />
             </div>
-          </div>
-          <div>
             <div class="calc-actions">
               <button class="btn-calc" onclick="calcResistorNetwork()" data-en="Calculate" data-bn="হিসাব করুন">Calculate</button>
             </div>
@@ -390,86 +448,89 @@
           </div>
         </div>
 
-        <!-- Calculator 5: 555 Timer Astable -->
-        <div class="calc-card">
-          <div>
+        <!-- Panel 5: 555 Timer -->
+        <div class="calc-panel hidden" data-calc-id="timer-555">
+          <div class="calc-card single-calc-card">
             <div class="calc-head mono">
               <span>CALC_05 // OSCILLATOR</span>
-              <span class="accent">f = 1.44 / ((R1+2R2)C)</span>
+              <span class="accent">f = 1.44 / ((R1 + 2R2) × C)</span>
             </div>
             <h3 data-en="IC 555 Astable Timer" data-bn="IC 555 টাইমার অসিলেটর">IC 555 Astable Timer</h3>
-            <p class="calc-note" data-en="Calculate PWM frequency and duty cycle." data-bn="ফ্রিকোয়েন্সি এবং ডিউটি সাইকেল নির্ণয় করুন।">Calculate PWM frequency and duty cycle.</p>
-            <div class="input-row">
-              <label data-en="R1 (kΩ) & R2 (kΩ)" data-bn="R1 (kΩ) এবং R2 (kΩ)">R1 (kΩ) &amp; R2 (kΩ)</label>
-              <div class="dual-input">
-                <input type="number" id="t555R1" value="1" step="any" placeholder="R1 (kΩ)" />
-                <input type="number" id="t555R2" value="10" step="any" placeholder="R2 (kΩ)" />
+            <p class="calc-note" data-en="Calculate square-wave frequency and PWM duty cycle." data-bn="ফ্রিকোয়েন্সি এবং ডিউটি সাইকেল নির্ণয় করুন।">Calculate square-wave frequency and PWM duty cycle.</p>
+            <div class="calc-inputs-3">
+              <div class="input-row">
+                <label>R1 (kΩ)</label>
+                <input type="number" id="t555R1" value="1" step="any" />
+              </div>
+              <div class="input-row">
+                <label>R2 (kΩ)</label>
+                <input type="number" id="t555R2" value="10" step="any" />
+              </div>
+              <div class="input-row">
+                <label data-en="Capacitor C (μF)" data-bn="ক্যাপাসিটর C (μF)">Capacitor C (μF)</label>
+                <input type="number" id="t555C" value="10" step="any" />
               </div>
             </div>
-            <div class="input-row">
-              <label data-en="Capacitor C (μF)" data-bn="ক্যাপাসিটর C (μF)">Capacitor C (μF)</label>
-              <input type="number" id="t555C" value="10" step="any" />
-            </div>
-          </div>
-          <div>
             <div class="calc-actions">
               <button class="btn-calc" onclick="calc555Timer()" data-en="Calculate" data-bn="হিসাব করুন">Calculate</button>
             </div>
-            <div id="t555Result" class="calc-result mono">Freq: 6.86 Hz | Duty: 52.38%</div>
+            <div id="t555Result" class="calc-result mono">Freq: 6.86 Hz | Duty Cycle: 52.38%</div>
           </div>
         </div>
 
-        <!-- Calculator 6: Transformer & AC Power -->
-        <div class="calc-card">
-          <div>
+        <!-- Panel 6: Transformer -->
+        <div class="calc-panel hidden" data-calc-id="transformer">
+          <div class="calc-card single-calc-card">
             <div class="calc-head mono">
               <span>CALC_06 // ELECTRICAL</span>
-              <span class="accent">Vp/Vs = Np/Ns</span>
+              <span class="accent">Vp / Vs = Np / Ns</span>
             </div>
             <h3 data-en="Transformer Ratio & AC Power" data-bn="ট্রান্সফরমার রেশিও ও পাওয়ার">Transformer Ratio &amp; AC Power</h3>
-            <p class="calc-note" data-en="Calculate Secondary Voltage, Current & VA rating." data-bn="প্রাইমারি কারেন্ট, রেশিও ও VA পাওয়ার হিসাব করুন।">Calculate Secondary Voltage, Current &amp; VA rating.</p>
-            <div class="input-row">
-              <label data-en="Primary Vp (V) & Secondary Vs (V)" data-bn="প্রাইমারি Vp (V) ও সেকেন্ডারি Vs (V)">Primary Vp (V) &amp; Secondary Vs (V)</label>
-              <div class="dual-input">
-                <input type="number" id="trVp" value="220" step="any" placeholder="Vp (V)" />
-                <input type="number" id="trVs" value="12" step="any" placeholder="Vs (V)" />
+            <p class="calc-note" data-en="Calculate turns ratio, primary current, and VA rating." data-bn="প্রাইমারি কারেন্ট, রেশিও ও VA পাওয়ার হিসাব করুন।">Calculate turns ratio, primary current, and VA rating.</p>
+            <div class="calc-inputs-3">
+              <div class="input-row">
+                <label data-en="Primary Vp (V)" data-bn="প্রাইমারি Vp (V)">Primary Vp (V)</label>
+                <input type="number" id="trVp" value="220" step="any" />
+              </div>
+              <div class="input-row">
+                <label data-en="Secondary Vs (V)" data-bn="সেকেন্ডারি Vs (V)">Secondary Vs (V)</label>
+                <input type="number" id="trVs" value="12" step="any" />
+              </div>
+              <div class="input-row">
+                <label data-en="Secondary Current Is (A)" data-bn="সেকেন্ডারি কারেন্ট Is (A)">Secondary Current Is (A)</label>
+                <input type="number" id="trIs" value="2" step="any" />
               </div>
             </div>
-            <div class="input-row">
-              <label data-en="Secondary Load Current Is (A)" data-bn="সেকেন্ডারি লোড কারেন্ট Is (A)">Secondary Load Current Is (A)</label>
-              <input type="number" id="trIs" value="2" step="any" />
-            </div>
-          </div>
-          <div>
             <div class="calc-actions">
               <button class="btn-calc" onclick="calcTransformer()" data-en="Calculate" data-bn="হিসাব করুন">Calculate</button>
             </div>
-            <div id="trResult" class="calc-result mono">Ratio: 18.33:1 | Ip: 0.109 A | Power: 24 VA</div>
+            <div id="trResult" class="calc-result mono">Ratio: 18.33:1 | Ip: 0.109 A | Power: 24.0 VA</div>
           </div>
         </div>
 
-        <!-- NEW Calculator 7: Battery Backup & Inverter Load -->
-        <div class="calc-card">
-          <div>
+        <!-- Panel 7: Battery Backup -->
+        <div class="calc-panel hidden" data-calc-id="battery-backup">
+          <div class="calc-card single-calc-card">
             <div class="calc-head mono">
               <span>CALC_07 // POWER BACKUP</span>
-              <span class="accent">t = (V × Ah × η) / W</span>
+              <span class="accent">t = (V × Ah × 0.85) / W</span>
             </div>
-            <h3 data-en="Battery Backup & Load" data-bn="ব্যাটারি ব্যাকআপ ও ইনভার্টার লোড">Battery Backup &amp; Load</h3>
-            <p class="calc-note" data-en="Estimate runtime for IPS, UPS, or Li-ion battery packs (~85% efficiency)." data-bn="IPS, UPS বা লিথিয়াম ব্যাটারি কতক্ষণ ব্যাকআপ দেবে হিসাব করুন (~৮৫% দক্ষতায়)।">Estimate runtime for IPS, UPS, or Li-ion battery packs (~85% efficiency).</p>
-            <div class="input-row">
-              <label data-en="Battery Voltage (V) & Capacity (Ah)" data-bn="ব্যাটারি ভোল্টেজ (V) ও ক্যাপাসিটি (Ah)">Battery Voltage (V) &amp; Capacity (Ah)</label>
-              <div class="dual-input">
-                <input type="number" id="batV" value="12" step="any" placeholder="V (e.g. 12)" />
-                <input type="number" id="batAh" value="100" step="any" placeholder="Ah (e.g. 100)" />
+            <h3 data-en="Battery Backup & Inverter Load" data-bn="ব্যাটারি ব্যাকআপ ও ইনভার্টার লোড">Battery Backup &amp; Inverter Load</h3>
+            <p class="calc-note" data-en="Estimate realistic runtime for IPS, UPS, or Li-ion packs (~85% inverter efficiency)." data-bn="IPS, UPS বা লিথিয়াম ব্যাটারি কতক্ষণ ব্যাকআপ দেবে হিসাব করুন (~৮৫% দক্ষতায়)।">Estimate realistic runtime for IPS, UPS, or Li-ion packs (~85% inverter efficiency).</p>
+            <div class="calc-inputs-3">
+              <div class="input-row">
+                <label data-en="Battery Voltage (V)" data-bn="ব্যাটারি ভোল্টেজ (V)">Battery Voltage (V)</label>
+                <input type="number" id="batV" value="12" step="any" />
+              </div>
+              <div class="input-row">
+                <label data-en="Capacity (Ah)" data-bn="ক্যাপাসিটি (Ah)">Capacity (Ah)</label>
+                <input type="number" id="batAh" value="100" step="any" />
+              </div>
+              <div class="input-row">
+                <label data-en="Total Load (Watts)" data-bn="মোট লোড (ওয়াট / W)">Total Load (Watts)</label>
+                <input type="number" id="batLoad" value="200" step="any" />
               </div>
             </div>
-            <div class="input-row">
-              <label data-en="Total AC/DC Load Power (Watts)" data-bn="মোট লোড পাওয়ার (ওয়াট / W)">Total AC/DC Load Power (Watts)</label>
-              <input type="number" id="batLoad" value="200" step="any" placeholder="e.g. 200" />
-            </div>
-          </div>
-          <div>
             <div class="calc-actions">
               <button class="btn-calc" onclick="calcBatteryBackup()" data-en="Calculate" data-bn="হিসাব করুন">Calculate</button>
             </div>
@@ -477,28 +538,29 @@
           </div>
         </div>
 
-        <!-- NEW Calculator 8: Capacitor Charge & Discharge (RC) -->
-        <div class="calc-card">
-          <div>
+        <!-- Panel 8: Capacitor Charge & Discharge -->
+        <div class="calc-panel hidden" data-calc-id="capacitor-rc">
+          <div class="calc-card single-calc-card">
             <div class="calc-head mono">
               <span>CALC_08 // TRANSIENT RC</span>
               <span class="accent">τ = R × C | E = ½CV²</span>
             </div>
             <h3 data-en="Capacitor Charge & Discharge" data-bn="ক্যাপাসিটর চার্জ ও ডিসচার্জ">Capacitor Charge &amp; Discharge</h3>
             <p class="calc-note" data-en="Find RC time constant (τ), full charge time (5τ), and stored energy." data-bn="RC টাইম কনস্ট্যান্ট (τ), পূর্ণ চার্জ সময় (5τ) ও সঞ্চিত শক্তি বের করুন।">Find RC time constant (τ), full charge time (5τ), and stored energy.</p>
-            <div class="input-row">
-              <label data-en="Supply Vs (V) & Resistor R (kΩ)" data-bn="সাপ্লাই Vs (V) ও রেজিস্টর R (kΩ)">Supply Vs (V) &amp; Resistor R (kΩ)</label>
-              <div class="dual-input">
-                <input type="number" id="capVs" value="5" step="any" placeholder="Vs (V)" />
-                <input type="number" id="capR" value="10" step="any" placeholder="R (kΩ)" />
+            <div class="calc-inputs-3">
+              <div class="input-row">
+                <label data-en="Supply Vs (V)" data-bn="সাপ্লাই Vs (V)">Supply Vs (V)</label>
+                <input type="number" id="capVs" value="5" step="any" />
+              </div>
+              <div class="input-row">
+                <label data-en="Resistor R (kΩ)" data-bn="রেজিস্টর R (kΩ)">Resistor R (kΩ)</label>
+                <input type="number" id="capR" value="10" step="any" />
+              </div>
+              <div class="input-row">
+                <label data-en="Capacitor C (μF)" data-bn="ক্যাপাসিটর C (μF)">Capacitor C (μF)</label>
+                <input type="number" id="capC" value="100" step="any" />
               </div>
             </div>
-            <div class="input-row">
-              <label data-en="Capacitor C (μF)" data-bn="ক্যাপাসিটর C (μF)">Capacitor C (μF)</label>
-              <input type="number" id="capC" value="100" step="any" placeholder="e.g. 100" />
-            </div>
-          </div>
-          <div>
             <div class="calc-actions">
               <button class="btn-calc" onclick="calcCapacitorRC()" data-en="Calculate" data-bn="হিসাব করুন">Calculate</button>
             </div>
@@ -506,40 +568,40 @@
           </div>
         </div>
 
-        <!-- NEW Calculator 9: 7805 / LM317 Voltage Regulator -->
-        <div class="calc-card">
-          <div>
+        <!-- Panel 9: LM317 / 7805 Regulator -->
+        <div class="calc-panel hidden" data-calc-id="regulator-lm317">
+          <div class="calc-card single-calc-card">
             <div class="calc-head mono">
-              <span>CALC_09 // REGULATOR</span>
-              <span class="accent">Vout = 1.25(1 + R2/R1)</span>
+              <span>CALC_09 // LINEAR REGULATOR</span>
+              <span class="accent">Vout = 1.25 × (1 + R2/R1)</span>
             </div>
             <h3 data-en="LM317 / 7805 Voltage Regulator" data-bn="LM317 / 7805 ভোল্টেজ রেগুলেটর">LM317 / 7805 Voltage Regulator</h3>
-            <p class="calc-note" data-en="Calculate LM317 output voltage and linear regulator heat loss." data-bn="LM317 আউটপুট ভোল্টেজ এবং রেগুলেটর IC-এর তাপ অপচয় হিসাব করুন।">Calculate LM317 output voltage and linear regulator heat loss.</p>
-            <div class="input-row">
-              <label data-en="Quick Target Preset" data-bn="দ্রুত ভোল্টেজ প্রিসেট">Quick Target Preset</label>
-              <select id="regPreset" onchange="applyRegPreset()">
-                <option value="240,394">3.3V Output (ESP32 / Sensors)</option>
-                <option value="240,720" selected>5.0V Output (Arduino / 7805 Eq.)</option>
-                <option value="240,1488">9.0V Output (Audio / Meter)</option>
-                <option value="240,2064">12.0V Output (Fans / Relays)</option>
-              </select>
-            </div>
-            <div class="input-row">
-              <label data-en="R1 (Ω) & R2 (Ω)" data-bn="R1 (Ω) এবং R2 (Ω)">R1 (Ω) &amp; R2 (Ω)</label>
-              <div class="dual-input">
-                <input type="number" id="regR1" value="240" step="any" placeholder="R1 (Ω)" />
-                <input type="number" id="regR2" value="720" step="any" placeholder="R2 (Ω)" />
+            <p class="calc-note" data-en="Calculate output voltage and heatsink requirement from linear heat loss." data-bn="আউটপুট ভোল্টেজ এবং রেগুলেটর IC-এর তাপ অপচয় হিসাব করুন।">Calculate output voltage and heatsink requirement from linear heat loss.</p>
+            <div class="calc-inputs-3">
+              <div class="input-row">
+                <label data-en="Target Voltage Preset" data-bn="ভোল্টেজ প্রিসেট">Target Voltage Preset</label>
+                <select id="regPreset" onchange="applyRegPreset()">
+                  <option value="240,394">3.3V Output (ESP32)</option>
+                  <option value="240,720" selected>5.0V Output (Arduino / 7805)</option>
+                  <option value="240,1488">9.0V Output (Meter / Audio)</option>
+                  <option value="240,2064">12.0V Output (Fans / Relays)</option>
+                </select>
+              </div>
+              <div class="input-row">
+                <label>R1 (Ω) &amp; R2 (Ω)</label>
+                <div class="dual-input">
+                  <input type="number" id="regR1" value="240" step="any" />
+                  <input type="number" id="regR2" value="720" step="any" />
+                </div>
+              </div>
+              <div class="input-row">
+                <label data-en="Vin (V) & Load (A)" data-bn="ইনপুট Vin (V) ও লোড (A)">Vin (V) &amp; Load (A)</label>
+                <div class="dual-input">
+                  <input type="number" id="regVin" value="12" step="any" />
+                  <input type="number" id="regIload" value="0.5" step="any" />
+                </div>
               </div>
             </div>
-            <div class="input-row">
-              <label data-en="Input Vin (V) & Load Current (A)" data-bn="ইনপুট Vin (V) ও লোড কারেন্ট (A)">Input Vin (V) &amp; Load Current (A)</label>
-              <div class="dual-input">
-                <input type="number" id="regVin" value="12" step="any" placeholder="Vin (V)" />
-                <input type="number" id="regIload" value="0.5" step="any" placeholder="Load (A)" />
-              </div>
-            </div>
-          </div>
-          <div>
             <div class="calc-actions">
               <button class="btn-calc" onclick="calcRegulator()" data-en="Calculate" data-bn="হিসাব করুন">Calculate</button>
             </div>
@@ -550,39 +612,36 @@
     </div>
   </section>
 
-  <!-- NEW Section 03: Arduino & ESP32 Pinout + Code Cheat-Sheet -->
-  <section id="cheatsheet" class="section">
+  <!-- Section 03: Dropdown-Based Pinout & Code Templates -->
+  <section id="cheatsheet" class="section reveal">
     <div class="container">
       <div class="section-header">
-        <span class="mono section-index" data-en="03 / HARDWARE & CODE CHEAT-SHEET" data-bn="০৩ / হার্ডওয়্যার ও কোড চিট-শিট">03 / HARDWARE &amp; CODE CHEAT-SHEET</span>
+        <span class="mono section-index" data-en="03 / HARDWARE & CODE VAULT" data-bn="০৩ / হার্ডওয়্যার ও কোড ভল্ট">03 / HARDWARE &amp; CODE VAULT</span>
         <h2 class="section-title">
           <span data-en="Pinouts &" data-bn="পিনআউট ও">Pinouts &amp;</span>
-          <span class="accent" data-en="Code Snippets." data-bn="কোড টেমপ্লেট।">Code Snippets.</span>
+          <span class="accent" data-en="Code Templates." data-bn="কোড টেমপ্লেট।">Code Templates.</span>
         </h2>
         <p class="section-sub"
-           data-en="Quick hardware pin reference for Arduino UNO, Nano & ESP32 plus ready-to-copy C++ and Python templates."
-           data-bn="Arduino UNO, Nano ও ESP32-এর জরুরি পিনআউট তথ্য এবং এক ক্লিকে কপি করার যোগ্য C++ ও Python কোড টেমপ্লেট।">
-          Quick hardware pin reference for Arduino UNO, Nano &amp; ESP32 plus ready-to-copy C++ and Python templates.
+           data-en="Select any microcontroller board or programming template from the dropdown menus—managed directly from the Admin Panel."
+           data-bn="ড্রপডাউন মেনু থেকে যেকোনো মাইক্রোকন্ট্রোলার বোর্ড বা প্রোগ্রামিং টেমপ্লেট নির্বাচন করুন—যা সরাসরি অ্যাডমিন প্যানেল থেকে নিয়ন্ত্রিত।">
+          Select any microcontroller board or programming template from the dropdown menus—managed directly from the Admin Panel.
         </p>
       </div>
 
-      <!-- Part A: Interactive Microcontroller Pinout Reference -->
+      <!-- Part A: Microcontroller Pinout Dropdown Card -->
       <div class="pinout-card">
         <div class="pinout-top">
           <div>
-            <span class="mono calc-head-tag">HARDWARE REFERENCE // BOARD PINOUTS</span>
-            <h3 data-en="Microcontroller Pinout & Specs" data-bn="মাইক্রোকন্ট্রোলার পিনআউট ও স্পেসিফিকেশন">Microcontroller Pinout &amp; Specs</h3>
+            <span class="mono calc-head-tag">HARDWARE REFERENCE // PINOUTS</span>
+            <h3 data-en="Microcontroller Pinout Explorer" data-bn="মাইক্রোকন্ট্রোলার পিনআউট এক্সপ্লোরার">Microcontroller Pinout Explorer</h3>
           </div>
-          <div class="filter-group" id="boardTabs">
-            <button type="button" class="filter-pill board-tab active" data-board="uno">Arduino UNO</button>
-            <button type="button" class="filter-pill board-tab" data-board="nano">Arduino Nano</button>
-            <button type="button" class="filter-pill board-tab" data-board="esp32">ESP32 DevKit</button>
+          <div class="dropdown-selector-box">
+            <label for="boardSelect" class="mono" data-en="SELECT BOARD:" data-bn="বোর্ড নির্বাচন করুন:">SELECT BOARD:</label>
+            <select id="boardSelect" class="pro-select"></select>
           </div>
         </div>
 
-        <div class="board-specs-strip mono" id="boardSpecBox">
-          <!-- Populated dynamically by JS -->
-        </div>
+        <div class="board-specs-strip mono" id="boardSpecBox"></div>
 
         <div class="table-responsive">
           <table class="lb-table pinout-table">
@@ -593,121 +652,35 @@
                 <th data-en="PRACTICAL USAGE & NOTES" data-bn="ব্যবহার ও সতর্কতা">PRACTICAL USAGE &amp; NOTES</th>
               </tr>
             </thead>
-            <tbody id="boardPinTableBody">
-              <!-- Populated dynamically by JS -->
-            </tbody>
+            <tbody id="boardPinTableBody"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- Part B: One-Click Copy Code Templates -->
-      <div class="snippets-grid">
-        <!-- Snippet 1: Non-Blocking millis() + Button -->
-        <div class="snippet-card">
-          <div class="snippet-head">
-            <div>
-              <span class="mono calc-head-tag">C++ // ARDUINO &amp; ESP32</span>
-              <h4 data-en="Non-Blocking Timer (millis)" data-bn="নন-ব্লকিং টাইমার (millis)">Non-Blocking Timer (millis)</h4>
-            </div>
-            <button type="button" class="copy-code-btn mono" data-target="snipMillis" data-en="Copy" data-bn="কপি">Copy</button>
+      <!-- Part B: Code Template Dropdown Card -->
+      <div class="pinout-card" style="margin-bottom:0;">
+        <div class="pinout-top">
+          <div>
+            <span class="mono calc-head-tag" id="snippetLangTag">C++ // ARDUINO &amp; ESP32</span>
+            <h3 id="snippetTitle">Non-Blocking Timer (millis)</h3>
+            <p id="snippetNote" class="calc-note" style="margin-bottom:0; margin-top:4px;"></p>
           </div>
-          <pre class="code-snippet mini-code"><code id="snipMillis">const int LED_PIN = 2;
-unsigned long prevMillis = 0;
-const unsigned long interval = 500; // 500ms
-
-void setup() {
-  pinMode(LED_PIN, OUTPUT);
-}
-
-void loop() {
-  unsigned long now = millis();
-  if (now - prevMillis >= interval) {
-    prevMillis = now;
-    digitalWrite(LED_PIN, !digitalRead(LED_PIN));
-  }
-  // Other sensor code runs here without delay()!
-}</code></pre>
+          <div class="snippet-controls-right">
+            <div class="dropdown-selector-box">
+              <label for="snippetSelect" class="mono" data-en="SELECT CODE TEMPLATE:" data-bn="কোড টেমপ্লেট বাছাই করুন:">SELECT CODE TEMPLATE:</label>
+              <select id="snippetSelect" class="pro-select"></select>
+            </div>
+            <button type="button" id="copySnippetBtn" class="btn-primary mono" style="min-height:42px; padding:8px 18px;" data-en="📋 Copy Code" data-bn="📋 কোড কপি করুন">📋 Copy Code</button>
+          </div>
         </div>
 
-        <!-- Snippet 2: I2C Bus Scanner -->
-        <div class="snippet-card">
-          <div class="snippet-head">
-            <div>
-              <span class="mono calc-head-tag">C++ // I2C DIAGNOSTIC</span>
-              <h4 data-en="I2C Device Address Scanner" data-bn="I2C অ্যাড্রেস স্ক্যানার কোড">I2C Device Address Scanner</h4>
-            </div>
-            <button type="button" class="copy-code-btn mono" data-target="snipI2C" data-en="Copy" data-bn="কপি">Copy</button>
-          </div>
-          <pre class="code-snippet mini-code"><code id="snipI2C">#include &lt;Wire.h&gt;
-
-void setup() {
-  Wire.begin();
-  Serial.begin(115200);
-  Serial.println("Scanning I2C bus...");
-  for (byte addr = 1; addr &lt; 127; addr++) {
-    Wire.beginTransmission(addr);
-    if (Wire.endTransmission() == 0) {
-      Serial.print("Found device at 0x");
-      Serial.println(addr, HEX);
-    }
-  }
-}
-
-void loop() {}</code></pre>
-        </div>
-
-        <!-- Snippet 3: Analog Voltage Reader -->
-        <div class="snippet-card">
-          <div class="snippet-head">
-            <div>
-              <span class="mono calc-head-tag">C++ // ADC SENSOR</span>
-              <h4 data-en="Accurate ADC Voltage Read" data-bn="সঠিক ADC ভোল্টেজ রিডার">Accurate ADC Voltage Read</h4>
-            </div>
-            <button type="button" class="copy-code-btn mono" data-target="snipADC" data-en="Copy" data-bn="কপি">Copy</button>
-          </div>
-          <pre class="code-snippet mini-code"><code id="snipADC">// Change 5.0 &amp; 1023.0 to 3.3 &amp; 4095.0 for ESP32
-const int SENSOR_PIN = A0;
-
-void setup() {
-  Serial.begin(9600);
-}
-
-void loop() {
-  int raw = analogRead(SENSOR_PIN);
-  float voltage = (raw / 1023.0) * 5.0;
-  Serial.print("Voltage: ");
-  Serial.print(voltage, 2);
-  Serial.println(" V");
-  delay(250);
-}</code></pre>
-        </div>
-
-        <!-- Snippet 4: Python PySerial Data Logger -->
-        <div class="snippet-card">
-          <div class="snippet-head">
-            <div>
-              <span class="mono calc-head-tag">PYTHON // SERIAL MONITOR</span>
-              <h4 data-en="Read Arduino Data in Python" data-bn="Python দিয়ে Arduino ডাটা রিড">Read Arduino Data in Python</h4>
-            </div>
-            <button type="button" class="copy-code-btn mono" data-target="snipPySerial" data-en="Copy" data-bn="কপি">Copy</button>
-          </div>
-          <pre class="code-snippet mini-code"><code id="snipPySerial">import serial, time
-
-# pip install pyserial
-ser = serial.Serial("COM3", 9600, timeout=1)
-time.sleep(2)  # Wait for Arduino reset
-
-while True:
-    line = ser.readline().decode("utf-8", errors="ignore").strip()
-    if line:
-        print(f"Sensor Data: {line}")</code></pre>
-        </div>
+        <pre class="code-snippet mini-code"><code id="activeSnippetCode"></code></pre>
       </div>
     </div>
   </section>
 
   <!-- Section 04: Global Leaderboard -->
-  <section id="leaderboard" class="section">
+  <section id="leaderboard" class="section reveal">
     <div class="container">
       <div class="lb-top-bar">
         <div>
@@ -717,9 +690,9 @@ while True:
             <span class="accent" data-en="Learners." data-bn="শিক্ষার্থীরা।">Learners.</span>
           </h2>
           <p class="section-sub" style="margin-bottom: 0;"
-             data-en="Live ranking of learners solving Electronics, C/C++, and Python challenges."
-             data-bn="ইলেকট্রনিক্স, C/C++ এবং Python প্রশ্ন সমাধানকারী সেরা শিক্ষার্থীদের লাইভ র‍্যাংকিং।">
-            Live ranking of learners solving Electronics, C/C++, and Python challenges.
+             data-en="Live ranking & unlocked achievement badges of top Electronics & Programming learners."
+             data-bn="সেরা ইলেকট্রনিক্স ও প্রোগ্রামিং শিক্ষার্থীদের লাইভ র‍্যাংকিং এবং অর্জিত ব্যাজসমূহ।">
+            Live ranking &amp; unlocked achievement badges of top Electronics &amp; Programming learners.
           </p>
         </div>
 
@@ -732,7 +705,7 @@ while True:
             <thead>
               <tr class="mono">
                 <th data-en="RANK" data-bn="র‍্যাংক">RANK</th>
-                <th data-en="LEARNER" data-bn="নাম">LEARNER</th>
+                <th data-en="LEARNER & BADGES" data-bn="নাম ও ব্যাজ">LEARNER &amp; BADGES</th>
                 <th data-en="CORRECT" data-bn="সঠিক উত্তর">CORRECT</th>
                 <th data-en="SOLVED" data-bn="সমাধান">SOLVED</th>
                 <th data-en="ACCURACY" data-bn="সঠিকতা">ACCURACY</th>
@@ -753,7 +726,7 @@ while True:
   </section>
 
   <!-- Section 05: About & Social Media Section -->
-  <section id="about" class="section about-section">
+  <section id="about" class="section about-section reveal">
     <div class="container about-grid">
       <div>
         <span class="mono section-index" data-en="05 / ABOUT CHOLO BIDDUT" data-bn="০৫ / চলো বিদ্যুৎ সম্পর্কে">05 / ABOUT CHOLO BIDDUT</span>
@@ -767,7 +740,6 @@ while True:
           Cholo Biddut is a practical learning platform focused on Electronics, C/C++, Python Programming, Arduino/ESP32, and Electrical Engineering fundamentals—built to explain why components work and how circuits behave in real life.
         </p>
 
-        <!-- Social Media Links -->
         <div class="social-links-wrap">
           <a href="https://youtube.com/@cholobiddut?si=h1rgq0c96xgEDLVs" target="_blank" rel="noopener noreferrer" class="social-btn yt-btn">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -787,12 +759,12 @@ while True:
 
       <div class="json-card mono">
         <pre>{
-  <span class="key">"platform"</span>: <span class="str">"Cholo Biddut"</span>,
-  <span class="key">"tools"</span>: [
-    <span class="str">"Visual Resistor Decoder"</span>,
-    <span class="str">"9 Electrical Calculators"</span>,
-    <span class="str">"Arduino &amp; ESP32 Pinouts"</span>,
-    <span class="str">"Bilingual Q&amp;A + Leaderboard"</span>
+  <span class="key">"platform"</span>: <span class="str">"Cholo Biddut Pro Lab"</span>,
+  <span class="key">"features"</span>: [
+    <span class="str">"Timed Quiz &amp; PNG Scorecard"</span>,
+    <span class="str">"Dynamic Calculators + Custom Builder"</span>,
+    <span class="str">"Arduino/ESP32 Pinout &amp; Code Vault"</span>,
+    <span class="str">"PWA Offline App &amp; Cloud Admin"</span>
   ],
   <span class="key">"mission"</span>: <span class="str">"Build. Learn. Experiment."</span>
 }</pre>
@@ -824,6 +796,101 @@ while True:
       <p class="copyright">© 2026 Cholo Biddut. All rights reserved.</p>
     </div>
   </footer>
+
+  <!-- =========================================================
+       MODAL 1: TIMED QUIZ SHAREABLE SCORECARD
+       ========================================================= -->
+  <div id="scorecardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box scorecard-modal">
+      <div class="modal-top">
+        <span class="mono section-index" style="margin:0;">CHALLENGE COMPLETE // SCORECARD</span>
+        <button type="button" id="closeScorecardBtn" class="icon-btn">✕</button>
+      </div>
+      <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:14px;">
+        Download your official Cholo Biddut Lab Scorecard image and share it on Facebook!
+      </p>
+      <div class="canvas-preview-wrap">
+        <canvas id="scCanvas" width="800" height="440"></canvas>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="downloadScorecardBtn" class="btn-primary">⬇ Download Scorecard (PNG)</button>
+        <button type="button" id="shareScorecardBtn" class="btn-outline">📤 Share / Copy Result</button>
+        <button type="button" id="playAgainTimedBtn" class="pill-btn">↻ Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: COMMUNITY USER QUESTION SUBMISSION
+       ========================================================= -->
+  <div id="submitQModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box submit-modal">
+      <div class="modal-top">
+        <div>
+          <span class="mono section-index" style="margin:0;">COMMUNITY CONTRIBUTION</span>
+          <h3 style="font-size:1.35rem;">Submit a Question for Review</h3>
+        </div>
+        <button type="button" id="closeSubmitQBtn" class="icon-btn">✕</button>
+      </div>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+        Sign in with Google and submit an Electronics, C/C++, or Python question. Once approved by Admin, it will go live with your name!
+      </p>
+
+      <form id="userSubmitQForm">
+        <div class="input-row">
+          <label>Category (বিষয়)</label>
+          <select id="subCategory" required>
+            <option value="electronics">Electronics</option>
+            <option value="cpp">C / C++</option>
+            <option value="python">Python</option>
+          </select>
+        </div>
+
+        <div class="dual-input" style="margin-bottom:12px;">
+          <div class="input-row" style="margin-bottom:0;">
+            <label>Question (English) *</label>
+            <input type="text" id="subQEn" placeholder="Enter question in English..." required />
+          </div>
+          <div class="input-row" style="margin-bottom:0;">
+            <label>প্রশ্ন (বাংলা - ঐচ্ছিক)</label>
+            <input type="text" id="subQBn" placeholder="বাংলায় প্রশ্ন লিখুন..." />
+          </div>
+        </div>
+
+        <div class="input-row">
+          <label>Code Snippet (Optional)</label>
+          <textarea id="subCode" class="modal-textarea mono" placeholder="Paste C/C++ or Python snippet if applicable..."></textarea>
+        </div>
+
+        <div class="dual-input" style="margin-bottom:12px;">
+          <input type="text" id="subOpt0" placeholder="Option A *" required />
+          <input type="text" id="subOpt1" placeholder="Option B *" required />
+          <input type="text" id="subOpt2" placeholder="Option C *" required />
+          <input type="text" id="subOpt3" placeholder="Option D *" required />
+        </div>
+
+        <div class="dual-input" style="margin-bottom:12px;">
+          <div class="input-row" style="margin-bottom:0;">
+            <label>Correct Answer</label>
+            <select id="subAnswer">
+              <option value="0">Option A</option>
+              <option value="1">Option B</option>
+              <option value="2">Option C</option>
+              <option value="3">Option D</option>
+            </select>
+          </div>
+          <div class="input-row" style="margin-bottom:0;">
+            <label>Short Explanation *</label>
+            <input type="text" id="subExp" placeholder="Why is this answer correct?" required />
+          </div>
+        </div>
+
+        <button type="submit" id="submitUserQBtn" class="btn-primary" style="width:100%;">
+          Submit Question for Admin Approval
+        </button>
+      </form>
+    </div>
+  </div>
 
   <script src="questions.js"></script>
   <script src="app.js"></script>
