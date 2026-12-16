@@ -85,12 +85,8 @@ body {
 }
 
 @keyframes dotGridDrift {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(26px, 26px, 0);
-  }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(26px, 26px, 0); }
 }
 
 .ambient-glow {
@@ -120,31 +116,25 @@ body {
 }
 
 @keyframes floatPulse {
-  0% {
-    transform: scale(1) translateY(0);
-    opacity: 0.85;
-  }
-  100% {
-    transform: scale(1.08) translateY(18px);
-    opacity: 1;
-  }
+  0% { transform: scale(1) translateY(0); opacity: 0.85; }
+  100% { transform: scale(1.08) translateY(18px); opacity: 1; }
 }
 
 /* =========================================
-   NAVBAR & LARGER LOGO
+   NAVBAR, LOGO & GOOGLE LOGIN BUTTON
    ========================================= */
 .navbar {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(6, 9, 19, 0.86);
+  background: rgba(6, 9, 19, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-color);
 }
 
 [data-theme="light"] .navbar {
-  background: rgba(242, 245, 251, 0.9);
+  background: rgba(242, 245, 251, 0.92);
 }
 
 .nav-inner {
@@ -152,7 +142,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .brand-logo {
@@ -162,9 +152,9 @@ body {
 }
 
 .brand-logo img {
-  height: 52px;
+  height: 50px;
   width: auto;
-  max-width: 210px;
+  max-width: 200px;
   object-fit: contain;
   display: block;
   transition: transform 0.2s ease;
@@ -176,13 +166,13 @@ body {
 
 .nav-links {
   display: flex;
-  gap: 28px;
+  gap: 22px;
 }
 
 .nav-links a {
   color: var(--text-muted);
   text-decoration: none;
-  font-size: 0.96rem;
+  font-size: 0.95rem;
   font-weight: 600;
   transition: color 0.2s;
 }
@@ -205,9 +195,9 @@ body {
   border: 1px solid var(--border-color);
   border-radius: 9px;
   min-height: 40px;
-  padding: 6px 14px;
+  padding: 6px 13px;
   font-family: var(--font-sans);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -217,13 +207,96 @@ body {
 }
 
 .icon-btn {
-  padding: 6px 12px;
+  padding: 6px 11px;
 }
 
 .pill-btn:hover,
 .icon-btn:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+/* Google Login & User Chip */
+.google-login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #d1d5db;
+  border-radius: 9px;
+  min-height: 40px;
+  padding: 6px 14px;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s;
+}
+
+.google-login-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(255, 153, 0, 0.25);
+}
+
+.google-login-btn.full-w {
+  width: 100%;
+}
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 4px 10px 4px 5px;
+  min-height: 40px;
+}
+
+.nav-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--accent);
+}
+
+.user-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-pill {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.logout-mini {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout-mini:hover {
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .mobile-menu-btn {
@@ -246,6 +319,22 @@ body {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.mobile-auth-wrap {
+  margin-bottom: 6px;
+}
+
+.mobile-user-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 0.88rem;
 }
 
 .mobile-link {
@@ -282,16 +371,6 @@ body {
   border: 1px solid var(--border-color);
   color: var(--text-main);
   background: var(--bg-input);
-}
-
-.social-chip.yt:hover {
-  border-color: #ff0000;
-  color: #ff4d4d;
-}
-
-.social-chip.fb:hover {
-  border-color: #1877f2;
-  color: #4c9aff;
 }
 
 /* =========================================
@@ -570,7 +649,6 @@ body {
   color: var(--danger);
 }
 
-/* Q&A Card */
 .qa-card {
   background: var(--bg-card);
   backdrop-filter: blur(10px);
@@ -846,6 +924,154 @@ body {
 }
 
 /* =========================================
+   GLOBAL LEADERBOARD SECTION
+   ========================================= */
+.lb-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.lb-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.lb-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  min-width: 520px;
+}
+
+.lb-table th {
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 1px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.lb-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.95rem;
+}
+
+.lb-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.lb-table tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+
+.lb-row-me {
+  background: var(--accent-soft) !important;
+}
+
+.lb-user {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.lb-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--accent);
+  flex-shrink: 0;
+}
+
+.lb-avatar-fallback {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.lb-name {
+  font-weight: 600;
+}
+
+.you-tag {
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.rank-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.rank-1 {
+  background: rgba(255, 153, 0, 0.2);
+  color: #ffb703;
+  border: 1px solid #ffb703;
+}
+
+.rank-2 {
+  background: rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+  border: 1px solid #94a3b8;
+}
+
+.rank-3 {
+  background: rgba(217, 119, 6, 0.2);
+  color: #f59e0b;
+  border: 1px solid #d97706;
+}
+
+.rank-num {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  font-weight: 600;
+  padding-left: 6px;
+}
+
+.lb-empty {
+  text-align: center;
+  padding: 28px 16px !important;
+  color: var(--text-muted);
+}
+
+.lb-footer-note {
+  background: var(--bg-input);
+  padding: 13px 18px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-color);
+}
+
+/* =========================================
    ABOUT & SOCIAL MEDIA LINKS
    ========================================= */
 .about-grid {
@@ -998,8 +1224,8 @@ body {
   }
 
   .brand-logo img {
-    height: 44px;
-    max-width: 175px;
+    height: 42px;
+    max-width: 155px;
   }
 
   .hero {
@@ -1010,7 +1236,6 @@ body {
     padding: 48px 0;
   }
 
-  /* Prevent iOS/Android auto-zoom when focusing inputs */
   .input-row input,
   .input-row select {
     font-size: 16px;
@@ -1031,7 +1256,6 @@ body {
     width: 100%;
   }
 
-  /* Horizontal scrollable filter tabs on small phones */
   .filter-group {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -1076,5 +1300,20 @@ body {
   .social-btn {
     width: 100%;
     justify-content: center;
+  }
+}
+
+@media (max-width: 440px) {
+  .brand-logo img {
+    height: 36px;
+    max-width: 128px;
+  }
+  .pill-btn {
+    padding: 5px 9px;
+    font-size: 0.8rem;
+  }
+  .user-name,
+  .logout-mini {
+    display: none;
   }
 }
