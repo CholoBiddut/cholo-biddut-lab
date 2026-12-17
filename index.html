@@ -109,6 +109,7 @@
         <a href="#calculators" data-en="Calculators" data-bn="ক্যালকুলেটর">Calculators</a>
         <a href="#cheatsheet" data-en="Pinout & Code" data-bn="পিনআউট ও কোড">Pinout &amp; Code</a>
         <a href="#leaderboard" data-en="Leaderboard" data-bn="লিডারবোর্ড">Leaderboard</a>
+        <a href="#notices" data-en="Notices" data-bn="নোটিশ">Notices</a>
         <a href="#about" data-en="About" data-bn="সম্পর্কে">About</a>
       </nav>
 
@@ -134,6 +135,7 @@
         <a href="#calculators" class="mobile-link" data-en="Calculators" data-bn="ক্যালকুলেটর">Calculators</a>
         <a href="#cheatsheet" class="mobile-link" data-en="Pinout & Code Cheat-Sheet" data-bn="পিনআউট ও কোড শিট">Pinout &amp; Code Cheat-Sheet</a>
         <a href="#leaderboard" class="mobile-link" data-en="Leaderboard" data-bn="লিডারবোর্ড">Leaderboard</a>
+        <a href="#notices" class="mobile-link" data-en="Notices & Study Notes" data-bn="নোটিশ ও স্টাডি নোট">Notices &amp; Study Notes</a>
         <a href="#about" class="mobile-link" data-en="About & Socials" data-bn="সম্পর্কে ও সোশ্যাল মিডিয়া">About &amp; Socials</a>
         <div class="mobile-socials">
           <a href="https://youtube.com/@cholobiddut?si=h1rgq0c96xgEDLVs" target="_blank" rel="noopener noreferrer" class="social-chip yt">YouTube</a>
@@ -143,13 +145,25 @@
     </div>
   </header>
 
+  <!-- Live Pinned Admin Notice Banner -->
+  <div id="topNoticeBanner" class="top-notice-banner hidden" role="status" aria-live="polite">
+    <div class="container top-notice-inner">
+      <div class="top-notice-text">
+        <span id="topNoticeBadge" class="notice-pill">NOTICE</span>
+        <strong id="topNoticeTitle"></strong>
+        <a href="#notices" class="top-notice-link" data-en="Read →" data-bn="বিস্তারিত →">Read →</a>
+      </div>
+      <button type="button" id="dismissTopNoticeBtn" class="top-notice-close" aria-label="Dismiss Notice">✕</button>
+    </div>
+  </div>
+
   <!-- Hero Section -->
   <section id="home" class="hero reveal">
     <div class="container hero-grid">
       <div class="hero-left">
         <div class="status-badge">
           <span class="pulse-dot"></span>
-          <span class="mono" data-en="ELECTRONICS • C/C++ • PYTHON LAB" data-bn="ইলেকট্রনিক্স • C/C++ • PYTHON ল্যাব">ELECTRONICS • C/C++ • PYTHON LAB</span>
+          <span class="mono" data-en="CHOLO BIDDUT LAB • ELECTRONICS &amp; CODE" data-bn="চলো বিদ্যুৎ ল্যাব • ইলেকট্রনিক্স ও কোড">CHOLO BIDDUT LAB • ELECTRONICS &amp; CODE</span>
         </div>
 
         <p class="mono hero-tags">// LEARN • PRACTICE • COMPETE</p>
@@ -785,6 +799,41 @@
     </div>
   </section>
 
+  <!-- Notices & Study Notes Board (Managed from Admin Panel) -->
+  <section id="notices" class="section">
+    <div class="container">
+      <div class="lb-top-bar">
+        <div>
+          <span class="mono section-index" data-en="NOTICE BOARD &amp; STUDY NOTES" data-bn="নোটিশ বোর্ড ও স্টাডি নোট">NOTICE BOARD &amp; STUDY NOTES</span>
+          <h2 class="section-title">
+            <span data-en="Notices &" data-bn="নোটিশ ও">Notices &amp;</span>
+            <span class="accent" data-en="Notes." data-bn="নোটস।">Notes.</span>
+          </h2>
+          <p class="section-sub" style="margin-bottom:0;"
+             data-en="Latest announcements, lab updates, and important Electronics &amp; Programming study notes from Cholo Biddut."
+             data-bn="চলো বিদ্যুৎ-এর সর্বশেষ ঘোষণা, আপডেট এবং গুরুত্বপূর্ণ ইলেকট্রনিক্স ও প্রোগ্রামিং স্টাডি নোটসমূহ।">
+            Latest announcements, lab updates, and important Electronics &amp; Programming study notes from Cholo Biddut.
+          </p>
+        </div>
+        <button type="button" id="refreshNoticesBtn" class="pill-btn mono" data-en="↻ Refresh" data-bn="↻ রিফ্রেশ">↻ Refresh</button>
+      </div>
+
+      <div id="noticesList" class="notices-grid">
+        <div class="notice-card">
+          <p class="mono" style="color:var(--text-muted);">Loading notices &amp; study notes...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEO Fallback Content for Search Crawlers / No-JS Browsers -->
+  <noscript>
+    <div class="container" style="padding:24px 18px; color:#cbd5e1;">
+      <h2>Cholo Biddut Lab (চলো বিদ্যুৎ ল্যাব)</h2>
+      <p>Interactive Electronics, Electrical Engineering, C, C++, and Python learning platform featuring bilingual Q&amp;A quizzes, Visual Resistor Color Code Decoder, Ohm's Law, LED Resistor, Voltage Divider, IC 555 Timer, Transformer, Battery Backup, LM317 Regulator calculators, and Arduino UNO/Nano &amp; ESP32 pinout guides.</p>
+    </div>
+  </noscript>
+  
   <!-- Section 05: About & Social Media Section -->
   <section id="about" class="section about-section reveal">
     <div class="container about-grid">
