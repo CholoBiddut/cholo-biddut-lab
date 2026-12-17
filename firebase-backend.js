@@ -43,6 +43,10 @@ let currentUser = null;
 
 window.getCholoCurrentUserName = () => (currentUser ? currentUser.displayName : null);
 
+function getLang() {
+  return window.getCholoLang ? window.getCholoLang() : "en";
+}
+
 function escapeHTML(str) {
   return String(str || "Learner")
     .replace(/&/g, "&amp;")
@@ -54,7 +58,7 @@ function escapeHTML(str) {
 async function handleGoogleLogin() {
   try {
     await signInWithPopup(auth, provider);
-    window.showCholoToast?.("Signed in successfully!", "success");
+    window.showCholoToast?.(getLang() === "bn" ? "সফলভাবে লগইন হয়েছে!" : "Signed in successfully!", "success");
   } catch (err) {
     window.showCholoToast?.("Login failed: " + err.message);
   }
@@ -63,7 +67,8 @@ async function handleGoogleLogin() {
 async function handleGoogleLogout() {
   try {
     await signOut(auth);
-    window.showCholoToast?.("Signed out.");
+    window.closeCholoAccountSheet?.();
+    window.showCholoToast?.(getLang() === "bn" ? "সফলভাবে লগ আউট হয়েছে।" : "Signed out successfully.");
   } catch (err) {}
 }
 
@@ -184,7 +189,7 @@ async function loadLeaderboard() {
 }
 
 // ==========================================
-// 3. LOAD DYNAMIC CLOUD CONTENT (QUESTIONS, CALCULATORS, BOARDS, SNIPPETS)
+// 3. LOAD DYNAMIC CLOUD CONTENT
 // ==========================================
 async function loadAllCloudContent() {
   try {
@@ -266,15 +271,118 @@ function initUserSubmissionForm() {
 }
 
 // ==========================================
-// 5. AUTH UI & INIT
+// 5. AUTH UI (DESKTOP + MOBILE DRAWER + ACCOUNT SHEET)
 // ==========================================
+function renderAccountSheet(user) {
+  const sheetBody = document.getElementById("accountSheetBody");
+  if (!sheetBody) return;
+
+  const lang = getLang();
+  const solved = Number(document.getElementById("statSolved")?.textContent || 0);
+  const correct = Number(document.getElementById("statCorrect")?.textContent || 0);
+  const streak = Number(document.getElementById("statStreak")?.textContent || 0);
+
+  const statsHTML = `
+    <div class="sheet-stats-grid mono">
+      <div class="sheet-stat-box">
+        <span class="sheet-stat-num">${solved}</span>
+        <span class="sheet-stat-lbl">${lang === "bn" ? "সমাধান" : "SOLVED"}</span>
+      </div>
+      <div class="sheet-stat-box">
+        <span class="sheet-stat-num">${correct}</span>
+        <span class="sheet-stat-lbl">${lang === "bn" ? "সঠিক" : "CORRECT"}</span>
+      </div>
+      <div class="sheet-stat-box">
+        <span class="sheet-stat-num">${streak}</span>
+        <span class="sheet-stat-lbl">${lang === "bn" ? "ধারা" : "STREAK"}</span>
+      </div>
+    </div>
+  `;
+
+  if (user) {
+    const safeName = escapeHTML(user.displayName || "Learner");
+    const safeEmail = escapeHTML(user.email || "");
+    const initial = safeName.charAt(0).toUpperCase();
+    const isAdmin = user.email === ADMIN_EMAIL;
+
+    const avatarHTML = user.photoURL
+      ? `<img src="${escapeHTML(user.photoURL)}" alt="${safeName}" class="sheet-avatar" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="sheet-avatar-fallback" style="display:none;">${initial}</span>`
+      : `<span class="sheet-avatar-fallback">${initial}</span>`;
+
+    sheetBody.innerHTML = `
+      <div class="sheet-profile-card">
+        ${avatarHTML}
+        <div style="min-width:0;">
+          <div class="sheet-user-name">${safeName}</div>
+          <div class="sheet-user-email">${safeEmail}</div>
+        </div>
+      </div>
+
+      ${statsHTML}
+
+      <div class="sheet-actions">
+        ${isAdmin ? `<a href="admin.html" class="sheet-link-btn sheet-admin-btn"><span>🛠 ${lang === "bn" ? "অ্যাডমিন প্যানেল" : "Admin Control Center"}</span><span>→</span></a>` : ""}
+        <a href="#leaderboard" id="sheetLbLink" class="sheet-link-btn"><span>🏆 ${lang === "bn" ? "গ্লোবাল লিডারবোর্ড" : "Global Leaderboard"}</span><span>→</span></a>
+        <button type="button" id="sheetSubmitBtn" class="sheet-link-btn"><span>➕ ${lang === "bn" ? "নতুন প্রশ্ন পাঠান" : "Submit a Question"}</span><span>→</span></button>
+        <button type="button" id="sheetLogoutBtn" class="sheet-logout-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>${lang === "bn" ? "লগ আউট করুন" : "Sign Out (Logout)"}</span>
+        </button>
+      </div>
+    `;
+
+    document.getElementById("sheetLogoutBtn")?.addEventListener("click", handleGoogleLogout);
+  } else {
+    const googleSVG = `<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.3 0 10.1 0 12s.6 3.7 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>`;
+
+    sheetBody.innerHTML = `
+      <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:14px;">
+        ${lang === "bn" ? "স্কোর সেভ করতে, ব্যাজ আনলক করতে এবং লিডারবোর্ডে নাম দেখতে Google দিয়ে লগইন করুন।" : "Sign in with Google to save your progress, unlock badges, and join the Global Leaderboard."}
+      </p>
+
+      ${statsHTML}
+
+      <div class="sheet-actions">
+        <button type="button" id="sheetLoginBtn" class="google-login-btn full-w" style="min-height:46px;">
+          ${googleSVG}
+          <span>${lang === "bn" ? "Google দিয়ে লগইন করুন" : "Sign in with Google"}</span>
+        </button>
+        <a href="#leaderboard" id="sheetLbLink" class="sheet-link-btn"><span>🏆 ${lang === "bn" ? "গ্লোবাল লিডারবোর্ড" : "Global Leaderboard"}</span><span>→</span></a>
+        <button type="button" id="sheetSubmitBtn" class="sheet-link-btn"><span>➕ ${lang === "bn" ? "নতুন প্রশ্ন পাঠান" : "Submit a Question"}</span><span>→</span></button>
+      </div>
+    `;
+
+    document.getElementById("sheetLoginBtn")?.addEventListener("click", handleGoogleLogin);
+  }
+
+  document.getElementById("sheetLbLink")?.addEventListener("click", () => {
+    window.closeCholoAccountSheet?.();
+  });
+  document.getElementById("sheetSubmitBtn")?.addEventListener("click", () => {
+    window.closeCholoAccountSheet?.();
+    document.getElementById("submitQModal")?.classList.remove("hidden");
+  });
+}
+
 function renderAuthUI(user) {
   const desktopSlot = document.getElementById("authSlot");
   const mobileSlot = document.getElementById("mobileAuthSlot");
   const lbStatus = document.getElementById("lbUserStatus");
+  const bottomAuthDot = document.getElementById("bottomAuthDot");
+  const lang = getLang();
+
+  if (bottomAuthDot) {
+    bottomAuthDot.classList.toggle("hidden", !user);
+  }
 
   if (user) {
+    const safeFullName = escapeHTML(user.displayName || "User");
     const firstName = escapeHTML((user.displayName || "User").split(" ")[0]);
+    const initial = safeFullName.charAt(0).toUpperCase();
     const isAdmin = user.email === ADMIN_EMAIL;
     const adminLink = isAdmin
       ? `<a href="admin.html" class="admin-pill mono" title="Admin Control Center">Admin</a>`
@@ -282,23 +390,35 @@ function renderAuthUI(user) {
 
     if (desktopSlot) {
       desktopSlot.innerHTML = `
-        <div class="user-chip">
-          ${user.photoURL ? `<img src="${escapeHTML(user.photoURL)}" alt="${firstName}" class="nav-avatar" />` : ""}
+        <div class="user-chip" id="navUserChip" title="${safeFullName}">
+          ${user.photoURL ? `<img src="${escapeHTML(user.photoURL)}" alt="${firstName}" class="nav-avatar" />` : `<span class="lb-avatar-fallback" style="width:28px;height:28px;font-size:0.8rem;">${initial}</span>`}
           <span class="user-name">${firstName}</span>
           ${adminLink}
-          <button id="logoutBtn" class="logout-mini">Logout</button>
+          <button id="logoutBtn" class="logout-mini">${lang === "bn" ? "লগ আউট" : "Logout"}</button>
         </div>
       `;
-      document.getElementById("logoutBtn")?.addEventListener("click", handleGoogleLogout);
+      document.getElementById("logoutBtn")?.addEventListener("click", e => {
+        e.stopPropagation();
+        handleGoogleLogout();
+      });
+      // On mobile screens, tapping the top avatar opens the Account Sheet with Logout
+      document.getElementById("navUserChip")?.addEventListener("click", e => {
+        if (window.innerWidth <= 768 && !e.target.closest("a, button")) {
+          window.openCholoAccountSheet?.();
+        }
+      });
     }
 
     if (mobileSlot) {
       mobileSlot.innerHTML = `
         <div class="mobile-user-box">
-          <span>Signed in as <strong>${escapeHTML(user.displayName || firstName)}</strong></span>
-          <div>
+          <div class="mobile-user-meta">
+            ${user.photoURL ? `<img src="${escapeHTML(user.photoURL)}" alt="${firstName}" class="nav-avatar" />` : `<span class="lb-avatar-fallback" style="width:30px;height:30px;font-size:0.8rem;">${initial}</span>`}
+            <span>${lang === "bn" ? "লগইন:" : "Signed in:"} <strong>${safeFullName}</strong></span>
+          </div>
+          <div class="mobile-user-actions">
             ${isAdmin ? `<a href="admin.html" class="admin-pill mono">Admin</a>` : ""}
-            <button id="mobileLogoutBtn" class="logout-mini">Logout</button>
+            <button id="mobileLogoutBtn" class="mobile-logout-btn">${lang === "bn" ? "লগ আউট" : "Logout"}</button>
           </div>
         </div>
       `;
@@ -306,18 +426,18 @@ function renderAuthUI(user) {
     }
 
     if (lbStatus) {
-      lbStatus.innerHTML = `✅ Logged in as <strong>${escapeHTML(user.displayName)}</strong> — Your score & badges sync automatically!`;
+      lbStatus.innerHTML = `✅ Logged in as <strong>${safeFullName}</strong> — Your score & badges sync automatically!`;
     }
   } else {
     const googleSVG = `<svg width="16" height="16" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.3 0 10.1 0 12s.6 3.7 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>`;
 
     if (desktopSlot) {
-      desktopSlot.innerHTML = `<button id="loginBtn" class="google-login-btn">${googleSVG}<span>Login</span></button>`;
+      desktopSlot.innerHTML = `<button id="loginBtn" class="google-login-btn">${googleSVG}<span>${lang === "bn" ? "লগইন" : "Login"}</span></button>`;
       document.getElementById("loginBtn")?.addEventListener("click", handleGoogleLogin);
     }
 
     if (mobileSlot) {
-      mobileSlot.innerHTML = `<button id="mobileLoginBtn" class="google-login-btn full-w">${googleSVG}<span>Sign in with Google</span></button>`;
+      mobileSlot.innerHTML = `<button id="mobileLoginBtn" class="google-login-btn full-w">${googleSVG}<span>${lang === "bn" ? "Google দিয়ে লগইন করুন" : "Sign in with Google"}</span></button>`;
       document.getElementById("mobileLoginBtn")?.addEventListener("click", handleGoogleLogin);
     }
 
@@ -325,11 +445,14 @@ function renderAuthUI(user) {
       lbStatus.innerHTML = `🔒 Sign in with Google to save your progress, unlock badges, and appear on the Leaderboard!`;
     }
   }
+
+  renderAccountSheet(user);
 }
 
 window.CholoBackend = {
   syncScoreToCloud,
-  loadLeaderboard
+  loadLeaderboard,
+  refreshAuthUI: () => renderAuthUI(currentUser)
 };
 
 document.addEventListener("DOMContentLoaded", () => {
