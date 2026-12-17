@@ -16,7 +16,8 @@ import {
   setDoc,
   query,
   orderBy,
-  limit
+  limit,
+  increment
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ==========================================
@@ -40,6 +41,7 @@ const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
 
 let currentUser = null;
+let cachedNotices = [];
 
 window.getCholoCurrentUserName = () => (currentUser ? currentUser.displayName : null);
 
@@ -48,11 +50,28 @@ function getLang() {
 }
 
 function escapeHTML(str) {
-  return String(str || "Learner")
+  return String(str || "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeUrl(url) {
+  const trimmed = String(url || "").trim();
+  return /^https?:\/\//i.test(trimmed) ? trimmed : "";
+}
+
+function formatDateLabel(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleDateString(getLang() === "bn" ? "bn-BD" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
 }
 
 async function handleGoogleLogin() {
@@ -73,24 +92,74 @@ async function handleGoogleLogout() {
 }
 
 // ==========================================
-// 2. LEADERBOARD & BADGES SYNC
+// 2. USER TRACKING (PRIVATE 'users' COLLECTION) + LEADERBOARD SYNC
 // ==========================================
+async function recordUserProfile(user, correctCount, solvedCount, badges = []) {
+  if (!user) return;
+  try {
+    const userRef = doc(db, "users", user.uid);
+    const snap = await getDoc(userRef);
+    const nowIso = new Date().toISOString();
+    const sessionKey = `cb_logged_session_${user.uid}`;
+    const isNewSession = !sessionStorage.getItem(sessionKey);
+
+    const payload = {
+      uid: user.uid,
+      name: user.displayName || "Cholo Biddut Learner",
+      email: user.email || "",
+      photo: user.photoURL || "",
+      lastLoginAt: nowIso,
+      correct: Number(correctCount) || 0,
+      solved: Number(solvedCount) || 0,
+      badges: Array.isArray(badges) ? badges : []
+    };
+
+    if (!snap.exists()) {
+      payload.firstLoginAt = nowIso;
+      payload.loginCount = 1;
+      sessionStorage.setItem(sessionKey, "1");
+    } else if (isNewSession) {
+      payload.loginCount = increment(1);
+      sessionStorage.setItem(sessionKey, "1");
+    }
+
+    await setDoc(userRef, payload, { merge: true });
+  } catch (err) {
+    console.warn("User profile sync warning:", err.message);
+  }
+}
+
 async function syncScoreToCloud(correctCount, solvedCount, badges = []) {
   if (!currentUser) return;
   try {
-    const userRef = doc(db, "leaderboard", currentUser.uid);
-    await setDoc(
-      userRef,
-      {
-        name: currentUser.displayName || "Cholo Biddut Learner",
-        photo: currentUser.photoURL || "",
-        correct: Number(correctCount) || 0,
-        solved: Number(solvedCount) || 0,
-        badges: Array.isArray(badges) ? badges : [],
-        updatedAt: new Date().toISOString()
-      },
-      { merge: true }
-    );
+    const nowIso = new Date().toISOString();
+    const safeBadges = Array.isArray(badges) ? badges : [];
+
+    await Promise.all([
+      setDoc(
+        doc(db, "leaderboard", currentUser.uid),
+        {
+          name: currentUser.displayName || "Cholo Biddut Learner",
+          photo: currentUser.photoURL || "",
+          correct: Number(correctCount) || 0,
+          solved: Number(solvedCount) || 0,
+          badges: safeBadges,
+          updatedAt: nowIso
+        },
+        { merge: true }
+      ),
+      setDoc(
+        doc(db, "users", currentUser.uid),
+        {
+          correct: Number(correctCount) || 0,
+          solved: Number(solvedCount) || 0,
+          badges: safeBadges,
+          lastLoginAt: nowIso
+        },
+        { merge: true }
+      )
+    ]);
+
     await loadLeaderboard();
   } catch (err) {
     console.error("Score Sync Error:", err);
@@ -99,8 +168,8 @@ async function syncScoreToCloud(correctCount, solvedCount, badges = []) {
 
 async function mergeCloudAndLocalScore(user) {
   try {
-    const userRef = doc(db, "leaderboard", user.uid);
-    const snap = await getDoc(userRef);
+    const lbRef = doc(db, "leaderboard", user.uid);
+    const snap = await getDoc(lbRef);
     const localStats = window.getCholoStats ? window.getCholoStats() : { correct: 0, solved: 0, badges: [] };
 
     let bestCorrect = localStats.correct;
@@ -117,6 +186,7 @@ async function mergeCloudAndLocalScore(user) {
     }
 
     const updatedStats = window.getCholoStats ? window.getCholoStats() : localStats;
+    await recordUserProfile(user, bestCorrect, bestSolved, updatedStats.badges);
     await syncScoreToCloud(bestCorrect, bestSolved, updatedStats.badges);
   } catch (err) {
     console.error("Merge Error:", err);
@@ -145,7 +215,7 @@ async function loadLeaderboard() {
       const correct = Number(data.correct) || 0;
       const solved = Number(data.solved) || 0;
       const accuracy = solved > 0 ? Math.round((correct / solved) * 100) : 0;
-      const safeName = escapeHTML(data.name);
+      const safeName = escapeHTML(data.name || "Learner");
       const initial = safeName.charAt(0).toUpperCase();
       const badges = Array.isArray(data.badges) ? data.badges : [];
 
@@ -189,7 +259,89 @@ async function loadLeaderboard() {
 }
 
 // ==========================================
-// 3. LOAD DYNAMIC CLOUD CONTENT
+// 3. NOTICES & STUDY NOTES (LIVE FROM ADMIN)
+// ==========================================
+function renderNoticesUI() {
+  const listEl = document.getElementById("noticesList");
+  const bannerEl = document.getElementById("topNoticeBanner");
+  const lang = getLang();
+
+  const activeNotices = cachedNotices
+    .filter(n => n.isActive !== false)
+    .sort((a, b) => {
+      if (Boolean(b.isPinned) !== Boolean(a.isPinned)) return b.isPinned ? 1 : -1;
+      return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+    });
+
+  // Top Pinned Banner
+  if (bannerEl) {
+    const pinned = activeNotices.find(n => n.isPinned);
+    const isDismissed = pinned ? sessionStorage.getItem(`cb_dismissed_notice_${pinned.id}`) : true;
+    if (pinned && !isDismissed) {
+      const badge = document.getElementById("topNoticeBadge");
+      const typeKey = String(pinned.type || "notice").toLowerCase();
+      badge.className = `notice-pill ${typeKey}`;
+      badge.textContent = String(pinned.type || "NOTICE").toUpperCase();
+      document.getElementById("topNoticeTitle").textContent = pinned.title || "";
+      bannerEl.dataset.noticeId = pinned.id;
+      bannerEl.classList.remove("hidden");
+    } else {
+      bannerEl.classList.add("hidden");
+    }
+  }
+
+  // Full Notices & Study Notes Board
+  if (!listEl) return;
+  if (activeNotices.length === 0) {
+    listEl.innerHTML = `
+      <div class="notice-card" style="grid-column: 1 / -1; text-align:center;">
+        <p style="color:var(--text-muted);">${lang === "bn" ? "এই মুহূর্তে কোনো নোটিশ বা স্টাডি নোট নেই।" : "No notices or study notes published yet."}</p>
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = activeNotices
+    .map(n => {
+      const typeKey = String(n.type || "notice").toLowerCase();
+      const bodyFormatted = escapeHTML(n.body || "").replace(/\n/g, "<br />");
+      const url = safeUrl(n.linkUrl);
+      const linkLabel = escapeHTML(n.linkLabel || (lang === "bn" ? "বিস্তারিত দেখুন" : "Open Link"));
+
+      return `
+        <article class="notice-card ${n.isPinned ? "pinned" : ""}">
+          <div class="notice-meta-row">
+            <div class="notice-badges-left">
+              <span class="notice-pill ${escapeHTML(typeKey)}">${escapeHTML(String(n.type || "NOTICE").toUpperCase())}</span>
+              ${n.isPinned ? `<span class="notice-pill">📌 ${lang === "bn" ? "পিন করা" : "PINNED"}</span>` : ""}
+            </div>
+            <span class="notice-date">${escapeHTML(formatDateLabel(n.createdAt))}</span>
+          </div>
+          <h3 class="notice-title">${escapeHTML(n.title || "")}</h3>
+          <div class="notice-body">${bodyFormatted}</div>
+          ${url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" class="notice-action-btn">${linkLabel} ↗</a>` : ""}
+        </article>
+      `;
+    })
+    .join("");
+}
+
+async function loadNotices() {
+  try {
+    const snap = await getDocs(collection(db, "notices"));
+    cachedNotices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderNoticesUI();
+  } catch (err) {
+    console.warn("Notices load info:", err.message);
+    const listEl = document.getElementById("noticesList");
+    if (listEl) {
+      listEl.innerHTML = `<div class="notice-card"><p style="color:var(--text-muted);">Notices could not be loaded right now.</p></div>`;
+    }
+  }
+}
+
+// ==========================================
+// 4. LOAD DYNAMIC CLOUD CONTENT
 // ==========================================
 async function loadAllCloudContent() {
   try {
@@ -218,7 +370,7 @@ async function loadAllCloudContent() {
 }
 
 // ==========================================
-// 4. COMMUNITY USER QUESTION SUBMISSION
+// 5. COMMUNITY USER QUESTION SUBMISSION
 // ==========================================
 function initUserSubmissionForm() {
   const form = document.getElementById("userSubmitQForm");
@@ -271,7 +423,7 @@ function initUserSubmissionForm() {
 }
 
 // ==========================================
-// 5. AUTH UI (DESKTOP + MOBILE DRAWER + ACCOUNT SHEET)
+// 6. AUTH UI (DESKTOP + MOBILE DRAWER + ACCOUNT SHEET)
 // ==========================================
 function renderAccountSheet(user) {
   const sheetBody = document.getElementById("accountSheetBody");
@@ -322,6 +474,7 @@ function renderAccountSheet(user) {
 
       <div class="sheet-actions">
         ${isAdmin ? `<a href="admin.html" class="sheet-link-btn sheet-admin-btn"><span>🛠 ${lang === "bn" ? "অ্যাডমিন প্যানেল" : "Admin Control Center"}</span><span>→</span></a>` : ""}
+        <a href="#notices" id="sheetNoticesLink" class="sheet-link-btn"><span>📢 ${lang === "bn" ? "নোটিশ ও স্টাডি নোট" : "Notices & Study Notes"}</span><span>→</span></a>
         <a href="#leaderboard" id="sheetLbLink" class="sheet-link-btn"><span>🏆 ${lang === "bn" ? "গ্লোবাল লিডারবোর্ড" : "Global Leaderboard"}</span><span>→</span></a>
         <button type="button" id="sheetSubmitBtn" class="sheet-link-btn"><span>➕ ${lang === "bn" ? "নতুন প্রশ্ন পাঠান" : "Submit a Question"}</span><span>→</span></button>
         <button type="button" id="sheetLogoutBtn" class="sheet-logout-btn">
@@ -351,6 +504,7 @@ function renderAccountSheet(user) {
           ${googleSVG}
           <span>${lang === "bn" ? "Google দিয়ে লগইন করুন" : "Sign in with Google"}</span>
         </button>
+        <a href="#notices" id="sheetNoticesLink" class="sheet-link-btn"><span>📢 ${lang === "bn" ? "নোটিশ ও স্টাডি নোট" : "Notices & Study Notes"}</span><span>→</span></a>
         <a href="#leaderboard" id="sheetLbLink" class="sheet-link-btn"><span>🏆 ${lang === "bn" ? "গ্লোবাল লিডারবোর্ড" : "Global Leaderboard"}</span><span>→</span></a>
         <button type="button" id="sheetSubmitBtn" class="sheet-link-btn"><span>➕ ${lang === "bn" ? "নতুন প্রশ্ন পাঠান" : "Submit a Question"}</span><span>→</span></button>
       </div>
@@ -359,6 +513,9 @@ function renderAccountSheet(user) {
     document.getElementById("sheetLoginBtn")?.addEventListener("click", handleGoogleLogin);
   }
 
+  document.getElementById("sheetNoticesLink")?.addEventListener("click", () => {
+    window.closeCholoAccountSheet?.();
+  });
   document.getElementById("sheetLbLink")?.addEventListener("click", () => {
     window.closeCholoAccountSheet?.();
   });
@@ -401,7 +558,6 @@ function renderAuthUI(user) {
         e.stopPropagation();
         handleGoogleLogout();
       });
-      // On mobile screens, tapping the top avatar opens the Account Sheet with Logout
       document.getElementById("navUserChip")?.addEventListener("click", e => {
         if (window.innerWidth <= 768 && !e.target.closest("a, button")) {
           window.openCholoAccountSheet?.();
@@ -452,13 +608,27 @@ function renderAuthUI(user) {
 window.CholoBackend = {
   syncScoreToCloud,
   loadLeaderboard,
-  refreshAuthUI: () => renderAuthUI(currentUser)
+  loadNotices,
+  refreshAuthUI: () => {
+    renderAuthUI(currentUser);
+    renderNoticesUI();
+  }
 };
 
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("refreshLbBtn")?.addEventListener("click", loadLeaderboard);
+  document.getElementById("refreshNoticesBtn")?.addEventListener("click", loadNotices);
+  document.getElementById("dismissTopNoticeBtn")?.addEventListener("click", () => {
+    const banner = document.getElementById("topNoticeBanner");
+    if (banner?.dataset.noticeId) {
+      sessionStorage.setItem(`cb_dismissed_notice_${banner.dataset.noticeId}`, "1");
+    }
+    banner?.classList.add("hidden");
+  });
+
   initUserSubmissionForm();
   loadLeaderboard();
+  loadNotices();
   loadAllCloudContent();
 });
 
