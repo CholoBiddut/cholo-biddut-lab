@@ -892,6 +892,86 @@
     </div>
   </div>
 
+  <!-- =========================================================
+       MOBILE BOTTOM NAVIGATION BAR (Hidden on Laptop / Desktop)
+       ========================================================= -->
+  <nav id="mobileBottomNav" class="bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="bn-item active" data-target="home">
+      <span class="bn-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z" />
+        </svg>
+      </span>
+      <span class="bn-label" data-en="Home" data-bn="হোম">Home</span>
+    </button>
+
+    <button type="button" class="bn-item" data-target="qa-arena">
+      <span class="bn-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.6" />
+          <rect x="14" y="3" width="7" height="7" rx="1.6" />
+          <rect x="3" y="14" width="7" height="7" rx="1.6" />
+          <rect x="14" y="14" width="7" height="7" rx="1.6" />
+        </svg>
+      </span>
+      <span class="bn-label" data-en="Q&A" data-bn="প্রশ্নোত্তর">Q&amp;A</span>
+    </button>
+
+    <button type="button" class="bn-item" data-target="calculators">
+      <span class="bn-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="2.5" width="16" height="19" rx="2.5" />
+          <line x1="8" y1="7" x2="16" y2="7" />
+          <circle cx="8.5" cy="12" r="1" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+          <circle cx="15.5" cy="12" r="1" fill="currentColor" stroke="none" />
+          <circle cx="8.5" cy="16.5" r="1" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="16.5" r="1" fill="currentColor" stroke="none" />
+          <line x1="15.5" y1="15" x2="15.5" y2="18" />
+        </svg>
+      </span>
+      <span class="bn-label" data-en="Calc" data-bn="ক্যালকুলেটর">Calc</span>
+    </button>
+
+    <button type="button" class="bn-item" data-target="cheatsheet">
+      <span class="bn-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="2.5" width="14" height="19" rx="2.5" />
+          <polyline points="10.2 9.5 8.2 11.5 10.2 13.5" />
+          <polyline points="13.8 9.5 15.8 11.5 13.8 13.5" />
+          <line x1="9.5" y1="17.5" x2="14.5" y2="17.5" />
+        </svg>
+      </span>
+      <span class="bn-label" data-en="Code" data-bn="পিনআউট">Code</span>
+    </button>
+
+    <button type="button" class="bn-item" id="bottomAccountBtn" data-action="account">
+      <span class="bn-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" />
+          <circle cx="12" cy="9.5" r="3" />
+          <path d="M6.8 18.6a6 6 0 0 1 10.4 0" />
+        </svg>
+        <span id="bottomAuthDot" class="bn-auth-dot hidden" aria-hidden="true"></span>
+      </span>
+      <span class="bn-label" data-en="Account" data-bn="একাউন্ট">Account</span>
+    </button>
+  </nav>
+
+  <!-- Mobile Account Slide-Up Bottom Sheet -->
+  <div id="accountSheetBackdrop" class="sheet-backdrop" aria-hidden="true">
+    <div class="account-sheet" role="dialog" aria-modal="true" aria-label="Account Menu">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <span class="mono section-index" style="margin:0;" data-en="ACCOUNT & QUICK ACCESS" data-bn="একাউন্ট ও কুইক মেনু">ACCOUNT &amp; QUICK ACCESS</span>
+        <button type="button" id="closeAccountSheetBtn" class="icon-btn sheet-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="accountSheetBody" class="sheet-body">
+        <!-- Populated by firebase-backend.js -->
+      </div>
+    </div>
+  </div>
+
   <script src="questions.js"></script>
   <script src="app.js"></script>
   <script type="module" src="firebase-backend.js"></script>
