@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+
+Sitemap: https://cholobiddut.github.io/cholo-biddut-lab/sitemap.xml
