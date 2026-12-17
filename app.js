@@ -1429,3 +1429,106 @@ document.addEventListener("DOMContentLoaded", () => {
     renderSelectedBoard();
   });
 });
+
+
+// ==========================================
+// 10. MOBILE BOTTOM NAV, SCROLL-SPY & ACCOUNT SHEET
+// ==========================================
+window.getCholoLang = () => state.lang;
+
+let scrollSpyLockUntil = 0;
+
+function setActiveBottomTab(key) {
+  document.querySelectorAll("#mobileBottomNav .bn-item").forEach(btn => {
+    const match = btn.dataset.target === key || (key === "account" && btn.dataset.action === "account");
+    btn.classList.toggle("active", match);
+  });
+}
+
+function openAccountSheet() {
+  const backdrop = document.getElementById("accountSheetBackdrop");
+  if (!backdrop) return;
+  window.CholoBackend?.refreshAuthUI?.();
+  backdrop.classList.add("open");
+  backdrop.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  setActiveBottomTab("account");
+}
+
+function closeAccountSheet() {
+  const backdrop = document.getElementById("accountSheetBackdrop");
+  if (!backdrop) return;
+  backdrop.classList.remove("open");
+  backdrop.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  updateScrollSpyFallback();
+}
+
+window.openCholoAccountSheet = openAccountSheet;
+window.closeCholoAccountSheet = closeAccountSheet;
+
+function updateScrollSpyFallback() {
+  if (window.scrollY < 160) {
+    setActiveBottomTab("home");
+    return;
+  }
+  const sections = ["home", "qa-arena", "calculators", "cheatsheet"];
+  let current = "home";
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.42) {
+      current = id;
+    }
+  });
+  setActiveBottomTab(current);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Bottom Nav Button Clicks
+  document.querySelectorAll("#mobileBottomNav .bn-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.action === "account") {
+        openAccountSheet();
+        return;
+      }
+      const targetId = btn.dataset.target;
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl) return;
+
+      closeAccountSheet();
+      setActiveBottomTab(targetId);
+      scrollSpyLockUntil = Date.now() + 750;
+      targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  // Account Sheet Close Listeners
+  document.getElementById("closeAccountSheetBtn")?.addEventListener("click", closeAccountSheet);
+  document.getElementById("accountSheetBackdrop")?.addEventListener("click", e => {
+    if (e.target.id === "accountSheetBackdrop") closeAccountSheet();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeAccountSheet();
+  });
+
+  // Smooth Scroll-Spy for Bottom Nav
+  let ticking = false;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (Date.now() < scrollSpyLockUntil || ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const sheetOpen = document.getElementById("accountSheetBackdrop")?.classList.contains("open");
+        if (!sheetOpen) updateScrollSpyFallback();
+        ticking = false;
+      });
+    },
+    { passive: true }
+  );
+
+  // Sync Account Sheet & Mobile Auth labels when Language toggles
+  document.getElementById("langToggle")?.addEventListener("click", () => {
+    window.CholoBackend?.refreshAuthUI?.();
+  });
+});
