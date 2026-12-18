@@ -3724,3 +3724,106 @@ section[id],
   font-size: 0.85rem;
   color: var(--text-muted);
 }
+
+
+/* =========================================================
+   FIX: RESISTOR BAND 2 & TOLERANCE OVERFLOW + COLOR SWATCH
+   ========================================================= */
+
+/* 1. Strictly clamp 2-column & 3-column calculator grids inside card */
+.res-selectors-grid,
+#resSelectorsGrid.res-selectors-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  width: 100%;
+  max-width: 100%;
+}
+
+.res-selectors-grid > *,
+#resSelectorsGrid > .input-row,
+.calc-inputs-3 > *,
+.dual-input > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100%;
+}
+
+.resistor-studio-card,
+.calc-card {
+  overflow: hidden;
+}
+
+/* 2. Keep custom dropdown trigger & text neatly inside column width */
+.cb-select-trigger {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.cb-trig-left,
+.cb-trig-texts {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.cb-trig-title {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 3. Fix thin '|' bar — show proper rounded color swatch box */
+.cb-trig-visual {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cb-trig-swatch {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+
+/* 4. Balanced compact spacing on phone screens */
+@media (max-width: 768px) {
+  #resSelectorsGrid .cb-select-trigger.compact {
+    padding: 5px 8px;
+    gap: 6px;
+    min-height: 38px;
+  }
+
+  #resSelectorsGrid .cb-trig-left {
+    gap: 6px;
+  }
+
+  #resSelectorsGrid .cb-trig-swatch {
+    width: 12px;
+    height: 12px;
+  }
+
+  #resSelectorsGrid .cb-trig-title {
+    font-size: 0.74rem;
+    font-family: var(--font-sans);
+    font-weight: 700;
+  }
+
+  #resSelectorsGrid .cb-trig-arrow {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* Very narrow phones (<= 340px): auto-stack into 1 clean column */
+@media (max-width: 340px) {
+  #resSelectorsGrid.res-selectors-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
