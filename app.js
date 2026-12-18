@@ -2077,3 +2077,405 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 45);
   });
 });
+
+
+// ==========================================
+// 12. COMPACT Q&A AUTO-LAYOUT & PRO CUSTOM DROPDOWNS
+// ==========================================
+const CB_CALC_META = {
+  "resistor-color": { icon: "🎨", title: "Resistor Color Code", sub: "4 & 5 Band Visual Decoder" },
+  "ohms-law": { icon: "⚡", title: "Ohm's Law & Power", sub: "V = I × R  •  P = V × I" },
+  "led-resistor": { icon: "💡", title: "LED Resistor Calculator", sub: "R = (Vs − Vf) / If  •  E24" },
+  "voltage-divider": { icon: "📉", title: "Voltage Divider", sub: "Vout = Vin × R2 / (R1 + R2)" },
+  "resistor-network": { icon: "🔗", title: "Series & Parallel", sub: "Equivalent Rs & Rp Network" },
+  "timer-555": { icon: "⏱", title: "IC 555 Astable Timer", sub: "Frequency & PWM Duty Cycle" },
+  "transformer": { icon: "🔌", title: "Transformer & AC Power", sub: "Turns Ratio • Ip • VA Rating" },
+  "battery-backup": { icon: "🔋", title: "Battery Backup & Load", sub: "IPS / UPS / Li-ion Runtime" },
+  "capacitor-rc": { icon: "⚡", title: "Capacitor RC Timing", sub: "τ = R×C • Full (5τ) • Energy" },
+  "regulator-lm317": { icon: "🌡", title: "LM317 / 7805 Regulator", sub: "Vout & Heatsink Heat Loss" }
+};
+
+const CB_ENHANCED_SELECTS = [
+  { id: "calculatorSelect", title: "Select Calculator", compact: false, showSearch: true },
+  { id: "boardSelect", title: "Select Microcontroller", compact: false, showSearch: false },
+  { id: "snippetSelect", title: "Select Code Template", compact: false, showSearch: true },
+  { id: "resBand1", title: "Band 1 (1st Digit)", compact: true, showSearch: false },
+  { id: "resBand2", title: "Band 2 (2nd Digit)", compact: true, showSearch: false },
+  { id: "resBand3", title: "Band 3 (3rd Digit)", compact: true, showSearch: false },
+  { id: "resBandMul", title: "Multiplier Band", compact: true, showSearch: false },
+  { id: "resBandTol", title: "Tolerance Band", compact: true, showSearch: false },
+  { id: "ledPreset", title: "LED Color Preset", compact: true, showSearch: false },
+  { id: "regPreset", title: "Voltage Preset", compact: true, showSearch: false }
+];
+
+function cbCleanBadgeTimestamp() {
+  const badge = document.getElementById("qBadge");
+  if (!badge) return;
+  const txt = badge.textContent || "";
+  if (/\b(DYN_[A-Z]+_[A-Z]+)_\d{6,}\b/.test(txt)) {
+    badge.textContent = txt.replace(/\b(DYN_[A-Z]+_[A-Z]+)_\d{6,}\b/g, "$1");
+  }
+}
+
+function cbUpdateOptionsGridDensity() {
+  const grid = document.getElementById("optionsGrid");
+  if (!grid) return;
+  const btns = [...grid.querySelectorAll(".option-btn")];
+  if (btns.length !== 4) {
+    grid.classList.remove("opts-compact-2col");
+    return;
+  }
+  const allShort = btns.every(btn => {
+    const clone = btn.cloneNode(true);
+    clone.querySelector(".opt-key")?.remove();
+    const cleanText = (clone.textContent || "").trim();
+    return cleanText.length > 0 && cleanText.length <= 16;
+  });
+  grid.classList.toggle("opts-compact-2col", allShort);
+}
+
+function cbParseOptionDisplay(selectEl, opt) {
+  if (selectEl.id === "calculatorSelect" && CB_CALC_META[opt.value]) {
+    return { ...CB_CALC_META[opt.value], swatch: null };
+  }
+
+  // Resistor color swatch support
+  if (selectEl.id.startsWith("resBand") && typeof RESISTOR_COLORS !== "undefined") {
+    const colorObj = RESISTOR_COLORS[Number(opt.value)];
+    if (colorObj) {
+      return {
+        icon: null,
+        swatch: colorObj.hex,
+        title: (opt.textContent || "").trim(),
+        sub: ""
+      };
+    }
+  }
+
+  let raw = (opt.textContent || "").trim();
+  let icon = selectEl.id === "boardSelect" ? "🎛" : selectEl.id === "snippetSelect" ? "💻" : "⚙️";
+  let sub = "";
+
+  try {
+    const emojiMatch = raw.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u);
+    if (emojiMatch) {
+      icon = emojiMatch[1];
+      raw = raw.slice(emojiMatch[0].length).trim();
+    }
+  } catch (e) {}
+
+  const parenMatch = raw.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+  if (parenMatch && parenMatch[1].trim().length >= 3) {
+    raw = parenMatch[1].trim();
+    sub = parenMatch[2].trim();
+  }
+
+  return { icon, swatch: null, title: raw, sub };
+}
+
+function initCholoCustomSelects() {
+  if (document.getElementById("cbSelectOverlay")) return;
+
+  // Portal appended directly to body so transforms/overflow never clip it
+  const overlay = document.createElement("div");
+  overlay.id = "cbSelectOverlay";
+  overlay.className = "cb-select-overlay";
+  overlay.setAttribute("aria-hidden", "true");
+  overlay.innerHTML = `
+    <div class="cb-select-panel" role="dialog" aria-modal="true">
+      <div class="cb-sheet-handle" aria-hidden="true"></div>
+      <div class="cb-panel-header">
+        <span class="cb-panel-title" id="cbPanelTitle">SELECT OPTION</span>
+        <button type="button" class="cb-panel-close" id="cbPanelCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="cb-panel-search-wrap hidden" id="cbSearchWrap">
+        <input type="text" id="cbPanelSearch" class="cb-panel-search" placeholder="Search options..." autocomplete="off" />
+      </div>
+      <div class="cb-select-list" id="cbSelectList" role="listbox"></div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  const panel = overlay.querySelector(".cb-select-panel");
+  const titleEl = document.getElementById("cbPanelTitle");
+  const searchWrap = document.getElementById("cbSearchWrap");
+  const searchInput = document.getElementById("cbPanelSearch");
+  const listEl = document.getElementById("cbSelectList");
+
+  let activeCtx = null;
+
+  function closeMenu() {
+    if (activeCtx) {
+      activeCtx.trigger.classList.remove("open");
+      activeCtx.trigger.setAttribute("aria-expanded", "false");
+    }
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    activeCtx = null;
+  }
+
+  function positionDesktopPanel(trigger) {
+    const rect = trigger.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const panelW = Math.min(vw - 24, Math.max(rect.width, 320));
+    const left = Math.max(12, Math.min(rect.left, vw - panelW - 12));
+    const spaceBelow = vh - rect.bottom - 14;
+    const spaceAbove = rect.top - 14;
+
+    panel.style.width = `${panelW}px`;
+    panel.style.left = `${left}px`;
+    panel.style.right = "auto";
+
+    if (spaceBelow >= 230 || spaceBelow >= spaceAbove) {
+      panel.style.top = `${rect.bottom + 8}px`;
+      panel.style.bottom = "auto";
+      panel.style.maxHeight = `${Math.max(190, Math.min(410, spaceBelow))}px`;
+    } else {
+      panel.style.top = "auto";
+      panel.style.bottom = `${vh - rect.top + 8}px`;
+      panel.style.maxHeight = `${Math.max(190, Math.min(410, spaceAbove))}px`;
+    }
+  }
+
+  function renderOptionRow(selectEl, opt) {
+    const meta = cbParseOptionDisplay(selectEl, opt);
+    const isActive = opt.value === selectEl.value;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `cb-select-opt ${isActive ? "active" : ""}`;
+    btn.setAttribute("role", "option");
+    btn.setAttribute("aria-selected", String(isActive));
+
+    const leftBox = document.createElement("div");
+    leftBox.className = "cb-opt-left";
+
+    if (meta.swatch) {
+      const sw = document.createElement("span");
+      sw.className = "cb-opt-swatch-box";
+      sw.style.backgroundColor = meta.swatch;
+      leftBox.appendChild(sw);
+    } else if (meta.icon) {
+      const ic = document.createElement("span");
+      ic.className = "cb-opt-icon-box";
+      ic.textContent = meta.icon;
+      leftBox.appendChild(ic);
+    }
+
+    const texts = document.createElement("div");
+    texts.className = "cb-opt-texts";
+    const tEl = document.createElement("span");
+    tEl.className = "cb-opt-title";
+    tEl.textContent = meta.title;
+    texts.appendChild(tEl);
+
+    if (meta.sub) {
+      const sEl = document.createElement("span");
+      sEl.className = "cb-opt-sub";
+      sEl.textContent = meta.sub;
+      texts.appendChild(sEl);
+    }
+
+    leftBox.appendChild(texts);
+    btn.appendChild(leftBox);
+
+    const check = document.createElement("span");
+    check.className = "cb-opt-check";
+    check.textContent = "✓";
+    btn.appendChild(check);
+
+    btn.addEventListener("click", () => {
+      const changed = selectEl.value !== opt.value;
+      selectEl.value = opt.value;
+      activeCtx?.syncTrigger();
+      closeMenu();
+      if (changed) {
+        selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+
+    return btn;
+  }
+
+  function renderList(ctx, filterText = "") {
+    const { selectEl } = ctx;
+    const q = filterText.trim().toLowerCase();
+    listEl.innerHTML = "";
+    let matchCount = 0;
+
+    Array.from(selectEl.children).forEach(child => {
+      if (child.tagName === "OPTGROUP") {
+        if (child.classList.contains("hidden")) return;
+        const opts = Array.from(child.querySelectorAll("option")).filter(o => {
+          const meta = cbParseOptionDisplay(selectEl, o);
+          return !q || `${meta.title} ${meta.sub} ${o.textContent}`.toLowerCase().includes(q);
+        });
+        if (!opts.length) return;
+        const grp = document.createElement("div");
+        grp.className = "cb-select-group";
+        grp.textContent = child.label || "";
+        listEl.appendChild(grp);
+        opts.forEach(o => {
+          listEl.appendChild(renderOptionRow(selectEl, o));
+          matchCount++;
+        });
+      } else if (child.tagName === "OPTION") {
+        const meta = cbParseOptionDisplay(selectEl, child);
+        if (!q || `${meta.title} ${meta.sub} ${child.textContent}`.toLowerCase().includes(q)) {
+          listEl.appendChild(renderOptionRow(selectEl, child));
+          matchCount++;
+        }
+      }
+    });
+
+    if (matchCount === 0) {
+      const empty = document.createElement("div");
+      empty.className = "cb-empty-search";
+      empty.textContent = "No matching options found.";
+      listEl.appendChild(empty);
+    }
+  }
+
+  function openMenu(ctx) {
+    activeCtx = ctx;
+    const isDesktop = window.innerWidth > 768;
+    const totalOpts = ctx.selectEl.querySelectorAll("option").length;
+
+    titleEl.textContent = ctx.title;
+    searchInput.value = "";
+    searchWrap.classList.toggle("hidden", !(ctx.showSearch && totalOpts >= 6));
+
+    renderList(ctx, "");
+
+    overlay.classList.toggle("desktop-mode", isDesktop);
+    if (isDesktop) {
+      positionDesktopPanel(ctx.trigger);
+    } else {
+      panel.style.width = "";
+      panel.style.left = "";
+      panel.style.right = "";
+      panel.style.top = "";
+      panel.style.bottom = "";
+      panel.style.maxHeight = "";
+      document.body.style.overflow = "hidden";
+    }
+
+    ctx.trigger.classList.add("open");
+    ctx.trigger.setAttribute("aria-expanded", "true");
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden", "false");
+
+    setTimeout(() => {
+      listEl.querySelector(".cb-select-opt.active")?.scrollIntoView({ block: "nearest" });
+    }, 30);
+  }
+
+  document.getElementById("cbPanelCloseBtn")?.addEventListener("click", closeMenu);
+  overlay.addEventListener("click", e => {
+    if (e.target === overlay) closeMenu();
+  });
+  searchInput.addEventListener("input", () => {
+    if (activeCtx) renderList(activeCtx, searchInput.value);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && activeCtx) closeMenu();
+  });
+  window.addEventListener("resize", () => {
+    if (activeCtx && overlay.classList.contains("desktop-mode")) closeMenu();
+  });
+
+  // Enhance every configured select element
+  CB_ENHANCED_SELECTS.forEach(cfg => {
+    const selectEl = document.getElementById(cfg.id);
+    if (!selectEl || selectEl.dataset.cbEnhanced === "1") return;
+    selectEl.dataset.cbEnhanced = "1";
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = `cb-select-trigger ${cfg.compact ? "compact" : ""}`;
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.innerHTML = `
+      <span class="cb-trig-left">
+        <span class="cb-trig-visual"></span>
+        <span class="cb-trig-texts">
+          <span class="cb-trig-title">Select...</span>
+          <span class="cb-trig-sub hidden"></span>
+        </span>
+      </span>
+      <svg class="cb-trig-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    `;
+
+    selectEl.classList.add("cb-native-hidden");
+    selectEl.parentNode.insertBefore(trigger, selectEl.nextSibling);
+
+    function syncTrigger() {
+      const opt = selectEl.options[selectEl.selectedIndex] || selectEl.options[0];
+      if (!opt) return;
+      const meta = cbParseOptionDisplay(selectEl, opt);
+      const vis = trigger.querySelector(".cb-trig-visual");
+      const titleNode = trigger.querySelector(".cb-trig-title");
+      const subNode = trigger.querySelector(".cb-trig-sub");
+
+      vis.innerHTML = "";
+      if (meta.swatch) {
+        const sw = document.createElement("span");
+        sw.className = "cb-trig-swatch";
+        sw.style.backgroundColor = meta.swatch;
+        vis.appendChild(sw);
+      } else if (meta.icon && !cfg.compact) {
+        const ic = document.createElement("span");
+        ic.className = "cb-trig-icon";
+        ic.textContent = meta.icon;
+        vis.appendChild(ic);
+      }
+
+      titleNode.textContent = meta.title;
+      if (meta.sub && !cfg.compact) {
+        subNode.textContent = meta.sub;
+        subNode.classList.remove("hidden");
+      } else {
+        subNode.classList.add("hidden");
+      }
+    }
+
+    const ctx = { selectEl, trigger, syncTrigger, ...cfg };
+    syncTrigger();
+
+    trigger.addEventListener("click", () => {
+      if (activeCtx === ctx) closeMenu();
+      else openMenu(ctx);
+    });
+
+    selectEl.addEventListener("change", syncTrigger);
+
+    // Auto-sync when Admin cloud items or JS dynamically rebuild options
+    const mo = new MutationObserver(() => {
+      syncTrigger();
+      if (activeCtx === ctx) renderList(ctx, searchInput.value);
+    });
+    mo.observe(selectEl, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Initial compact checks + MutationObservers for dynamically loaded questions
+  cbCleanBadgeTimestamp();
+  cbUpdateOptionsGridDensity();
+
+  const optGrid = document.getElementById("optionsGrid");
+  if (optGrid) {
+    new MutationObserver(cbUpdateOptionsGridDensity).observe(optGrid, { childList: true });
+  }
+
+  const badgeEl = document.getElementById("qBadge");
+  if (badgeEl) {
+    new MutationObserver(cbCleanBadgeTimestamp).observe(badgeEl, { childList: true, characterData: true, subtree: true });
+  }
+
+  // Defer slightly so built-in options (Resistor, Boards, Snippets) are populated first
+  setTimeout(initCholoCustomSelects, 0);
+});
