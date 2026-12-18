@@ -2439,3 +2439,489 @@ body {
     padding: 9px 14px;
   }
 }
+
+
+/* =========================================================
+   MOBILE LOCK, SCROLL-STABILITY, HIGHLIGHTED SUBMIT &
+   PRO SCORECARD STUDIO UPGRADE
+   ========================================================= */
+
+/* 1. Stop horizontal left-right drift on all mobile browsers (keeps sticky navbar working) */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-anchor: none;
+  overscroll-behavior-x: none;
+}
+
+.bg-fx-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Keep flex/grid cards strictly inside viewport width */
+.hero-grid > *,
+.about-grid > *,
+.res-studio-body > *,
+.calc-inputs-3 > *,
+.options-grid > *,
+.dual-input > *,
+.qa-card,
+.pinout-card,
+.calc-card,
+.terminal-card,
+.json-card,
+.lb-card,
+.notice-card,
+.resistor-studio-card,
+.submit-callout-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.code-snippet,
+.terminal-body,
+.json-card,
+.table-responsive {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 2. Kill involuntary scroll jumps when clicking Next or Calculate */
+section[id],
+#qaCard,
+#calculators,
+#calculatorPanels {
+  scroll-margin-top: 86px;
+}
+
+#qa-arena,
+#qaCard,
+#calculators,
+#calculatorPanels,
+.calc-panel,
+.calc-result {
+  overflow-anchor: none;
+}
+
+.qa-card {
+  min-height: 360px;
+}
+
+#calculatorPanels {
+  min-height: 290px;
+}
+
+.calc-result {
+  min-height: 52px;
+}
+
+.modal-box {
+  overscroll-behavior: contain;
+}
+
+/* 3. Highlighted "Submit a Question" CTA & Callout Banner */
+.submit-q-highlight-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #ff9900 0%, #ff5e00 100%);
+  color: #050505;
+  border: 1px solid rgba(255, 224, 150, 0.7);
+  border-radius: 10px;
+  min-height: 42px;
+  padding: 8px 16px;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(255, 136, 0, 0.36);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+}
+
+.submit-q-highlight-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.42) 50%, transparent 70%);
+  transform: translateX(-130%);
+  animation: sqShimmer 3.8s infinite;
+  pointer-events: none;
+}
+
+@keyframes sqShimmer {
+  0%, 55% { transform: translateX(-130%); }
+  100% { transform: translateX(130%); }
+}
+
+.submit-q-highlight-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 26px rgba(255, 136, 0, 0.5);
+}
+
+.sq-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #050505;
+  box-shadow: 0 0 0 0 rgba(5, 5, 5, 0.65);
+  animation: sqDotPulse 1.8s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes sqDotPulse {
+  0% { box-shadow: 0 0 0 0 rgba(5, 5, 5, 0.65); }
+  70% { box-shadow: 0 0 0 6px rgba(5, 5, 5, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(5, 5, 5, 0); }
+}
+
+.submit-callout-card {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: linear-gradient(135deg, rgba(255, 153, 0, 0.14) 0%, rgba(15, 23, 42, 0.92) 55%, rgba(37, 99, 235, 0.16) 100%);
+  border: 1.5px solid rgba(255, 153, 0, 0.55);
+  border-radius: 15px;
+  padding: 18px 22px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="light"] .submit-callout-card {
+  background: linear-gradient(135deg, rgba(255, 153, 0, 0.14) 0%, #ffffff 60%, rgba(59, 130, 246, 0.1) 100%);
+}
+
+.submit-callout-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.submit-callout-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(255, 153, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.submit-callout-info h3 {
+  font-size: 1.06rem;
+  margin-bottom: 3px;
+}
+
+.submit-callout-info p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* Badges + Scorecard Trigger Row */
+.badges-tools-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.badges-tools-row .badges-bar {
+  margin-bottom: 0;
+  flex: 1;
+}
+
+.sc-open-btn {
+  border-color: rgba(255, 153, 0, 0.55);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* 4. Pro Scorecard Studio Controls */
+.scorecard-modal {
+  max-width: 760px;
+}
+
+.sc-controls-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  background: rgba(6, 9, 19, 0.55);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+[data-theme="light"] .sc-controls-grid {
+  background: #f1f5f9;
+}
+
+.sc-theme-full {
+  grid-column: 1 / -1;
+}
+
+.sc-name-input {
+  width: 100%;
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.sc-name-input:focus {
+  border-color: var(--accent);
+}
+
+.sc-layout-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.sc-layout-btn {
+  background: var(--bg-input);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 6px 8px;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.sc-layout-btn.active {
+  background: var(--accent);
+  color: #050505;
+  border-color: var(--accent);
+}
+
+.sc-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sc-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--sw-bg, #060913);
+  color: var(--sw-txt, #f8fafc);
+  border: 2px solid var(--border-color);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.sc-swatch::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--sw, #ff9900);
+  flex-shrink: 0;
+}
+
+.sc-swatch.active {
+  border-color: var(--sw, #ff9900);
+  box-shadow: 0 0 0 2px rgba(255, 153, 0, 0.25);
+  transform: translateY(-1px);
+}
+
+/* 5. Enhanced Mobile-Friendly Polish */
+@media (max-width: 768px) {
+  .desktop-only-install {
+    display: none !important;
+  }
+
+  .bottom-nav {
+    width: 100%;
+    max-width: 100vw;
+    left: 0;
+    right: 0;
+    touch-action: manipulation;
+  }
+
+  .nav-inner {
+    min-height: 76px;
+    padding-left: 12px;
+    padding-right: 12px;
+    gap: 6px;
+  }
+
+  .brand-logo img {
+    height: 52px;
+    max-width: 165px;
+  }
+
+  .hero {
+    padding: 28px 0 36px;
+  }
+
+  .hero-title {
+    font-size: clamp(2.15rem, 9vw, 3.1rem);
+    line-height: 1.07;
+    margin-bottom: 14px;
+  }
+
+  .hero-desc {
+    font-size: 0.96rem;
+    line-height: 1.58;
+    margin-bottom: 20px;
+  }
+
+  .status-badge {
+    max-width: 100%;
+    font-size: 0.68rem;
+    padding: 5px 11px;
+    white-space: normal;
+    line-height: 1.35;
+  }
+
+  .hero-cta {
+    gap: 10px;
+  }
+
+  .hero-cta .btn-primary,
+  .hero-cta .btn-outline {
+    min-height: 46px;
+    padding: 11px 16px;
+    font-size: 0.93rem;
+  }
+
+  .terminal-body {
+    padding: 14px;
+    font-size: 0.77rem;
+    line-height: 1.7;
+    word-break: break-word;
+  }
+
+  .section {
+    padding: 40px 0;
+  }
+
+  .qa-card {
+    min-height: 310px;
+    padding: 16px 14px;
+  }
+
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+
+  .option-btn {
+    min-height: 48px;
+    padding: 12px 13px;
+    font-size: 0.93rem;
+  }
+
+  .arena-mode-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mode-switch-group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mode-btn {
+    padding: 8px 6px;
+    font-size: 0.82rem;
+  }
+
+  .submit-callout-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+  }
+
+  .callout-cta-btn {
+    width: 100%;
+  }
+
+  .sc-controls-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sc-name-input,
+  .pro-select,
+  .input-row input,
+  .input-row select,
+  .modal-textarea {
+    font-size: 16px;
+  }
+
+  .modal-backdrop {
+    padding: 10px;
+    align-items: flex-end;
+  }
+
+  .modal-box {
+    padding: 18px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    max-height: 90vh;
+    border-radius: 18px 18px 12px 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand-logo img {
+    height: 44px;
+    max-width: 134px;
+  }
+  .pill-btn {
+    padding: 5px 8px;
+    font-size: 0.76rem;
+  }
+  .icon-btn {
+    padding: 5px 8px;
+    min-width: 34px;
+  }
+  .stats-bar {
+    gap: 8px;
+    font-size: 0.73rem;
+  }
+  .badge-chip {
+    font-size: 0.72rem;
+    padding: 4px 9px;
+  }
+}
