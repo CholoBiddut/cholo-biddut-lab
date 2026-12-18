@@ -412,87 +412,541 @@ function finishTimedQuiz() {
   pickNextQuestion();
 }
 
-function generateScorecardCanvas(score, total, timeTakenSec) {
+// ==========================================
+// PRO SCORECARD STUDIO (5 Themes × 3 Layouts)
+// ==========================================
+const SC_THEMES = {
+  amber: {
+    bg1: "#060913",
+    bg2: "#101b36",
+    accent: "#ff9900",
+    accent2: "#ff5e00",
+    text: "#f8fafc",
+    muted: "#9aa7c2",
+    panel: "rgba(12, 20, 42, 0.88)",
+    border: "rgba(255, 153, 0, 0.55)",
+    softBorder: "rgba(255, 255, 255, 0.12)",
+    dot: "rgba(130, 165, 255, 0.14)",
+    track: "rgba(255, 255, 255, 0.12)",
+    isLight: false
+  },
+  cyan: {
+    bg1: "#030b17",
+    bg2: "#0a233b",
+    accent: "#06b6d4",
+    accent2: "#3b82f6",
+    text: "#f0f9ff",
+    muted: "#93c5fd",
+    panel: "rgba(7, 25, 45, 0.9)",
+    border: "rgba(6, 182, 212, 0.58)",
+    softBorder: "rgba(56, 189, 248, 0.22)",
+    dot: "rgba(56, 189, 248, 0.14)",
+    track: "rgba(56, 189, 248, 0.18)",
+    isLight: false
+  },
+  emerald: {
+    bg1: "#03120c",
+    bg2: "#092b1d",
+    accent: "#10b981",
+    accent2: "#34d399",
+    text: "#ecfdf5",
+    muted: "#86efac",
+    panel: "rgba(6, 32, 21, 0.9)",
+    border: "rgba(16, 185, 129, 0.58)",
+    softBorder: "rgba(52, 211, 153, 0.22)",
+    dot: "rgba(52, 211, 153, 0.13)",
+    track: "rgba(52, 211, 153, 0.18)",
+    isLight: false
+  },
+  violet: {
+    bg1: "#0d061c",
+    bg2: "#211042",
+    accent: "#c084fc",
+    accent2: "#f59e0b",
+    text: "#faf5ff",
+    muted: "#d8b4fe",
+    panel: "rgba(23, 11, 46, 0.9)",
+    border: "rgba(192, 132, 252, 0.58)",
+    softBorder: "rgba(216, 180, 254, 0.22)",
+    dot: "rgba(216, 180, 254, 0.13)",
+    track: "rgba(216, 180, 254, 0.18)",
+    isLight: false
+  },
+  light: {
+    bg1: "#ffffff",
+    bg2: "#eef2f8",
+    accent: "#ea580c",
+    accent2: "#f59e0b",
+    text: "#0f172a",
+    muted: "#475569",
+    panel: "rgba(255, 255, 255, 0.96)",
+    border: "rgba(15, 23, 42, 0.22)",
+    softBorder: "rgba(15, 23, 42, 0.12)",
+    dot: "rgba(15, 23, 42, 0.08)",
+    track: "rgba(15, 23, 42, 0.12)",
+    isLight: true
+  }
+};
+
+const scState = {
+  theme: "amber",
+  layout: "modern",
+  data: {
+    score: 0,
+    total: 10,
+    timeTakenSec: 0,
+    modeLabel: "TIMED CHALLENGE",
+    certId: "CB-2026-0001",
+    dateStr: ""
+  }
+};
+
+const scLogoImg = new Image();
+scLogoImg.src = "CholoBiddut.png";
+scLogoImg.onload = () => {
+  if (!document.getElementById("scorecardModal")?.classList.contains("hidden")) {
+    drawProScorecard();
+  }
+};
+
+function scRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function scFitText(ctx, text, maxW, startSize, weight, family) {
+  let size = startSize;
+  while (size > 18) {
+    ctx.font = `${weight} ${size}px ${family}`;
+    if (ctx.measureText(text).width <= maxW) break;
+    size -= 2;
+  }
+  return size;
+}
+
+function scDrawBrandLogo(ctx, x, y, targetH, t) {
+  if (scLogoImg.complete && scLogoImg.naturalWidth > 0) {
+    const ratio = scLogoImg.naturalWidth / scLogoImg.naturalHeight;
+    const drawW = Math.min(260, targetH * ratio);
+    const drawH = drawW / ratio;
+    if (t.isLight) {
+      ctx.fillStyle = "#0b1121";
+      scRoundRect(ctx, x - 12, y - 6, drawW + 24, drawH + 12, 12);
+      ctx.fill();
+    }
+    ctx.drawImage(scLogoImg, x, y, drawW, drawH);
+    return drawW;
+  }
+  ctx.fillStyle = t.accent;
+  ctx.font = "bold 24px monospace";
+  ctx.fillText("CHOLO BIDDUT", x, y + targetH * 0.68);
+  return 200;
+}
+
+function scDrawCircuitTraces(ctx, W, H, t) {
+  ctx.save();
+  ctx.strokeStyle = t.isLight ? "rgba(15, 23, 42, 0.08)" : "rgba(255, 255, 255, 0.06)";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(0, 120); ctx.lineTo(80, 120); ctx.lineTo(120, 80); ctx.lineTo(240, 80);
+  ctx.moveTo(W, H - 130); ctx.lineTo(W - 90, H - 130); ctx.lineTo(W - 140, H - 80); ctx.lineTo(W - 280, H - 80);
+  ctx.stroke();
+
+  ctx.fillStyle = t.accent;
+  [[240, 80], [W - 280, H - 80]].forEach(([px, py]) => {
+    ctx.beginPath();
+    ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.restore();
+}
+
+function scGetRankTitle(pct) {
+  if (pct >= 90) return "Grandmaster Circuit Engineer";
+  if (pct >= 75) return "Senior Embedded Specialist";
+  if (pct >= 55) return "Electronics & Code Explorer";
+  if (pct >= 30) return "Rising Hardware Maker";
+  return "Circuit Apprentice";
+}
+
+function scGetUserName() {
+  const input = document.getElementById("scCustomName");
+  const typed = input ? input.value.trim() : "";
+  if (typed) return typed;
+  return (window.getCholoCurrentUserName && window.getCholoCurrentUserName()) || "Cholo Biddut Learner";
+}
+
+function drawProScorecard() {
   const canvas = document.getElementById("scCanvas");
   if (!canvas) return;
+  canvas.width = 1200;
+  canvas.height = 675;
   const ctx = canvas.getContext("2d");
-  const W = canvas.width;
-  const H = canvas.height;
+  const W = 1200;
+  const H = 675;
+  const t = SC_THEMES[scState.theme] || SC_THEMES.amber;
+  const { score, total, timeTakenSec, modeLabel, certId, dateStr } = scState.data;
+  const safeTotal = Math.max(1, total);
+  const pct = Math.min(100, Math.round((score / safeTotal) * 100));
+  const userName = scGetUserName();
+  const rankTitle = scGetRankTitle(pct);
+  const mins = String(Math.floor(Math.max(0, timeTakenSec) / 60)).padStart(2, "0");
+  const secs = String(Math.max(0, timeTakenSec) % 60).padStart(2, "0");
+  const timeText = timeTakenSec >= 0 ? `${mins}:${secs}` : `${state.maxStreak}x`;
+  const thirdLabel = timeTakenSec >= 0 ? "TIME TAKEN" : "BEST STREAK";
 
-  // Deep Navy Background
-  const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, "#060913");
-  grad.addColorStop(1, "#0f172a");
-  ctx.fillStyle = grad;
+  // Base gradient background
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, t.bg1);
+  bg.addColorStop(1, t.bg2);
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle Tech Grid Dots
-  ctx.fillStyle = "rgba(148, 163, 184, 0.14)";
-  for (let x = 24; x < W; x += 26) {
-    for (let y = 24; y < H; y += 26) {
+  // Tech dot grid
+  ctx.fillStyle = t.dot;
+  for (let x = 28; x < W; x += 32) {
+    for (let y = 28; y < H; y += 32) {
       ctx.beginPath();
-      ctx.arc(x, y, 1.3, 0, Math.PI * 2);
+      ctx.arc(x, y, 1.5, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
-  // Outer Glowing Orange Border
-  ctx.strokeStyle = "#ff9900";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(18, 18, W - 36, H - 36);
+  // Ambient glow orb
+  const orb = ctx.createRadialGradient(W * 0.82, H * 0.25, 20, W * 0.82, H * 0.25, 360);
+  orb.addColorStop(0, t.isLight ? "rgba(234, 88, 12, 0.14)" : "rgba(255, 255, 255, 0.08)");
+  orb.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = orb;
+  ctx.fillRect(0, 0, W, H);
 
-  // Header Tag
-  ctx.fillStyle = "#ff9900";
-  ctx.font = "bold 16px monospace";
-  ctx.fillText("CHOLO BIDDUT // ENGINEERING LAB SCORECARD", 46, 64);
+  if (scState.layout === "certificate") {
+    // ===== CERTIFICATE LAYOUT =====
+    scDrawCircuitTraces(ctx, W, H, t);
+    ctx.strokeStyle = t.border;
+    ctx.lineWidth = 4;
+    scRoundRect(ctx, 28, 28, W - 56, H - 56, 18);
+    ctx.stroke();
 
-  // User Name
-  const userName = (window.getCholoCurrentUserName && window.getCholoCurrentUserName()) || "Cholo Biddut Learner";
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "bold 34px sans-serif";
-  ctx.fillText(userName, 46, 118);
+    ctx.strokeStyle = t.softBorder;
+    ctx.lineWidth = 1.5;
+    scRoundRect(ctx, 44, 44, W - 88, H - 88, 12);
+    ctx.stroke();
 
-  // Rank Title
-  const pct = Math.round((score / total) * 100);
-  let title = "Circuit Apprentice";
-  if (pct >= 90) title = "Grandmaster Circuit Engineer";
-  else if (pct >= 70) title = "Senior Embedded Specialist";
-  else if (pct >= 50) title = "Electronics & Code Explorer";
+    // Corner accent brackets
+    ctx.strokeStyle = t.accent;
+    ctx.lineWidth = 5;
+    const cLen = 36;
+    [[44, 44, 1, 1], [W - 44, 44, -1, 1], [44, H - 44, 1, -1], [W - 44, H - 44, -1, -1]].forEach(([cx, cy, dx, dy]) => {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + dy * cLen);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx + dx * cLen, cy);
+      ctx.stroke();
+    });
 
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "600 20px sans-serif";
-  ctx.fillText(`Rank Title: ${title}`, 46, 154);
+    scDrawBrandLogo(ctx, W / 2 - 90, 74, 58, t);
 
-  // 3 Stat Boxes
-  const mins = String(Math.floor(timeTakenSec / 60)).padStart(2, "0");
-  const secs = String(timeTakenSec % 60).padStart(2, "0");
-  const boxes = [
-    { label: "SCORE", val: `${score} / ${total}`, x: 46 },
-    { label: "ACCURACY", val: `${pct}%`, x: 296 },
-    { label: "TIME TAKEN", val: `${mins}:${secs}`, x: 546 }
-  ];
+    ctx.textAlign = "center";
+    ctx.fillStyle = t.accent;
+    ctx.font = "bold 20px monospace";
+    ctx.fillText("CERTIFICATE OF ACHIEVEMENT", W / 2, 178);
 
-  boxes.forEach(b => {
-    ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
-    ctx.fillRect(b.x, 192, 208, 126);
-    ctx.strokeStyle = "#1e293b";
+    ctx.strokeStyle = t.accent;
     ctx.lineWidth = 2;
-    ctx.strokeRect(b.x, 192, 208, 126);
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 140, 198);
+    ctx.lineTo(W / 2 + 140, 198);
+    ctx.stroke();
 
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "bold 14px monospace";
-    ctx.fillText(b.label, b.x + 20, 226);
+    ctx.fillStyle = t.muted;
+    ctx.font = "500 22px sans-serif";
+    ctx.fillText("This certifies that", W / 2, 246);
 
-    ctx.fillStyle = "#ff9900";
-    ctx.font = "bold 36px monospace";
-    ctx.fillText(b.val, b.x + 20, 282);
+    const nSize = scFitText(ctx, userName, 860, 62, "700", "'Space Grotesk', sans-serif");
+    ctx.fillStyle = t.text;
+    ctx.font = `700 ${nSize}px 'Space Grotesk', sans-serif`;
+    ctx.fillText(userName, W / 2, 326);
+
+    ctx.fillStyle = t.muted;
+    ctx.font = "500 24px sans-serif";
+    ctx.fillText(`has completed ${modeLabel} on Cholo Biddut Engineering Lab`, W / 2, 386);
+    ctx.fillStyle = t.accent;
+    ctx.font = "bold 28px monospace";
+    ctx.fillText(`SCORE: ${score} / ${total}   •   ACCURACY: ${pct}%   •   ${thirdLabel}: ${timeText}`, W / 2, 438);
+
+    ctx.fillStyle = t.text;
+    ctx.font = "600 22px sans-serif";
+    ctx.fillText(rankTitle, W / 2, 486);
+
+    // Bottom info & seal
+    ctx.textAlign = "left";
+    ctx.fillStyle = t.muted;
+    ctx.font = "bold 16px monospace";
+    ctx.fillText(`ISSUED: ${dateStr}`, 84, 570);
+    ctx.fillText(`ID: ${certId}`, 84, 598);
+
+    // Center verified seal
+    ctx.save();
+    ctx.strokeStyle = t.accent;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(W / 2, 568, 46, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(W / 2, 568, 38, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.textAlign = "center";
+    ctx.fillStyle = t.accent;
+    ctx.font = "bold 12px monospace";
+    ctx.fillText("VERIFIED", W / 2, 564);
+    ctx.font = "bold 11px monospace";
+    ctx.fillText("2026 LAB", W / 2, 582);
+    ctx.restore();
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = t.text;
+    ctx.font = "italic 700 26px serif";
+    ctx.fillText("Cholo Biddut Lab", W - 84, 572);
+    ctx.fillStyle = t.muted;
+    ctx.font = "14px monospace";
+    ctx.fillText("cholobiddut.github.io/cholo-biddut-lab", W - 84, 598);
+    ctx.textAlign = "left";
+    return;
+  }
+
+  if (scState.layout === "social") {
+    // ===== MINIMAL SOCIAL SHARE LAYOUT =====
+    // Diagonal accent band
+    const band = ctx.createLinearGradient(0, 0, 420, H);
+    band.addColorStop(0, t.accent);
+    band.addColorStop(1, t.accent2);
+    ctx.fillStyle = band;
+    ctx.fillRect(0, 0, 22, H);
+
+    scDrawCircuitTraces(ctx, W, H, t);
+    scDrawBrandLogo(ctx, 68, 56, 54, t);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = t.muted;
+    ctx.font = "bold 17px monospace";
+    ctx.fillText(`${modeLabel}  •  #${certId}`, W - 64, 88);
+
+    // Huge score display on left
+    ctx.textAlign = "left";
+    ctx.fillStyle = t.accent;
+    ctx.font = "bold 140px monospace";
+    ctx.fillText(`${score}/${total}`, 68, 304);
+
+    // Horizontal progress bar
+    scRoundRect(ctx, 68, 344, 540, 22, 11);
+    ctx.fillStyle = t.track;
+    ctx.fill();
+    if (pct > 0) {
+      const barGrad = ctx.createLinearGradient(68, 0, 68 + 540, 0);
+      barGrad.addColorStop(0, t.accent);
+      barGrad.addColorStop(1, t.accent2);
+      scRoundRect(ctx, 68, 344, Math.max(22, (540 * pct) / 100), 22, 11);
+      ctx.fillStyle = barGrad;
+      ctx.fill();
+    }
+
+    const nameSize = scFitText(ctx, userName, 620, 48, "700", "'Space Grotesk', sans-serif");
+    ctx.fillStyle = t.text;
+    ctx.font = `700 ${nameSize}px 'Space Grotesk', sans-serif`;
+    ctx.fillText(userName, 68, 446);
+
+    ctx.fillStyle = t.muted;
+    ctx.font = "600 24px sans-serif";
+    ctx.fillText(rankTitle, 68, 488);
+
+    // Right metric column
+    ctx.fillStyle = t.panel;
+    scRoundRect(ctx, 730, 160, 406, 360, 22);
+    ctx.fill();
+    ctx.strokeStyle = t.border;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const rows = [
+      { k: "ACCURACY", v: `${pct}%` },
+      { k: thirdLabel, v: timeText },
+      { k: "DATE", v: dateStr }
+    ];
+    rows.forEach((r, idx) => {
+      const ry = 226 + idx * 102;
+      ctx.fillStyle = t.muted;
+      ctx.font = "bold 15px monospace";
+      ctx.fillText(r.k, 768, ry);
+      ctx.fillStyle = idx === 0 ? t.accent : t.text;
+      ctx.font = "bold 36px monospace";
+      ctx.fillText(r.v, 768, ry + 42);
+    });
+
+    ctx.fillStyle = t.muted;
+    ctx.font = "17px monospace";
+    ctx.fillText("Test your Electronics & Coding skills at  cholobiddut.github.io/cholo-biddut-lab", 68, 608);
+    return;
+  }
+
+  // ===== MODERN CARD LAYOUT (DEFAULT) =====
+  scDrawCircuitTraces(ctx, W, H, t);
+
+  ctx.strokeStyle = t.border;
+  ctx.lineWidth = 3;
+  scRoundRect(ctx, 26, 26, W - 52, H - 52, 24);
+  ctx.stroke();
+
+  // Top Header: Logo + Verified Pill
+  scDrawBrandLogo(ctx, 64, 58, 56, t);
+
+  const badgeText = `${modeLabel} • #${certId}`;
+  ctx.font = "bold 15px monospace";
+  const bW = ctx.measureText(badgeText).width + 34;
+  ctx.fillStyle = t.panel;
+  scRoundRect(ctx, W - 64 - bW, 64, bW, 42, 21);
+  ctx.fill();
+  ctx.strokeStyle = t.border;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = t.accent;
+  ctx.fillText(badgeText, W - 64 - bW + 17, 90);
+
+  // Left: Learner Name & Rank Title
+  ctx.fillStyle = t.accent;
+  ctx.font = "bold 17px monospace";
+  ctx.fillText("ELECTRONICS & PROGRAMMING LAB SCORECARD", 64, 178);
+
+  const modernNameSize = scFitText(ctx, userName, 740, 56, "700", "'Space Grotesk', sans-serif");
+  ctx.fillStyle = t.text;
+  ctx.font = `700 ${modernNameSize}px 'Space Grotesk', sans-serif`;
+  ctx.fillText(userName, 64, 244);
+
+  const uGrad = ctx.createLinearGradient(64, 0, 320, 0);
+  uGrad.addColorStop(0, t.accent);
+  uGrad.addColorStop(1, t.accent2);
+  ctx.fillStyle = uGrad;
+  ctx.fillRect(64, 264, 190, 5);
+
+  ctx.fillStyle = t.muted;
+  ctx.font = "600 24px sans-serif";
+  ctx.fillText(`Rank: ${rankTitle}`, 64, 306);
+
+  // Unlocked Badges Row (up to 3)
+  const badges = getUnlockedBadges().slice(0, 3);
+  if (badges.length) {
+    let bx = 64;
+    ctx.font = "bold 15px sans-serif";
+    badges.forEach(b => {
+      const bw = ctx.measureText(b).width + 26;
+      if (bx + bw > 820) return;
+      ctx.fillStyle = t.panel;
+      scRoundRect(ctx, bx, 332, bw, 36, 18);
+      ctx.fill();
+      ctx.strokeStyle = t.border;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = t.text;
+      ctx.fillText(b, bx + 13, 355);
+      bx += bw + 10;
+    });
+  }
+
+  // Right: Circular Radial Accuracy Gauge
+  const gx = W - 210;
+  const gy = 258;
+  const gr = 104;
+  ctx.lineWidth = 18;
+  ctx.strokeStyle = t.track;
+  ctx.beginPath();
+  ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+  ctx.stroke();
+
+  if (pct > 0) {
+    const ringGrad = ctx.createLinearGradient(gx - gr, gy - gr, gx + gr, gy + gr);
+    ringGrad.addColorStop(0, t.accent);
+    ringGrad.addColorStop(1, t.accent2);
+    ctx.strokeStyle = ringGrad;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(gx, gy, gr, -Math.PI / 2, -Math.PI / 2 + (pct / 100) * Math.PI * 2);
+    ctx.stroke();
+    ctx.lineCap = "butt";
+  }
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = t.text;
+  ctx.font = "bold 48px monospace";
+  ctx.fillText(`${pct}%`, gx, gy + 12);
+  ctx.fillStyle = t.muted;
+  ctx.font = "bold 14px monospace";
+  ctx.fillText("ACCURACY", gx, gy + 40);
+  ctx.textAlign = "left";
+
+  // 3 Glass Stat Tiles
+  const tiles = [
+    { label: "SCORE", val: `${score} / ${total}`, x: 64 },
+    { label: "ACCURACY", val: `${pct}%`, x: 432 },
+    { label: thirdLabel, val: timeText, x: 800 }
+  ];
+  tiles.forEach(tile => {
+    ctx.fillStyle = t.panel;
+    scRoundRect(ctx, tile.x, 412, 336, 144, 18);
+    ctx.fill();
+    ctx.strokeStyle = t.softBorder;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.fillStyle = t.muted;
+    ctx.font = "bold 16px monospace";
+    ctx.fillText(tile.label, tile.x + 28, 456);
+
+    ctx.fillStyle = t.accent;
+    ctx.font = "bold 48px monospace";
+    ctx.fillText(tile.val, tile.x + 28, 520);
   });
 
   // Footer
+  ctx.fillStyle = t.muted;
+  ctx.font = "16px monospace";
+  ctx.fillText(`Issued: ${dateStr}  •  cholobiddut.github.io/cholo-biddut-lab`, 64, 608);
+  ctx.textAlign = "right";
+  ctx.fillStyle = t.accent;
+  ctx.font = "bold 16px monospace";
+  ctx.fillText("Build. Learn. Experiment.", W - 64, 608);
+  ctx.textAlign = "left";
+}
+
+function generateScorecardCanvas(score, total, timeTakenSec) {
+  const randCode = String(Math.floor(1000 + Math.random() * 9000));
   const dateStr = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  ctx.fillStyle = "#64748b";
-  ctx.font = "15px monospace";
-  ctx.fillText(`Issued: ${dateStr}  |  cholobiddut.github.io/cholo-biddut-lab`, 46, 384);
+  scState.data = {
+    score: Number(score) || 0,
+    total: Math.max(1, Number(total) || 1),
+    timeTakenSec: Number(timeTakenSec),
+    modeLabel: Number(timeTakenSec) >= 0 ? "TIMED CHALLENGE" : "OVERALL LAB STATS",
+    certId: `CB-2026-${randCode}`,
+    dateStr
+  };
+
+  const nameInput = document.getElementById("scCustomName");
+  if (nameInput && !nameInput.value.trim()) {
+    const autoName = (window.getCholoCurrentUserName && window.getCholoCurrentUserName()) || "";
+    if (autoName) nameInput.value = autoName;
+  }
+
+  drawProScorecard();
 }
 
 function pickNextQuestion() {
@@ -1530,5 +1984,96 @@ document.addEventListener("DOMContentLoaded", () => {
   // Sync Account Sheet & Mobile Auth labels when Language toggles
   document.getElementById("langToggle")?.addEventListener("click", () => {
     window.CholoBackend?.refreshAuthUI?.();
+  });
+});
+
+
+// ==========================================
+// 11. SCORECARD STUDIO CONTROLS, SCROLL GUARD & MOBILE POLISH
+// ==========================================
+window.addEventListener("beforeinstallprompt", () => {
+  document.getElementById("mobileInstallAppBtn")?.classList.remove("hidden");
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Mobile Drawer Install App button
+  document.getElementById("mobileInstallAppBtn")?.addEventListener("click", async () => {
+    if (typeof deferredInstallPrompt === "undefined" || !deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === "accepted") {
+      document.getElementById("mobileInstallAppBtn")?.classList.add("hidden");
+      document.getElementById("installAppBtn")?.classList.add("hidden");
+    }
+    deferredInstallPrompt = null;
+  });
+
+  // All extra "Submit Question" callout buttons open the same submission modal
+  document.querySelectorAll("[data-open-submit-q]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("submitQModal")?.classList.remove("hidden");
+    });
+  });
+
+  // Open Scorecard Studio anytime with Overall Practice Progress
+  document.getElementById("openProgressScorecardBtn")?.addEventListener("click", () => {
+    const total = Math.max(1, state.solvedCount || 10);
+    generateScorecardCanvas(state.correctCount, state.solvedCount > 0 ? total : 10, -1);
+    document.getElementById("scorecardModal")?.classList.remove("hidden");
+  });
+
+  // Live Scorecard Color Theme Swatches
+  document.querySelectorAll("#scThemePicker .sc-swatch").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#scThemePicker .sc-swatch").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      scState.theme = btn.dataset.scTheme;
+      drawProScorecard();
+    });
+  });
+
+  // Live Scorecard Layout Selector
+  document.querySelectorAll("#scLayoutPicker .sc-layout-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#scLayoutPicker .sc-layout-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      scState.layout = btn.dataset.scLayout;
+      drawProScorecard();
+    });
+  });
+
+  // Live Custom Name on Scorecard
+  document.getElementById("scCustomName")?.addEventListener("input", () => {
+    drawProScorecard();
+  });
+
+  // Smooth Scroll Stabilizer: Keep #qaCard top neatly visible ONLY if scrolled past
+  document.getElementById("nextQuestionBtn")?.addEventListener("click", () => {
+    setTimeout(() => {
+      const qaCard = document.getElementById("qaCard");
+      if (!qaCard) return;
+      const nav = document.querySelector(".navbar");
+      const navH = nav ? nav.offsetHeight : 76;
+      const rect = qaCard.getBoundingClientRect();
+      if (rect.top < navH + 4 || rect.top > window.innerHeight * 0.7) {
+        const y = Math.max(0, window.scrollY + rect.top - navH - 12);
+        window.scrollTo({ top: y, behavior: "smooth" });
+      }
+    }, 45);
+  });
+
+  // Smooth Scroll Stabilizer: Keep Calculator panel neatly framed when switching dropdown
+  document.getElementById("calculatorSelect")?.addEventListener("change", () => {
+    setTimeout(() => {
+      const wrap = document.getElementById("calculatorPanels");
+      if (!wrap) return;
+      const nav = document.querySelector(".navbar");
+      const navH = nav ? nav.offsetHeight : 76;
+      const rect = wrap.getBoundingClientRect();
+      if (rect.top < navH + 4) {
+        const y = Math.max(0, window.scrollY + rect.top - navH - 12);
+        window.scrollTo({ top: y, behavior: "smooth" });
+      }
+    }, 45);
   });
 });
