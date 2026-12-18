@@ -2433,7 +2433,9 @@ function initCholoCustomSelects() {
         vis.appendChild(ic);
       }
 
-      titleNode.textContent = meta.title;
+      titleNode.textContent = selectEl.id.startsWith("resBand")
+  ? meta.title.replace(/\s*\([^()]+\)\s*$/, "")
+  : meta.title;
       if (meta.sub && !cfg.compact) {
         subNode.textContent = meta.sub;
         subNode.classList.remove("hidden");
