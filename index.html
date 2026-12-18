@@ -88,9 +88,11 @@
 </head>
 <body>
   <!-- Animated Navy & Dotted Tech Background -->
-  <div class="bg-grid-dots" aria-hidden="true"></div>
-  <div class="ambient-glow glow-orange" aria-hidden="true"></div>
-  <div class="ambient-glow glow-navy" aria-hidden="true"></div>
+  <div class="bg-fx-layer" aria-hidden="true">
+    <div class="bg-grid-dots"></div>
+    <div class="ambient-glow glow-orange"></div>
+    <div class="ambient-glow glow-navy"></div>
+  </div>
 
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
@@ -114,7 +116,7 @@
       </nav>
 
       <div class="nav-actions">
-        <button id="installAppBtn" class="pill-btn install-btn hidden" title="Install App">📲 App</button>
+        <button id="installAppBtn" class="pill-btn install-btn desktop-only-install hidden" title="Install App">📲 App</button>
         <button id="langToggle" class="pill-btn" title="Switch Language (English / বাংলা)">🌐 বাংলা</button>
         <button id="themeToggle" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">
           <span id="themeIcon">☀</span>
@@ -137,6 +139,7 @@
         <a href="#leaderboard" class="mobile-link" data-en="Leaderboard" data-bn="লিডারবোর্ড">Leaderboard</a>
         <a href="#notices" class="mobile-link" data-en="Notices & Study Notes" data-bn="নোটিশ ও স্টাডি নোট">Notices &amp; Study Notes</a>
         <a href="#about" class="mobile-link" data-en="About & Socials" data-bn="সম্পর্কে ও সোশ্যাল মিডিয়া">About &amp; Socials</a>
+        <button type="button" id="mobileInstallAppBtn" class="pill-btn install-btn hidden" style="width:100%; margin-top:6px;" data-en="📲 Install App" data-bn="📲 অ্যাপ ইনস্টল করুন">📲 Install App</button>
         <div class="mobile-socials">
           <a href="https://youtube.com/@cholobiddut?si=h1rgq0c96xgEDLVs" target="_blank" rel="noopener noreferrer" class="social-chip yt">YouTube</a>
           <a href="https://www.facebook.com/share/1DvG13gdrh/" target="_blank" rel="noopener noreferrer" class="social-chip fb">Facebook</a>
@@ -230,7 +233,10 @@
             <button type="button" id="modePracticeBtn" class="mode-btn active" data-en="Practice Mode" data-bn="প্র্যাকটিস মোড">Practice Mode</button>
             <button type="button" id="modeTimedBtn" class="mode-btn" data-en="⏱ Timed Quiz (10 Q)" data-bn="⏱ টাইমড কুইজ (১০টি)">⏱ Timed Quiz (10 Q)</button>
           </div>
-          <button type="button" id="openSubmitQBtn" class="pill-btn" data-en="+ Submit a Question" data-bn="+ প্রশ্ন পাঠান">+ Submit a Question</button>
+          <button type="button" id="openSubmitQBtn" class="submit-q-highlight-btn">
+            <span class="sq-pulse" aria-hidden="true"></span>
+            <span data-en="✨ Submit a Question" data-bn="✨ নিজের প্রশ্ন পাঠান">✨ Submit a Question</span>
+          </button>
         </div>
       </div>
 
@@ -265,7 +271,10 @@
       </div>
 
       <!-- Achievement Badges Strip -->
-      <div class="badges-bar" id="badgesStrip"></div>
+      <div class="badges-tools-row">
+        <div class="badges-bar" id="badgesStrip"></div>
+        <button type="button" id="openProgressScorecardBtn" class="pill-btn mono sc-open-btn" data-en="🏆 Scorecard" data-bn="🏆 স্কোরকার্ড">🏆 Scorecard</button>
+      </div>
 
       <!-- Active Question Card -->
       <div class="qa-card" id="qaCard">
@@ -299,6 +308,20 @@
         </div>
       </div>
     </div>
+    <!-- Highlighted Community Question Submission Banner -->
+      <div class="submit-callout-card">
+        <div class="submit-callout-info">
+          <span class="submit-callout-icon" aria-hidden="true">🧠</span>
+          <div>
+            <h3 data-en="Have a great Electronics or Coding question?" data-bn="আপনার কাছে কি দারুণ কোনো ইলেকট্রনিক্স বা প্রোগ্রামিং প্রশ্ন আছে?">Have a great Electronics or Coding question?</h3>
+            <p data-en="Submit it to Cholo Biddut Lab — once approved, it goes live with your name!" data-bn="প্রশ্নটি পাঠিয়ে দিন — অ্যাডমিন অ্যাপ্রুভ করলেই আপনার নামসহ লাইভ প্রশ্নব্যাংকে যুক্ত হবে!">Submit it to Cholo Biddut Lab — once approved, it goes live with your name!</p>
+          </div>
+        </div>
+        <button type="button" class="submit-q-highlight-btn callout-cta-btn" data-open-submit-q>
+          <span class="sq-pulse" aria-hidden="true"></span>
+          <span data-en="Submit Question →" data-bn="প্রশ্ন সাবমিট করুন →">Submit Question →</span>
+        </button>
+      </div>
   </section>
 
   <!-- Section 02: Dropdown-Based Smart Calculators Suite -->
@@ -909,22 +932,56 @@
   <!-- =========================================================
        MODAL 1: TIMED QUIZ SHAREABLE SCORECARD
        ========================================================= -->
-  <div id="scorecardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div id="scorecardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Scorecard Studio">
     <div class="modal-box scorecard-modal">
       <div class="modal-top">
-        <span class="mono section-index" style="margin:0;">CHALLENGE COMPLETE // SCORECARD</span>
-        <button type="button" id="closeScorecardBtn" class="icon-btn">✕</button>
+        <div>
+          <span class="mono section-index" style="margin:0;">SCORECARD STUDIO // CUSTOMIZE</span>
+          <h3 style="font-size:1.25rem; margin-top:2px;" data-en="Customize &amp; Download Scorecard" data-bn="স্কোরকার্ড ডিজাইন ও ডাউনলোড">Customize &amp; Download Scorecard</h3>
+        </div>
+        <button type="button" id="closeScorecardBtn" class="icon-btn" aria-label="Close">✕</button>
       </div>
-      <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:14px;">
-        Download your official Cholo Biddut Lab Scorecard image and share it on Facebook!
-      </p>
+
+      <!-- Live HD Canvas Preview -->
       <div class="canvas-preview-wrap">
-        <canvas id="scCanvas" width="800" height="440"></canvas>
+        <canvas id="scCanvas" width="1200" height="675"></canvas>
       </div>
-      <div class="modal-actions">
-        <button type="button" id="downloadScorecardBtn" class="btn-primary">⬇ Download Scorecard (PNG)</button>
-        <button type="button" id="shareScorecardBtn" class="btn-outline">📤 Share / Copy Result</button>
-        <button type="button" id="playAgainTimedBtn" class="pill-btn">↻ Play Again</button>
+
+      <!-- Customization Controls -->
+      <div class="sc-controls-grid">
+        <div class="input-row" style="margin-bottom:0;">
+          <label for="scCustomName" data-en="Name on Scorecard" data-bn="স্কোরকার্ডে আপনার নাম">Name on Scorecard</label>
+          <input type="text" id="scCustomName" class="sc-name-input" maxlength="32" placeholder="Enter your name..." />
+        </div>
+
+        <div class="input-row" style="margin-bottom:0;">
+          <label data-en="Card Design Layout" data-bn="কার্ড ডিজাইন">Card Design Layout</label>
+          <div class="sc-layout-group" id="scLayoutPicker">
+            <button type="button" class="sc-layout-btn active" data-sc-layout="modern">Modern</button>
+            <button type="button" class="sc-layout-btn" data-sc-layout="certificate">Certificate</button>
+            <button type="button" class="sc-layout-btn" data-sc-layout="social">Minimal</button>
+          </div>
+        </div>
+
+        <div class="input-row sc-theme-full" style="margin-bottom:0;">
+          <label data-en="Color Theme" data-bn="কালার থিম নির্বাচন করুন">Color Theme</label>
+          <div class="sc-swatches" id="scThemePicker">
+            <button type="button" class="sc-swatch active" data-sc-theme="amber" title="Cholo Biddut Amber" style="--sw:#ff9900; --sw-bg:#060913;"><span>Amber</span></button>
+            <button type="button" class="sc-swatch" data-sc-theme="cyan" title="Cyber Blue" style="--sw:#06b6d4; --sw-bg:#04101d;"><span>Cyber</span></button>
+            <button type="button" class="sc-swatch" data-sc-theme="emerald" title="PCB Emerald" style="--sw:#10b981; --sw-bg:#04160e;"><span>PCB</span></button>
+            <button type="button" class="sc-swatch" data-sc-theme="violet" title="Royal Violet" style="--sw:#c084fc; --sw-bg:#0e0620;"><span>Royal</span></button>
+            <button type="button" class="sc-swatch" data-sc-theme="light" title="Studio Light" style="--sw:#ea580c; --sw-bg:#f8fafc; --sw-txt:#0f172a;"><span>Light</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="margin-top:16px;">
+        <button type="button" id="downloadScorecardBtn" class="btn-primary">⬇ Download HD PNG</button>
+        <button type="button" id="shareScorecardBtn" class="btn-outline">📤 Share Result</button>
+        <button type="button" id="playAgainTimedBtn" class="pill-btn">↻ Timed Quiz</button>
+      </div>
+    </div>
+  </div>
       </div>
     </div>
   </div>
