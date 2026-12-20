@@ -44,6 +44,7 @@ let currentUser = null;
 let cachedNotices = [];
 let cachedProjects = [];
 let activeProjectFilter = "all";
+let projectViewMode = "carousel"; // "carousel" | "list"
 
 window.getCholoCurrentUserName = () => (currentUser ? currentUser.displayName : null);
 
@@ -364,10 +365,88 @@ function openProjectModal(proj) {
   document.body.style.overflow = "hidden";
 }
 
+function updateProjViewToggleText() {
+  const btn = document.getElementById("projViewToggleBtn");
+  const label = document.getElementById("projViewToggleLabel");
+  if (!btn || !label) return;
+  const lang = getLang();
+  const isList = projectViewMode === "list";
+
+  btn.classList.toggle("is-list", isList);
+  btn.setAttribute("aria-pressed", String(isList));
+  label.setAttribute("data-en", isList ? "⇆ Swipe View" : "⊞ View All");
+  label.setAttribute("data-bn", isList ? "⇆ সোয়াইপ ভিউ" : "⊞ সবগুলো");
+  label.textContent = lang === "bn" ? label.getAttribute("data-bn") : label.getAttribute("data-en");
+}
+
+function updateProjCarouselState() {
+  const grid = document.getElementById("projectsGrid");
+  const controls = document.getElementById("projCarouselControls");
+  const prevBtn = document.getElementById("projPrevBtn");
+  const nextBtn = document.getElementById("projNextBtn");
+  const counterEl = document.getElementById("projCounter");
+  const dotsEl = document.getElementById("projDots");
+  if (!grid || !controls) return;
+
+  const cards = [...grid.querySelectorAll(".project-card")];
+  const total = cards.length;
+  const showCarouselUI = projectViewMode === "carousel" && total > 1;
+
+  controls.classList.toggle("hidden", !showCarouselUI);
+  prevBtn?.classList.toggle("hidden", !showCarouselUI);
+  nextBtn?.classList.toggle("hidden", !showCarouselUI);
+
+  if (!showCarouselUI) return;
+
+  const step = cards.length > 1 ? Math.max(120, cards[1].offsetLeft - cards[0].offsetLeft) : grid.clientWidth;
+  let activeIdx = Math.round(grid.scrollLeft / step);
+  if (grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 8) {
+    activeIdx = total - 1;
+  }
+  activeIdx = Math.max(0, Math.min(total - 1, activeIdx));
+
+  if (counterEl) counterEl.textContent = `${activeIdx + 1} / ${total}`;
+  if (prevBtn) prevBtn.disabled = grid.scrollLeft <= 4;
+  if (nextBtn) nextBtn.disabled = grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 8;
+
+  if (dotsEl) {
+    dotsEl.querySelectorAll(".proj-dot").forEach((dot, i) => {
+      dot.classList.toggle("active", i === activeIdx);
+    });
+  }
+}
+
+function buildProjCarouselDots(total) {
+  const dotsEl = document.getElementById("projDots");
+  const grid = document.getElementById("projectsGrid");
+  if (!dotsEl || !grid) return;
+
+  dotsEl.innerHTML = "";
+  // Show clean dots up to 12 items (counter still shows exact N/Total beyond 12)
+  if (total > 12) return;
+
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = `proj-dot ${i === 0 ? "active" : ""}`;
+    dot.setAttribute("aria-label", `Go to slide ${i + 1}`);
+    dot.addEventListener("click", () => {
+      const cards = grid.querySelectorAll(".project-card");
+      if (!cards[i]) return;
+      grid.scrollTo({ left: cards[i].offsetLeft - grid.offsetLeft, behavior: "smooth" });
+    });
+    dotsEl.appendChild(dot);
+  }
+}
+
 function renderProjectsUI() {
   const grid = document.getElementById("projectsGrid");
   if (!grid) return;
   const lang = getLang();
+
+  grid.classList.toggle("is-carousel", projectViewMode === "carousel");
+  grid.classList.toggle("is-compact-list", projectViewMode === "list");
+  updateProjViewToggleText();
 
   const visible = cachedProjects
     .filter(p => p.isActive !== false)
@@ -376,6 +455,8 @@ function renderProjectsUI() {
       if (Boolean(b.isPinned) !== Boolean(a.isPinned)) return b.isPinned ? 1 : -1;
       return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
     });
+
+  grid.dataset.count = String(visible.length);
 
   if (!visible.length) {
     grid.innerHTML = `
@@ -388,28 +469,33 @@ function renderProjectsUI() {
         </a>
       </div>
     `;
+    updateProjCarouselState();
     return;
   }
 
+  const useLightThumb = projectViewMode === "list" && window.innerWidth <= 640;
   grid.innerHTML = "";
+
   visible.forEach(p => {
     const typeUpper = String(p.type || "PROJECT").toUpperCase();
     const ytUrl = safeUrl(p.youtubeUrl);
     const ytId = extractYouTubeId(ytUrl);
     const customThumb = safeUrl(p.thumbnailUrl);
-    const primaryThumb = customThumb || (ytId ? `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg` : "");
+    const primaryThumb = customThumb || (
+      ytId
+        ? `https://img.youtube.com/vi/${ytId}/${useLightThumb ? "mqdefault" : "maxresdefault"}.jpg`
+        : ""
+    );
     const fallbackThumb = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "";
 
     const comps = Array.isArray(p.components)
       ? p.components
-      : String(p.components || "")
-          .split(",")
-          .map(s => s.trim())
-          .filter(Boolean);
+      : String(p.components || "").split(",").map(s => s.trim()).filter(Boolean);
 
     const card = document.createElement("article");
     card.className = `project-card ${p.isPinned ? "pinned" : ""}`;
 
+    // Thumbnail area (clean — no badge blocking thumbnail Bangla text)
     const thumbBox = document.createElement("div");
     thumbBox.className = "proj-thumb-media";
 
@@ -425,6 +511,7 @@ function renderProjectsUI() {
       img.src = primaryThumb;
       img.alt = p.title || "Project thumbnail";
       img.loading = "lazy";
+      img.decoding = "async";
       if (fallbackThumb && primaryThumb !== fallbackThumb) {
         img.dataset.fallback = fallbackThumb;
       }
@@ -434,33 +521,18 @@ function renderProjectsUI() {
           img.src = img.dataset.fallback;
         } else {
           img.remove();
+          fallbackArt.style.display = "flex";
         }
       });
       img.addEventListener("load", () => {
-        // YouTube returns a 120x90 gray placeholder when maxresdefault is missing
         if (img.dataset.fallback && !img.dataset.fbUsed && img.naturalWidth <= 120) {
           img.dataset.fbUsed = "1";
           img.src = img.dataset.fallback;
         }
       });
       fallbackArt.style.display = "none";
-      img.addEventListener("error", () => {
-        if (!img.isConnected) fallbackArt.style.display = "flex";
-      });
       thumbBox.appendChild(img);
     }
-
-    const overlay = document.createElement("div");
-    overlay.className = "proj-thumb-overlay";
-    thumbBox.appendChild(overlay);
-
-    const topBadges = document.createElement("div");
-    topBadges.className = "proj-top-badges";
-    topBadges.innerHTML = `
-      <span class="proj-type-pill ${typeUpper.toLowerCase()}">${typeUpper === "VIDEO" ? "▶ VIDEO" : escapeHTML(typeUpper)}</span>
-      ${p.isPinned ? `<span class="proj-pinned-pill">★</span>` : ""}
-    `;
-    thumbBox.appendChild(topBadges);
 
     if (ytId) {
       const playBtn = document.createElement("div");
@@ -472,8 +544,17 @@ function renderProjectsUI() {
     thumbBox.addEventListener("click", () => openProjectModal(p));
     card.appendChild(thumbBox);
 
+    // Card Body with badge cleanly above title
     const body = document.createElement("div");
     body.className = "proj-body";
+
+    const metaRow = document.createElement("div");
+    metaRow.className = "proj-body-meta";
+    metaRow.innerHTML = `
+      <span class="proj-type-pill ${typeUpper.toLowerCase()}">${typeUpper === "VIDEO" ? "▶ VIDEO" : escapeHTML(typeUpper)}</span>
+      ${p.isPinned ? `<span class="proj-pinned-pill">★ ${lang === "bn" ? "ফিচার্ড" : "FEATURED"}</span>` : (p.createdAt ? `<span class="notice-date">${escapeHTML(formatDateLabel(p.createdAt))}</span>` : "")}
+    `;
+    body.appendChild(metaRow);
 
     const titleEl = document.createElement("h3");
     titleEl.className = "proj-title";
@@ -502,8 +583,8 @@ function renderProjectsUI() {
     openBtn.type = "button";
     openBtn.className = "proj-open-btn";
     openBtn.textContent = ytId
-      ? (lang === "bn" ? "▶ ভিডিও ও বিস্তারিত" : "▶ Watch & Details")
-      : (lang === "bn" ? "বিস্তারিত দেখুন →" : "View Details →");
+      ? (lang === "bn" ? "▶ দেখুন" : "▶ Watch & Details")
+      : (lang === "bn" ? "বিস্তারিত →" : "View Details →");
     openBtn.addEventListener("click", () => openProjectModal(p));
     footer.appendChild(openBtn);
 
@@ -515,33 +596,17 @@ function renderProjectsUI() {
       ytLink.rel = "noopener noreferrer";
       ytLink.textContent = "YouTube ↗";
       footer.appendChild(ytLink);
-    } else if (p.createdAt) {
-      const dt = document.createElement("span");
-      dt.className = "notice-date";
-      dt.textContent = formatDateLabel(p.createdAt);
-      footer.appendChild(dt);
     }
 
     body.appendChild(footer);
     card.appendChild(body);
     grid.appendChild(card);
   });
-}
 
-async function loadProjects() {
-  try {
-    const snap = await getDocs(collection(db, "projects"));
-    cachedProjects = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderProjectsUI();
-  } catch (err) {
-    console.warn("Projects load info:", err.message);
-    const grid = document.getElementById("projectsGrid");
-    if (grid) {
-      grid.innerHTML = `<div class="project-empty-card"><p style="color:var(--text-muted);">Projects could not be loaded right now.</p></div>`;
-    }
-  }
+  grid.scrollLeft = 0;
+  buildProjCarouselDots(visible.length);
+  requestAnimationFrame(updateProjCarouselState);
 }
-
 // ==========================================
 // 4. NOTICES & STUDY NOTES
 // ==========================================
@@ -902,6 +967,35 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Project Filter Pills
+  // Carousel View Toggle (Swipe ↔ Compact List)
+  document.getElementById("projViewToggleBtn")?.addEventListener("click", () => {
+    projectViewMode = projectViewMode === "carousel" ? "list" : "carousel";
+    renderProjectsUI();
+  });
+
+  // Carousel Prev / Next Buttons
+  const pGridEl = document.getElementById("projectsGrid");
+  const slideProjBy = dir => {
+    if (!pGridEl) return;
+    const cards = pGridEl.querySelectorAll(".project-card");
+    const step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : pGridEl.clientWidth * 0.85;
+    pGridEl.scrollBy({ left: dir * step, behavior: "smooth" });
+  };
+  document.getElementById("projPrevBtn")?.addEventListener("click", () => slideProjBy(-1));
+  document.getElementById("projNextBtn")?.addEventListener("click", () => slideProjBy(1));
+
+  // Sync Dots & Counter smoothly during horizontal swipe (passive + throttled)
+  if (pGridEl) {
+    let projRaf = false;
+    pGridEl.addEventListener("scroll", () => {
+      if (projRaf || projectViewMode !== "carousel") return;
+      projRaf = true;
+      requestAnimationFrame(() => {
+        updateProjCarouselState();
+        projRaf = false;
+      });
+    }, { passive: true });
+  }
   document.querySelectorAll("#projectFilters .proj-filter").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#projectFilters .proj-filter").forEach(b => b.classList.remove("active"));
