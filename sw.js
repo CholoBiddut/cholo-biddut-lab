@@ -1,4 +1,4 @@
-const CACHE_NAME = "cholo-biddut-pwa-v6";
+const CACHE_NAME = "cholo-biddut-pwa-v7";
 const ASSETS = [
   "./",
   "./index.html",
