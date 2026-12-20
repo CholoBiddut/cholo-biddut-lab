@@ -4154,3 +4154,750 @@ section[id],
     height: 36px;
   }
 }
+
+
+/* =========================================================
+   PERFORMANCE BOOST (SMOOTH 60/120FPS SCROLL),
+   DUAL BRAND PALETTE (LOGO ORANGE + ELECTRIC BLUE) &
+   HORIZONTAL SWIPE VIDEO/PROJECT CAROUSEL
+   ========================================================= */
+
+/* ---------- 1. Dual Brand Theme Variables (Orange + Blue) ---------- */
+:root {
+  --accent: #ff9900;
+  --accent-hover: #ffb32e;
+  --accent-soft: rgba(255, 153, 0, 0.14);
+  --brand-blue: #2196f3;
+  --brand-blue-bright: #4db0ff;
+  --brand-blue-soft: rgba(33, 150, 243, 0.15);
+  --brand-grad: linear-gradient(135deg, #ff9900 0%, #2196f3 100%);
+  --bg-card: #0c1324;
+  --bg-card-hover: #131e38;
+  --bg-input: #070d1b;
+  --border-color: #1c2c4f;
+}
+
+[data-theme="light"] {
+  --accent: #e07b00;
+  --accent-hover: #c96c00;
+  --accent-soft: rgba(224, 123, 0, 0.12);
+  --brand-blue: #0b74de;
+  --brand-blue-bright: #0961ba;
+  --brand-blue-soft: rgba(11, 116, 222, 0.11);
+  --brand-grad: linear-gradient(135deg, #e07b00 0%, #0b74de 100%);
+  --bg-card: #ffffff;
+  --bg-card-hover: #f3f7fd;
+  --bg-input: #f8fafd;
+  --border-color: #d3e0f2;
+}
+
+/* ---------- 2. Remove Heavy GPU Bottlenecks (Fixes Choppy Scrolling) ---------- */
+.bg-grid-dots {
+  inset: 0 !important;
+  animation: none !important;
+  background-image: radial-gradient(rgba(77, 176, 255, 0.12) 1.25px, transparent 1.25px) !important;
+  background-size: 28px 28px !important;
+  will-change: auto !important;
+}
+
+.ambient-glow {
+  filter: none !important;
+  animation: none !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+
+.glow-orange {
+  width: 480px;
+  height: 480px;
+  top: -150px;
+  right: -40px;
+  background: radial-gradient(circle, rgba(255, 153, 0, 0.14) 0%, rgba(255, 153, 0, 0.04) 40%, transparent 72%) !important;
+}
+
+.glow-navy {
+  width: 560px;
+  height: 560px;
+  bottom: -160px;
+  left: -120px;
+  background: radial-gradient(circle, rgba(33, 150, 243, 0.18) 0%, rgba(33, 150, 243, 0.05) 42%, transparent 72%) !important;
+}
+
+/* Subtle top-left blue wash for dual-color brand identity */
+body {
+  background-image: radial-gradient(circle at 10% 6%, rgba(33, 150, 243, 0.1), transparent 36%);
+}
+
+/* Drop costly stacked backdrop-filter blur from inner cards across all devices */
+.qa-card,
+.resistor-studio-card,
+.calc-card,
+.pinout-card,
+.lb-card,
+.notice-card,
+.project-card,
+.top-notice-banner,
+.proj-type-pill,
+.terminal-card,
+.json-card,
+.modal-box,
+.admin-card,
+.gate-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Keep mobile 100% blur-free & repaint-free during scrolling */
+@media (max-width: 768px) {
+  .navbar,
+  .bottom-nav,
+  .mobile-nav,
+  .modal-backdrop,
+  .sheet-backdrop,
+  .cb-select-overlay {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .navbar {
+    background: rgba(6, 10, 22, 0.98) !important;
+  }
+  [data-theme="light"] .navbar {
+    background: rgba(255, 255, 255, 0.98) !important;
+  }
+
+  .bottom-nav {
+    background: rgba(7, 12, 26, 0.98) !important;
+  }
+  [data-theme="light"] .bottom-nav {
+    background: rgba(255, 255, 255, 0.98) !important;
+  }
+
+  .modal-backdrop,
+  .sheet-backdrop,
+  .cb-select-overlay:not(.desktop-mode) {
+    background: rgba(3, 6, 14, 0.88) !important;
+  }
+
+  /* Stop continuous box-shadow / shimmer repaints on phones */
+  .pulse-dot,
+  .sq-pulse,
+  .cursor {
+    animation: none !important;
+  }
+  .submit-q-highlight-btn::after {
+    animation: none !important;
+    display: none !important;
+  }
+  .project-card,
+  .qa-card,
+  .calc-card,
+  .notice-card {
+    box-shadow: none !important;
+  }
+  .project-card:hover,
+  .calc-card:hover,
+  .notice-card:hover {
+    transform: none !important;
+  }
+}
+
+/* Fast, lightweight scroll reveal & safe layout containment */
+.reveal {
+  transition: opacity 0.35s ease, transform 0.35s ease !important;
+}
+
+.section {
+  contain: layout style;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ---------- 3. Dual-Color Orange + Electric Blue UI Pairing ---------- */
+/* Navbar thin orange-to-blue signature edge */
+.navbar {
+  border-bottom: 1px solid var(--border-color);
+  position: sticky;
+}
+
+.navbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--brand-grad);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--brand-blue-bright);
+}
+
+#langToggle {
+  border-color: rgba(33, 150, 243, 0.45);
+}
+
+#langToggle:hover {
+  border-color: var(--brand-blue-bright);
+  color: var(--brand-blue-bright);
+}
+
+/* Hero two-tone balance */
+.status-badge {
+  border-color: rgba(33, 150, 243, 0.42);
+  background: rgba(12, 22, 44, 0.94);
+}
+[data-theme="light"] .status-badge {
+  background: #f0f7ff;
+}
+
+.pulse-dot {
+  background: var(--brand-blue-bright);
+  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.28);
+}
+
+.hero-tags {
+  color: var(--brand-blue-bright);
+}
+
+.hero-title .accent {
+  background: linear-gradient(90deg, #ff9900 0%, #3aa8ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn-outline {
+  border-color: rgba(33, 150, 243, 0.45);
+  color: var(--text-main);
+}
+
+.btn-outline:hover {
+  border-color: var(--brand-blue-bright);
+  background: var(--brand-blue-soft);
+  color: var(--brand-blue-bright);
+}
+
+/* Terminal & Code Accents */
+.terminal-card {
+  border-color: rgba(33, 150, 243, 0.35);
+}
+.terminal-card:hover {
+  border-color: rgba(255, 153, 0, 0.45);
+}
+.terminal-body .cmd {
+  color: var(--brand-blue-bright);
+}
+.terminal-body .status-ready {
+  color: var(--accent);
+}
+
+/* Section Labels in Electric Blue, Highlight Word in Orange */
+.section-index {
+  color: var(--brand-blue-bright);
+}
+
+/* Active Filters & Mode Controls: Electric Blue vs Orange pairing */
+.filter-pill:hover,
+.filter-pill.active {
+  border-color: var(--brand-blue-bright);
+  background: var(--brand-blue-soft);
+  color: var(--text-main);
+}
+
+.stats-bar {
+  border-color: rgba(33, 150, 243, 0.35);
+}
+
+#statStreak {
+  color: var(--brand-blue-bright);
+}
+
+.mode-btn.active {
+  background: var(--brand-grad);
+  color: #050505;
+}
+
+/* Q&A Card Dual Accents */
+.qa-card:hover {
+  border-color: rgba(33, 150, 243, 0.5);
+}
+
+.q-diff {
+  background: var(--brand-blue-soft);
+  color: var(--brand-blue-bright);
+  border: 1px solid rgba(33, 150, 243, 0.38);
+}
+
+.option-btn:hover:not(:disabled) {
+  border-color: var(--brand-blue-bright);
+  background: var(--brand-blue-soft);
+}
+
+.explanation-box {
+  border-left: 3px solid var(--brand-blue);
+}
+
+.code-snippet {
+  border-left: 3px solid var(--brand-blue);
+}
+
+.progress-fill {
+  background: var(--brand-grad);
+}
+
+/* Submit Callout: crisp orange + blue duality */
+.submit-callout-card {
+  border-color: rgba(33, 150, 243, 0.45);
+  background: linear-gradient(135deg, rgba(255, 153, 0, 0.13) 0%, #0c1324 52%, rgba(33, 150, 243, 0.16) 100%);
+}
+[data-theme="light"] .submit-callout-card {
+  background: linear-gradient(135deg, rgba(255, 153, 0, 0.11) 0%, #ffffff 55%, rgba(11, 116, 222, 0.1) 100%);
+}
+
+/* Calculators Dual Accents */
+.calc-head-tag,
+.calc-head .accent {
+  color: var(--brand-blue-bright);
+}
+
+.resistor-studio-card {
+  border-color: rgba(33, 150, 243, 0.42);
+}
+
+.band-mode-btn.active {
+  background: var(--brand-blue);
+  color: #ffffff;
+}
+
+.cb-select-trigger {
+  border-color: rgba(33, 150, 243, 0.5);
+}
+
+.cb-trig-arrow {
+  color: var(--brand-blue-bright);
+}
+
+.cb-select-opt.active {
+  background: var(--brand-blue-soft);
+  border-color: rgba(33, 150, 243, 0.55);
+}
+
+.cb-select-opt.active .cb-opt-title {
+  color: var(--brand-blue-bright);
+}
+
+.cb-opt-check {
+  background: var(--brand-blue);
+  color: #ffffff;
+}
+
+.calc-result {
+  border-left: 3px solid var(--brand-blue);
+}
+
+/* Notices & Leaderboard Dual Accents */
+.top-notice-banner {
+  background: linear-gradient(90deg, rgba(255, 153, 0, 0.16) 0%, rgba(11, 22, 48, 0.96) 50%, rgba(33, 150, 243, 0.18) 100%);
+  border-bottom: 1px solid rgba(33, 150, 243, 0.45);
+}
+
+.top-notice-link {
+  color: var(--brand-blue-bright);
+}
+
+.rank-2 {
+  background: var(--brand-blue-soft);
+  color: var(--brand-blue-bright);
+  border-color: var(--brand-blue);
+}
+
+.you-tag {
+  color: var(--brand-blue-bright);
+}
+
+.lb-mini-badge {
+  background: var(--brand-blue-soft);
+  color: var(--brand-blue-bright);
+  border-color: rgba(33, 150, 243, 0.4);
+}
+
+/* Mobile Bottom Nav Dual Identity */
+.bn-item::before {
+  background: var(--brand-grad);
+  width: 30px;
+}
+
+.bn-item.active {
+  color: var(--accent);
+}
+
+.bn-item.active .bn-label {
+  color: var(--brand-blue-bright);
+}
+
+.bn-auth-dot {
+  background: var(--brand-blue-bright);
+}
+
+/* ---------- 4. Projects Horizontal Swipe Carousel & Compact List ---------- */
+.proj-view-toggle {
+  background: var(--brand-blue-soft);
+  color: var(--brand-blue-bright);
+  border: 1px solid rgba(33, 150, 243, 0.48);
+  border-radius: 9px;
+  min-height: 36px;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.proj-view-toggle:hover,
+.proj-view-toggle.is-list {
+  background: var(--brand-blue);
+  color: #ffffff;
+  border-color: var(--brand-blue);
+}
+
+.proj-carousel-shell {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Horizontal Swipe Track (Default) */
+#projectsGrid.projects-grid.is-carousel {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  padding: 4px 2px 10px;
+  scrollbar-width: none;
+}
+
+#projectsGrid.projects-grid.is-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+#projectsGrid.is-carousel > .project-card {
+  flex: 0 0 calc((100% - 28px) / 3);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+#projectsGrid.is-carousel[data-count="1"] > .project-card {
+  flex: 0 0 min(100%, 440px);
+}
+
+/* Desktop Floating Left / Right Arrows */
+.proj-nav-arrow {
+  position: absolute;
+  top: 42%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #0c1426;
+  color: var(--brand-blue-bright);
+  border: 1.5px solid rgba(33, 150, 243, 0.58);
+  font-size: 1.55rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  transition: background 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+}
+
+.proj-nav-arrow:hover:not(:disabled) {
+  background: var(--brand-blue);
+  color: #ffffff;
+}
+
+.proj-nav-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.proj-nav-arrow.prev {
+  left: -14px;
+}
+
+.proj-nav-arrow.next {
+  right: -14px;
+}
+
+/* Dots, Hint & Counter Footer */
+.proj-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 0 2px;
+}
+
+.proj-swipe-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.proj-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.proj-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.proj-dot.active {
+  width: 24px;
+  background: var(--brand-grad);
+}
+
+.proj-counter {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--brand-blue-bright);
+  background: var(--brand-blue-soft);
+  border: 1px solid rgba(33, 150, 243, 0.38);
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Clean Thumbnail (No giant badge covering Bangla thumbnail text!) */
+.proj-play-btn {
+  width: 48px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(220, 38, 38, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.proj-play-btn::after {
+  border-width: 6px 0 6px 11px;
+}
+
+.proj-body-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.proj-type-pill.project {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgba(255, 153, 0, 0.5);
+}
+
+.proj-type-pill.experiment {
+  background: var(--brand-blue-soft);
+  color: var(--brand-blue-bright);
+  border-color: rgba(33, 150, 243, 0.5);
+}
+
+.proj-type-pill.video {
+  background: rgba(220, 38, 38, 0.16);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.48);
+}
+
+.proj-yt-mini-link {
+  color: var(--brand-blue-bright);
+}
+
+.project-card:hover {
+  border-color: rgba(33, 150, 243, 0.58);
+}
+
+/* Compact List / View All Mode */
+#projectsGrid.projects-grid.is-compact-list {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Tablet Carousel: 2 cards + next peek */
+@media (max-width: 960px) {
+  #projectsGrid.is-carousel > .project-card {
+    flex: 0 0 calc((100% - 14px) / 2.12);
+  }
+  #projectsGrid.projects-grid.is-compact-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .proj-nav-arrow {
+    display: none !important;
+  }
+}
+
+/* Mobile Carousel (1 card + next peek) & YouTube-Style Compact Playlist Rows */
+@media (max-width: 640px) {
+  #projects .projects-toolbar {
+    display: flex;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  #projects .filter-group {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+
+  .proj-view-toggle {
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 0.74rem;
+  }
+
+  #projectsGrid.is-carousel {
+    gap: 11px;
+  }
+
+  #projectsGrid.is-carousel > .project-card {
+    flex: 0 0 84%;
+  }
+
+  #projectsGrid.is-carousel[data-count="1"] > .project-card {
+    flex: 0 0 100%;
+  }
+
+  #projectsGrid.is-carousel .proj-body {
+    padding: 11px 12px 12px;
+    gap: 6px;
+  }
+
+  #projectsGrid.is-carousel .proj-title {
+    font-size: 0.96rem;
+  }
+
+  #projectsGrid.is-carousel .proj-summary {
+    font-size: 0.8rem;
+    -webkit-line-clamp: 1;
+  }
+
+  #projectsGrid.is-carousel .proj-footer {
+    padding-top: 8px;
+  }
+
+  /* Compact YouTube-Style Playlist Rows when user taps "View All" */
+  #projectsGrid.projects-grid.is-compact-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  #projectsGrid.is-compact-list > .project-card {
+    flex-direction: row;
+    align-items: stretch;
+    border-radius: 12px;
+  }
+
+  #projectsGrid.is-compact-list .proj-thumb-media {
+    width: 132px;
+    flex: 0 0 132px;
+    aspect-ratio: 16 / 9;
+    align-self: center;
+    border-radius: 9px;
+    margin: 8px 0 8px 8px;
+  }
+
+  #projectsGrid.is-compact-list .proj-play-btn {
+    width: 34px;
+    height: 24px;
+    border-radius: 7px;
+  }
+
+  #projectsGrid.is-compact-list .proj-play-btn::after {
+    border-width: 4px 0 4px 8px;
+    margin-left: 2px;
+  }
+
+  #projectsGrid.is-compact-list .proj-body {
+    padding: 9px 10px;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  #projectsGrid.is-compact-list .proj-title {
+    font-size: 0.88rem;
+    line-height: 1.3;
+    -webkit-line-clamp: 2;
+  }
+
+  #projectsGrid.is-compact-list .proj-summary,
+  #projectsGrid.is-compact-list .proj-chips {
+    display: none;
+  }
+
+  #projectsGrid.is-compact-list .proj-footer {
+    padding-top: 4px;
+    border-top: none;
+  }
+
+  #projectsGrid.is-compact-list .proj-open-btn {
+    padding: 4px 9px;
+    font-size: 0.72rem;
+  }
+
+  #projectsGrid.is-compact-list .proj-yt-mini-link {
+    font-size: 0.72rem;
+  }
+}
+
+@media (min-width: 961px) {
+  .proj-swipe-hint {
+    visibility: hidden;
+  }
+}
