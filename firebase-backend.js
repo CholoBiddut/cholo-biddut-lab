@@ -22,7 +22,7 @@ import {
 
 // ==========================================
 // 1. FIREBASE CONFIGURATION
-// (তোমার আগের ৩টি মান এখানে বসাও)
+// (নিচের ৩টি জায়গায় তোমার আসল মান বসাও)
 // ==========================================
 const firebaseConfig = {
   apiKey: "AIzaSyB5JJwIRV1OKL2jiN_0p_-G_RaBwhd5LgI",
@@ -35,16 +35,38 @@ const firebaseConfig = {
 
 const ADMIN_EMAIL = "a.sufian.pi@gmail.com";
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const provider = new GoogleAuthProvider();
+const hasValidConfig =
+  Boolean(firebaseConfig.apiKey) &&
+  !firebaseConfig.apiKey.includes("PASTE_YOUR_") &&
+  Boolean(firebaseConfig.messagingSenderId) &&
+  !firebaseConfig.messagingSenderId.includes("PASTE_YOUR_") &&
+  Boolean(firebaseConfig.appId) &&
+  !firebaseConfig.appId.includes("PASTE_YOUR_");
+
+let app = null;
+let auth = null;
+let db = null;
+let provider = null;
+let initErrorMsg = "";
+
+if (hasValidConfig) {
+  try {
+    app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+    provider = new GoogleAuthProvider();
+  } catch (err) {
+    initErrorMsg = err.message || "Firebase initialization failed";
+    console.error("Firebase Init Error:", err);
+  }
+}
 
 let currentUser = null;
 let cachedNotices = [];
 let cachedProjects = [];
 let activeProjectFilter = "all";
 let projectViewMode = "carousel"; // "carousel" | "list"
+let backendInitialized = false;
 
 window.getCholoCurrentUserName = () => (currentUser ? currentUser.displayName : null);
 
@@ -66,7 +88,6 @@ function safeUrl(url) {
   return /^https?:\/\//i.test(trimmed) ? trimmed : "";
 }
 
-// Extracts 11-character YouTube Video ID from watch, youtu.be, shorts, embed, live URLs
 function extractYouTubeId(rawUrl) {
   const str = String(rawUrl || "").trim();
   if (!str) return "";
@@ -87,8 +108,8 @@ function extractYouTubeId(rawUrl) {
       }
     }
   } catch (e) {
-    const match = str.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/);
-    return match ? match[1] : "";
+    const m = str.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : "";
   }
   return "";
 }
@@ -105,6 +126,10 @@ function formatDateLabel(iso) {
 }
 
 async function handleGoogleLogin() {
+  if (!auth || !provider) {
+    window.showCholoToast?.("Firebase apiKey/appId বসানো হয়নি!");
+    return;
+  }
   try {
     await signInWithPopup(auth, provider);
     window.showCholoToast?.(getLang() === "bn" ? "সফলভাবে লগইন হয়েছে!" : "Signed in successfully!", "success");
@@ -114,18 +139,21 @@ async function handleGoogleLogin() {
 }
 
 async function handleGoogleLogout() {
+  if (!auth) return;
   try {
     await signOut(auth);
     window.closeCholoAccountSheet?.();
     window.showCholoToast?.(getLang() === "bn" ? "সফলভাবে লগ আউট হয়েছে।" : "Signed out successfully.");
-  } catch (err) {}
+  } catch (err) {
+    window.showCholoToast?.("Logout failed: " + err.message);
+  }
 }
 
 // ==========================================
 // 2. USER TRACKING + LEADERBOARD SYNC
 // ==========================================
 async function recordUserProfile(user, correctCount, solvedCount, badges = []) {
-  if (!user) return;
+  if (!user || !db) return;
   try {
     const userRef = doc(db, "users", user.uid);
     const snap = await getDoc(userRef);
@@ -160,7 +188,7 @@ async function recordUserProfile(user, correctCount, solvedCount, badges = []) {
 }
 
 async function syncScoreToCloud(correctCount, solvedCount, badges = []) {
-  if (!currentUser) return;
+  if (!currentUser || !db) return;
   try {
     const nowIso = new Date().toISOString();
     const safeBadges = Array.isArray(badges) ? badges : [];
@@ -197,6 +225,7 @@ async function syncScoreToCloud(correctCount, solvedCount, badges = []) {
 }
 
 async function mergeCloudAndLocalScore(user) {
+  if (!db) return;
   try {
     const lbRef = doc(db, "leaderboard", user.uid);
     const snap = await getDoc(lbRef);
@@ -226,6 +255,10 @@ async function mergeCloudAndLocalScore(user) {
 async function loadLeaderboard() {
   const tbody = document.getElementById("leaderboardBody");
   if (!tbody) return;
+  if (!db) {
+    tbody.innerHTML = `<tr><td colspan="5" class="lb-empty">firebase-backend.js-এ তোমার আসল apiKey, messagingSenderId ও appId বসাও।</td></tr>`;
+    return;
+  }
 
   try {
     const q = query(collection(db, "leaderboard"), orderBy("correct", "desc"), limit(15));
@@ -285,11 +318,12 @@ async function loadLeaderboard() {
     tbody.innerHTML = html;
   } catch (err) {
     console.error("Leaderboard Error:", err);
+    tbody.innerHTML = `<tr><td colspan="5" class="lb-empty">Leaderboard load failed: ${escapeHTML(err.message)}</td></tr>`;
   }
 }
 
 // ==========================================
-// 3. PROJECTS, EXPERIMENTS & YOUTUBE VIDEOS
+// 3. PROJECTS, SWIPE CAROUSEL & YOUTUBE VIDEOS
 // ==========================================
 function closeProjectModal() {
   const modal = document.getElementById("projectDetailModal");
@@ -337,10 +371,7 @@ function openProjectModal(proj) {
 
   const comps = Array.isArray(proj.components)
     ? proj.components
-    : String(proj.components || "")
-        .split(",")
-        .map(s => s.trim())
-        .filter(Boolean);
+    : String(proj.components || "").split(",").map(s => s.trim()).filter(Boolean);
   const compWrap = document.getElementById("projModalComponentsWrap");
   const compEl = document.getElementById("projModalComponents");
   if (comps.length > 0) {
@@ -422,7 +453,6 @@ function buildProjCarouselDots(total) {
   if (!dotsEl || !grid) return;
 
   dotsEl.innerHTML = "";
-  // Show clean dots up to 12 items (counter still shows exact N/Total beyond 12)
   if (total > 12) return;
 
   for (let i = 0; i < total; i++) {
@@ -432,8 +462,8 @@ function buildProjCarouselDots(total) {
     dot.setAttribute("aria-label", `Go to slide ${i + 1}`);
     dot.addEventListener("click", () => {
       const cards = grid.querySelectorAll(".project-card");
-      if (!cards[i]) return;
-      grid.scrollTo({ left: cards[i].offsetLeft - grid.offsetLeft, behavior: "smooth" });
+      if (!cards[i] || !cards[0]) return;
+      grid.scrollTo({ left: cards[i].offsetLeft - cards[0].offsetLeft, behavior: "smooth" });
     });
     dotsEl.appendChild(dot);
   }
@@ -495,7 +525,6 @@ function renderProjectsUI() {
     const card = document.createElement("article");
     card.className = `project-card ${p.isPinned ? "pinned" : ""}`;
 
-    // Thumbnail area (clean — no badge blocking thumbnail Bangla text)
     const thumbBox = document.createElement("div");
     thumbBox.className = "proj-thumb-media";
 
@@ -544,7 +573,6 @@ function renderProjectsUI() {
     thumbBox.addEventListener("click", () => openProjectModal(p));
     card.appendChild(thumbBox);
 
-    // Card Body with badge cleanly above title
     const body = document.createElement("div");
     body.className = "proj-body";
 
@@ -607,6 +635,27 @@ function renderProjectsUI() {
   buildProjCarouselDots(visible.length);
   requestAnimationFrame(updateProjCarouselState);
 }
+
+async function loadProjects() {
+  const grid = document.getElementById("projectsGrid");
+  if (!db) {
+    if (grid) {
+      grid.innerHTML = `<div class="project-empty-card"><p style="color:var(--text-muted);">firebase-backend.js-এ তোমার আসল apiKey, messagingSenderId ও appId বসাও।</p></div>`;
+    }
+    return;
+  }
+  try {
+    const snap = await getDocs(collection(db, "projects"));
+    cachedProjects = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderProjectsUI();
+  } catch (err) {
+    console.warn("Projects load info:", err.message);
+    if (grid) {
+      grid.innerHTML = `<div class="project-empty-card"><p style="color:var(--text-muted);">Projects load failed: ${escapeHTML(err.message)}</p></div>`;
+    }
+  }
+}
+
 // ==========================================
 // 4. NOTICES & STUDY NOTES
 // ==========================================
@@ -674,12 +723,22 @@ function renderNoticesUI() {
 }
 
 async function loadNotices() {
+  const listEl = document.getElementById("noticesList");
+  if (!db) {
+    if (listEl) {
+      listEl.innerHTML = `<div class="notice-card"><p style="color:var(--text-muted);">firebase-backend.js-এ তোমার আসল apiKey, messagingSenderId ও appId বসাও।</p></div>`;
+    }
+    return;
+  }
   try {
     const snap = await getDocs(collection(db, "notices"));
     cachedNotices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderNoticesUI();
   } catch (err) {
     console.warn("Notices load info:", err.message);
+    if (listEl) {
+      listEl.innerHTML = `<div class="notice-card"><p style="color:var(--text-muted);">Notices load failed: ${escapeHTML(err.message)}</p></div>`;
+    }
   }
 }
 
@@ -687,6 +746,7 @@ async function loadNotices() {
 // 5. LOAD DYNAMIC CLOUD QUESTIONS & CALCULATORS
 // ==========================================
 async function loadAllCloudContent() {
+  if (!db) return;
   try {
     const [qSnap, calcSnap] = await Promise.all([
       getDocs(collection(db, "questions")),
@@ -713,6 +773,10 @@ function initUserSubmissionForm() {
 
   form.addEventListener("submit", async e => {
     e.preventDefault();
+    if (!db) {
+      window.showCholoToast?.("Firebase config missing!");
+      return;
+    }
     if (!currentUser) {
       window.showCholoToast?.("Please sign in with Google first to submit a question!");
       await handleGoogleLogin();
@@ -934,13 +998,18 @@ function renderAuthUI(user) {
     }
 
     if (lbStatus) {
-      lbStatus.innerHTML = `🔒 Sign in with Google to save your progress, unlock badges, and appear on the Leaderboard!`;
+      lbStatus.innerHTML = initErrorMsg
+        ? `⚠️ Firebase init error: ${escapeHTML(initErrorMsg)}`
+        : `🔒 Sign in with Google to save your progress, unlock badges, and appear on the Leaderboard!`;
     }
   }
 
   renderAccountSheet(user);
 }
 
+// ==========================================
+// 8. SAFE INITIALIZATION & GLOBAL BRIDGE
+// ==========================================
 window.CholoBackend = {
   syncScoreToCloud,
   loadLeaderboard,
@@ -953,7 +1022,13 @@ window.CholoBackend = {
   }
 };
 
-document.addEventListener("DOMContentLoaded", () => {
+function initBackend() {
+  if (backendInitialized) return;
+  backendInitialized = true;
+
+  // Render Login button & Account sheet immediately (never blank!)
+  renderAuthUI(currentUser);
+
   document.getElementById("refreshLbBtn")?.addEventListener("click", loadLeaderboard);
   document.getElementById("refreshNoticesBtn")?.addEventListener("click", loadNotices);
   document.getElementById("refreshProjectsBtn")?.addEventListener("click", loadProjects);
@@ -967,13 +1042,22 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Project Filter Pills
+  document.querySelectorAll("#projectFilters .proj-filter").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#projectFilters .proj-filter").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeProjectFilter = btn.dataset.projFilter || "all";
+      renderProjectsUI();
+    });
+  });
+
   // Carousel View Toggle (Swipe ↔ Compact List)
   document.getElementById("projViewToggleBtn")?.addEventListener("click", () => {
     projectViewMode = projectViewMode === "carousel" ? "list" : "carousel";
     renderProjectsUI();
   });
 
-  // Carousel Prev / Next Buttons
+  // Carousel Prev / Next Arrows
   const pGridEl = document.getElementById("projectsGrid");
   const slideProjBy = dir => {
     if (!pGridEl) return;
@@ -984,7 +1068,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("projPrevBtn")?.addEventListener("click", () => slideProjBy(-1));
   document.getElementById("projNextBtn")?.addEventListener("click", () => slideProjBy(1));
 
-  // Sync Dots & Counter smoothly during horizontal swipe (passive + throttled)
+  // Sync Dots & Counter during swipe
   if (pGridEl) {
     let projRaf = false;
     pGridEl.addEventListener("scroll", () => {
@@ -996,14 +1080,6 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }, { passive: true });
   }
-  document.querySelectorAll("#projectFilters .proj-filter").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#projectFilters .proj-filter").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      activeProjectFilter = btn.dataset.projFilter || "all";
-      renderProjectsUI();
-    });
-  });
 
   // Project Detail Modal Close
   document.getElementById("closeProjectModalBtn")?.addEventListener("click", closeProjectModal);
@@ -1021,13 +1097,21 @@ document.addEventListener("DOMContentLoaded", () => {
   loadProjects();
   loadNotices();
   loadAllCloudContent();
-});
 
-onAuthStateChanged(auth, async user => {
-  currentUser = user;
-  renderAuthUI(user);
-  if (user) {
-    await mergeCloudAndLocalScore(user);
+  if (auth) {
+    onAuthStateChanged(auth, async user => {
+      currentUser = user;
+      renderAuthUI(user);
+      if (user) {
+        await mergeCloudAndLocalScore(user);
+      }
+      await loadLeaderboard();
+    });
   }
-  await loadLeaderboard();
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initBackend);
+} else {
+  initBackend();
+}
