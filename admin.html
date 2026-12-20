@@ -218,11 +218,35 @@
       border-color: var(--accent);
       color: var(--accent);
     }
-    .pin-builder-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1.3fr 38px;
-      gap: 8px;
-      margin-bottom: 8px;
+    /* Live YouTube Thumbnail Preview in Admin */
+    .yt-preview-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      background: rgba(6, 9, 19, 0.6);
+      border: 1px dashed rgba(255, 153, 0, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .yt-preview-img {
+      width: 192px;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: #000;
+      flex-shrink: 0;
+    }
+    .admin-proj-thumb {
+      width: 128px;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: #050811;
+      flex-shrink: 0;
     }
     .users-kpi-grid {
       display: grid;
@@ -287,15 +311,20 @@
       border: 1px solid var(--border-color);
     }
     @media (max-width: 768px) {
-      .form-grid-2, .form-grid-3, .opt-pair-row, .pin-builder-row, .users-kpi-grid {
+      .form-grid-2, .form-grid-3, .opt-pair-row, .users-kpi-grid {
         grid-template-columns: 1fr;
+      }
+      .yt-preview-img {
+        width: 100%;
       }
     }
   </style>
 </head>
 <body>
-  <div class="bg-grid-dots" aria-hidden="true"></div>
-  <div class="ambient-glow glow-orange" aria-hidden="true"></div>
+  <div class="bg-fx-layer" aria-hidden="true">
+    <div class="bg-grid-dots"></div>
+    <div class="ambient-glow glow-orange"></div>
+  </div>
   <div id="toastContainer" class="toast-container"></div>
 
   <header class="navbar">
@@ -312,7 +341,6 @@
 
   <main class="admin-wrap">
     <div class="container">
-      <!-- Auth States -->
       <div id="loadingBox" class="gate-card">
         <span class="mono section-index">SECURITY CHECK</span>
         <h2>Verifying Admin Session...</h2>
@@ -334,7 +362,6 @@
         <a href="index.html" class="btn-primary">Return to Website</a>
       </div>
 
-      <!-- Authorized Admin Control Center -->
       <div id="dashboardBox" class="hidden">
         <div class="section-top-flex" style="margin-bottom:16px;">
           <div>
@@ -346,18 +373,19 @@
           </div>
         </div>
 
-        <!-- 7 Navigation Tabs -->
+        <!-- 6 Navigation Tabs -->
         <div class="admin-tabs">
           <button type="button" class="admin-tab-btn active" data-tab="tabQuestions">1. Questions</button>
           <button type="button" class="admin-tab-btn" data-tab="tabPending">
             2. Submissions <span id="pendingCountBadge" class="pending-badge">0</span>
           </button>
           <button type="button" class="admin-tab-btn" data-tab="tabCalculators">3. Calculators</button>
-          <button type="button" class="admin-tab-btn" data-tab="tabBoards">4. Pinouts</button>
-          <button type="button" class="admin-tab-btn" data-tab="tabSnippets">5. Code Vault</button>
-          <button type="button" class="admin-tab-btn" data-tab="tabNotices">6. Notices &amp; Notes</button>
+          <button type="button" class="admin-tab-btn" data-tab="tabProjects">
+            4. Projects &amp; Videos <span id="projectsCountBadge" class="pending-badge">0</span>
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="tabNotices">5. Notices &amp; Notes</button>
           <button type="button" class="admin-tab-btn" data-tab="tabUsers">
-            7. Users <span id="usersCountBadge" class="pending-badge">0</span>
+            6. Users <span id="usersCountBadge" class="pending-badge">0</span>
           </button>
         </div>
 
@@ -447,7 +475,7 @@
           </div>
         </div>
 
-        <!-- TAB 3: CUSTOM CALCULATOR BUILDER -->
+        <!-- TAB 3: CUSTOM CALCULATORS -->
         <div id="tabCalculators" class="admin-tab-panel hidden">
           <div class="admin-card">
             <h3 style="margin-bottom:6px;">Create Custom Formula Calculator</h3>
@@ -492,65 +520,106 @@
           </div>
         </div>
 
-        <!-- TAB 4: PINOUTS & BOARDS MANAGER -->
-        <div id="tabBoards" class="admin-tab-panel hidden">
+        <!-- TAB 4: PROJECTS, EXPERIMENTS & YOUTUBE VIDEOS -->
+        <div id="tabProjects" class="admin-tab-panel hidden">
           <div class="admin-card">
-            <h3 style="margin-bottom:6px;">Add Microcontroller / IC Pinout Reference</h3>
-            <form id="boardBuilderForm">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <div>
+                <h3 id="projFormHeading">Share New Project, Experiment or YouTube Video</h3>
+                <p style="color:var(--text-muted); font-size:0.88rem;">Paste a YouTube link to automatically show its thumbnail and built-in video player on the live website.</p>
+              </div>
+              <button type="button" id="cancelProjEditBtn" class="mini-reset hidden">Cancel Edit</button>
+            </div>
+
+            <form id="projectForm">
               <div class="form-grid-2">
-                <div class="field-group"><label>Board / IC Name *</label><input type="text" id="bName" placeholder="e.g. ESP8266 NodeMCU (ESP-12E)" required /></div>
-                <div class="field-group"><label>Key Specifications Strip *</label><input type="text" id="bSpecs" placeholder="e.g. MCU: 80 MHz • Logic: 3.3V • Wi-Fi" required /></div>
-              </div>
-              <div class="options-editor">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                  <strong class="mono" style="font-size:0.82rem; color:var(--accent);">PINOUT ROWS</strong>
-                  <button type="button" id="addPinRowBtn" class="mini-reset">+ Add Row</button>
+                <div class="field-group">
+                  <label>Project / Video Title (শিরোনাম) *</label>
+                  <input type="text" id="pTitle" placeholder="যেমন: Arduino দিয়ে Automatic Smart Light প্রজেক্ট" required />
                 </div>
-                <div id="pinRowsEditor">
-                  <div class="pin-builder-row">
-                    <input type="text" class="p-bus" placeholder="Interface (e.g. I2C Bus)" required />
-                    <input type="text" class="p-pins" placeholder="Pins (e.g. D2 SDA, D1 SCL)" required />
-                    <input type="text" class="p-note" placeholder="Usage Note" required />
-                    <button type="button" class="btn-delete" onclick="this.parentElement.remove()">✕</button>
-                  </div>
+                <div class="field-group">
+                  <label>Type (ক্যাটাগরি)</label>
+                  <select id="pType">
+                    <option value="PROJECT">⚡ Project (প্রজেক্ট)</option>
+                    <option value="EXPERIMENT">🔬 Experiment (এক্সপেরিমেন্ট)</option>
+                    <option value="VIDEO">▶ YouTube Video (ভিডিও টিউটোরিয়াল)</option>
+                  </select>
                 </div>
               </div>
-              <button type="submit" class="btn-primary" style="width:100%;">📌 Publish Board Pinout to Dropdown</button>
+
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label>YouTube Video URL (লিংক দিলেই থাম্বনেইল চলে আসবে)</label>
+                  <input type="url" id="pYoutube" placeholder="https://youtu.be/... বা https://youtube.com/watch?v=..." />
+                </div>
+                <div class="field-group">
+                  <label>Custom Thumbnail Image URL (ঐচ্ছিক — YouTube না থাকলে)</label>
+                  <input type="url" id="pThumbUrl" placeholder="https://.../project-photo.jpg" />
+                </div>
+              </div>
+
+              <!-- Live Thumbnail Preview -->
+              <div id="pThumbPreviewBox" class="yt-preview-box hidden">
+                <img id="pThumbPreviewImg" class="yt-preview-img" src="" alt="Thumbnail preview" />
+                <div style="flex:1; min-width:180px;">
+                  <div class="mono" style="font-size:0.78rem; color:var(--success); font-weight:700;" id="pThumbPreviewStatus">✓ Thumbnail Ready</div>
+                  <p style="font-size:0.84rem; color:var(--text-muted); margin-top:4px;">এই থাম্বনেইলটিই ওয়েবসাইটের Projects কার্ডে দেখানো হবে।</p>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>Short Summary (কার্ডে ২ লাইনে দেখাবে) *</label>
+                <input type="text" id="pSummary" placeholder="যেমন: LDR ও রিলে ব্যবহার করে অন্ধকার হলে স্বয়ংক্রিয়ভাবে লাইট চালু হওয়ার সহজ সার্কিট।" required />
+              </div>
+
+              <div class="field-group">
+                <label>Full Description / How It Works (বিস্তারিত বিবরণ)</label>
+                <textarea id="pDesc" style="min-height:110px;" placeholder="সার্কিট কীভাবে কাজ করে, কেন কোন কম্পোনেন্ট ব্যবহার করা হয়েছে, বা এক্সপেরিমেন্টের ফলাফল লিখুন..."></textarea>
+              </div>
+
+              <div class="form-grid-3">
+                <div class="field-group">
+                  <label>Components Used (কমা দিয়ে লিখুন)</label>
+                  <input type="text" id="pComponents" placeholder="Arduino UNO, Relay, LDR, 10kΩ" />
+                </div>
+                <div class="field-group">
+                  <label>Code / Circuit / Drive Link (ঐচ্ছিক)</label>
+                  <input type="url" id="pCodeUrl" placeholder="https://github.com/..." />
+                </div>
+                <div class="field-group">
+                  <label>Button Text for Link</label>
+                  <input type="text" id="pCodeLabel" placeholder="যেমন: Source Code / Diagram" />
+                </div>
+              </div>
+
+              <div class="check-row">
+                <label class="check-label">
+                  <input type="checkbox" id="pPinned" />
+                  <span>Featured / Pin First (সবার শুরুতে দেখাবে)</span>
+                </label>
+                <label class="check-label">
+                  <input type="checkbox" id="pActive" checked />
+                  <span>Visible on Website (পাবলিশ অবস্থায় থাকবে)</span>
+                </label>
+              </div>
+
+              <button type="submit" id="publishProjBtn" class="btn-primary" style="width:100%;">🚀 Publish Project / Video</button>
             </form>
           </div>
+
           <div class="admin-card">
-            <h3 style="margin-bottom:14px;">Published Custom Pinouts (<span id="cloudBoardCount" class="accent">0</span>)</h3>
-            <div id="cloudBoardList"></div>
+            <h3 style="margin-bottom:14px;">Published Projects &amp; Videos (<span id="cloudProjCount" class="accent">0</span>)</h3>
+            <div id="cloudProjectsList"></div>
           </div>
         </div>
 
-        <!-- TAB 5: CODE TEMPLATES MANAGER -->
-        <div id="tabSnippets" class="admin-tab-panel hidden">
-          <div class="admin-card">
-            <h3 style="margin-bottom:6px;">Add New Code Template</h3>
-            <form id="snippetBuilderForm">
-              <div class="form-grid-2">
-                <div class="field-group"><label>Template Title *</label><input type="text" id="sTitle" placeholder="e.g. L298N Motor Speed Control" required /></div>
-                <div class="field-group"><label>Language / Category Tag *</label><input type="text" id="sLangTag" placeholder="e.g. C++ // ARDUINO MOTOR" required /></div>
-              </div>
-              <div class="field-group"><label>Short Usage Note</label><input type="text" id="sNote" placeholder="e.g. Connect ENA to a PWM pin (~) for speed control." /></div>
-              <div class="field-group"><label>Source Code *</label><textarea id="sCode" class="code-input" placeholder="Paste full working code here..." required></textarea></div>
-              <button type="submit" class="btn-primary" style="width:100%;">💻 Publish Code Template to Dropdown</button>
-            </form>
-          </div>
-          <div class="admin-card">
-            <h3 style="margin-bottom:14px;">Published Custom Code Templates (<span id="cloudSnipCount" class="accent">0</span>)</h3>
-            <div id="cloudSnipList"></div>
-          </div>
-        </div>
-
-        <!-- TAB 6: NOTICES & STUDY NOTES -->
+        <!-- TAB 5: NOTICES & STUDY NOTES -->
         <div id="tabNotices" class="admin-tab-panel hidden">
           <div class="admin-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
               <div>
                 <h3 id="noticeFormHeading">Publish Notice or Study Note</h3>
-                <p style="color:var(--text-muted); font-size:0.88rem;">Share announcements, updates, video links, or quick Electronics/Programming notes directly on the live website.</p>
+                <p style="color:var(--text-muted); font-size:0.88rem;">Share announcements, updates, video links, or quick Electronics/Programming notes.</p>
               </div>
               <button type="button" id="cancelNoticeEditBtn" class="mini-reset hidden">Cancel Edit</button>
             </div>
@@ -559,7 +628,7 @@
               <div class="form-grid-2">
                 <div class="field-group">
                   <label>Notice Title (শিরোনাম) *</label>
-                  <input type="text" id="nTitle" placeholder="যেমন: নতুন Arduino প্রজেক্ট ভিডিও প্রকাশিত!" required />
+                  <input type="text" id="nTitle" placeholder="যেমন: নতুন ভিডিও প্রকাশিত!" required />
                 </div>
                 <div class="field-group">
                   <label>Type / Badge</label>
@@ -573,43 +642,30 @@
               </div>
 
               <div class="field-group">
-                <label>Message / Study Note Body (বিস্তারিত লেখা) *</label>
-                <textarea id="nBody" style="min-height:110px;" placeholder="এখানে নোটিশ বা স্টাডি নোটের বিস্তারিত লিখুন (একাধিক লাইনেও লিখতে পারবেন)..." required></textarea>
+                <label>Message / Study Note Body *</label>
+                <textarea id="nBody" style="min-height:110px;" required></textarea>
               </div>
 
               <div class="form-grid-2">
-                <div class="field-group">
-                  <label>Optional Action Link URL (https://...)</label>
-                  <input type="url" id="nLinkUrl" placeholder="https://youtube.com/@cholobiddut" />
-                </div>
-                <div class="field-group">
-                  <label>Optional Button Text</label>
-                  <input type="text" id="nLinkLabel" placeholder="যেমন: ভিডিও দেখুন / নোট ডাউনলোড" />
-                </div>
+                <div class="field-group"><label>Optional Action Link URL</label><input type="url" id="nLinkUrl" placeholder="https://youtube.com/@cholobiddut" /></div>
+                <div class="field-group"><label>Optional Button Text</label><input type="text" id="nLinkLabel" placeholder="যেমন: ভিডিও দেখুন" /></div>
               </div>
 
               <div class="check-row">
-                <label class="check-label">
-                  <input type="checkbox" id="nPinned" checked />
-                  <span>Pin to Top Banner (মূল পেজের সবার উপরে দেখাবে)</span>
-                </label>
-                <label class="check-label">
-                  <input type="checkbox" id="nActive" checked />
-                  <span>Visible on Website (পাবলিশ অবস্থায় থাকবে)</span>
-                </label>
+                <label class="check-label"><input type="checkbox" id="nPinned" checked /><span>Pin to Top Banner</span></label>
+                <label class="check-label"><input type="checkbox" id="nActive" checked /><span>Visible on Website</span></label>
               </div>
 
               <button type="submit" id="publishNoticeBtn" class="btn-primary" style="width:100%;">📢 Publish Notice / Note</button>
             </form>
           </div>
-
           <div class="admin-card">
             <h3 style="margin-bottom:14px;">All Published Notices &amp; Notes (<span id="cloudNoticeCount" class="accent">0</span>)</h3>
             <div id="cloudNoticesList"></div>
           </div>
         </div>
 
-        <!-- TAB 7: LOGGED-IN USERS LIST -->
+        <!-- TAB 6: LOGGED-IN USERS LIST -->
         <div id="tabUsers" class="admin-tab-panel hidden">
           <div class="admin-card">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
@@ -624,18 +680,9 @@
             </div>
 
             <div class="users-kpi-grid mono">
-              <div class="kpi-box">
-                <div class="kpi-label">TOTAL USERS</div>
-                <div class="kpi-val" id="kpiTotalUsers">0</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-label">ACTIVE (LAST 7 DAYS)</div>
-                <div class="kpi-val" id="kpiActive7d">0</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-label">TOTAL Q&amp;A SOLVED</div>
-                <div class="kpi-val" id="kpiTotalSolved">0</div>
-              </div>
+              <div class="kpi-box"><div class="kpi-label">TOTAL USERS</div><div class="kpi-val" id="kpiTotalUsers">0</div></div>
+              <div class="kpi-box"><div class="kpi-label">ACTIVE (LAST 7 DAYS)</div><div class="kpi-val" id="kpiActive7d">0</div></div>
+              <div class="kpi-box"><div class="kpi-label">TOTAL Q&amp;A SOLVED</div><div class="kpi-val" id="kpiTotalSolved">0</div></div>
             </div>
 
             <div class="users-toolbar">
@@ -696,6 +743,7 @@
     const provider = new GoogleAuthProvider();
 
     let editingNoticeId = null;
+    let editingProjectId = null;
     let allUsersCache = [];
 
     function escapeHTML(str) {
@@ -712,17 +760,37 @@
       return /^https?:\/\//i.test(t) ? t : "";
     }
 
+    function extractYouTubeId(rawUrl) {
+      const str = String(rawUrl || "").trim();
+      if (!str) return "";
+      try {
+        const parsed = new URL(str);
+        const host = parsed.hostname.replace(/^www\.|^m\./i, "").toLowerCase();
+        if (host === "youtu.be") {
+          const id = parsed.pathname.replace(/^\/+/, "").split("/")[0];
+          return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : "";
+        }
+        if (host === "youtube.com" || host === "youtube-nocookie.com") {
+          const vParam = parsed.searchParams.get("v");
+          if (vParam && /^[A-Za-z0-9_-]{11}$/.test(vParam)) return vParam;
+          const parts = parsed.pathname.split("/").filter(Boolean);
+          const markerIdx = parts.findIndex(p => ["embed", "shorts", "live", "v"].includes(p));
+          if (markerIdx !== -1 && parts[markerIdx + 1] && /^[A-Za-z0-9_-]{11}$/.test(parts[markerIdx + 1])) {
+            return parts[markerIdx + 1];
+          }
+        }
+      } catch (e) {
+        const m = str.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/);
+        return m ? m[1] : "";
+      }
+      return "";
+    }
+
     function formatDateTime(iso) {
       if (!iso) return "—";
       const d = new Date(iso);
       if (isNaN(d.getTime())) return "—";
-      return d.toLocaleString("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
+      return d.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
     }
 
     function toast(msg, type = "success") {
@@ -780,8 +848,7 @@
         loadCloudQuestions(),
         loadPendingSubmissions(),
         loadCloudCalculators(),
-        loadCloudBoards(),
-        loadCloudSnippets(),
+        loadCloudProjects(),
         loadCloudNotices(),
         loadAdminUsers()
       ]);
@@ -824,22 +891,12 @@
       const items = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
       document.getElementById("cloudQCount").textContent = items.length;
       const list = document.getElementById("cloudQuestionsList");
-      if (!items.length) {
-        list.innerHTML = `<p style="color:var(--text-muted);">No cloud questions yet.</p>`;
-        return;
-      }
+      if (!items.length) { list.innerHTML = `<p style="color:var(--text-muted);">No cloud questions yet.</p>`; return; }
       list.innerHTML = "";
       items.forEach(q => {
         const div = document.createElement("div");
         div.className = "q-list-item";
-        div.innerHTML = `
-          <div style="flex:1;">
-            <div class="q-list-meta mono">${escapeHTML(q.category).toUpperCase()} ${q.youtubeUrl ? "• 🎥 VIDEO" : ""}</div>
-            <strong>${escapeHTML(q.question?.en)}</strong>
-            <div style="color:var(--text-muted); font-size:0.88rem;">${escapeHTML(q.question?.bn)}</div>
-          </div>
-          <button class="btn-delete">Delete</button>
-        `;
+        div.innerHTML = `<div style="flex:1;"><div class="q-list-meta mono">${escapeHTML(q.category).toUpperCase()} ${q.youtubeUrl ? "• 🎥 VIDEO" : ""}</div><strong>${escapeHTML(q.question?.en)}</strong><div style="color:var(--text-muted); font-size:0.88rem;">${escapeHTML(q.question?.bn)}</div></div><button class="btn-delete">Delete</button>`;
         div.querySelector(".btn-delete").addEventListener("click", async () => {
           if (!confirm("Delete this question?")) return;
           await deleteDoc(doc(db, "questions", q.docId));
@@ -850,35 +907,19 @@
       });
     }
 
-    // TAB 2: PENDING USER SUBMISSIONS
+    // TAB 2: SUBMISSIONS
     async function loadPendingSubmissions() {
       const snap = await getDocs(collection(db, "pending_questions"));
       const items = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
       document.getElementById("pendingCountBadge").textContent = items.length;
       const container = document.getElementById("pendingListContainer");
-      if (!items.length) {
-        container.innerHTML = `<p style="color:var(--text-muted);">No pending user submissions right now.</p>`;
-        return;
-      }
+      if (!items.length) { container.innerHTML = `<p style="color:var(--text-muted);">No pending user submissions right now.</p>`; return; }
       container.innerHTML = "";
       items.forEach(item => {
         const div = document.createElement("div");
         div.className = "q-list-item";
         const opts = item.options?.en || [];
-        div.innerHTML = `
-          <div style="flex:1; min-width:240px;">
-            <div class="q-list-meta mono">${escapeHTML(item.category).toUpperCase()} • BY: ${escapeHTML(item.submittedBy)} (${escapeHTML(item.submitterEmail)})</div>
-            <strong style="display:block; margin-bottom:4px;">${escapeHTML(item.question?.en)}</strong>
-            <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:6px;">
-              Options: ${opts.map((o, idx) => `${idx === item.answer ? "✅" : "•"} ${escapeHTML(o)}`).join(" | ")}
-            </div>
-            <div style="font-size:0.84rem; color:var(--accent);">Explanation: ${escapeHTML(item.explanation?.en)}</div>
-          </div>
-          <div class="action-btn-group">
-            <button class="btn-approve">✓ Approve &amp; Publish</button>
-            <button class="btn-delete">Reject</button>
-          </div>
-        `;
+        div.innerHTML = `<div style="flex:1; min-width:240px;"><div class="q-list-meta mono">${escapeHTML(item.category).toUpperCase()} • BY: ${escapeHTML(item.submittedBy)} (${escapeHTML(item.submitterEmail)})</div><strong style="display:block; margin-bottom:4px;">${escapeHTML(item.question?.en)}</strong><div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:6px;">Options: ${opts.map((o, idx) => `${idx === item.answer ? "✅" : "•"} ${escapeHTML(o)}`).join(" | ")}</div><div style="font-size:0.84rem; color:var(--accent);">Explanation: ${escapeHTML(item.explanation?.en)}</div></div><div class="action-btn-group"><button class="btn-approve">✓ Approve &amp; Publish</button><button class="btn-delete">Reject</button></div>`;
         div.querySelector(".btn-approve").addEventListener("click", async () => {
           const { docId, ...cleanData } = item;
           cleanData.approvedAt = new Date().toISOString();
@@ -944,94 +985,196 @@
       });
     }
 
-    // TAB 4: PINOUTS
-    document.getElementById("addPinRowBtn").addEventListener("click", () => {
-      const row = document.createElement("div");
-      row.className = "pin-builder-row";
-      row.innerHTML = `<input type="text" class="p-bus" placeholder="Interface / Bus" required /><input type="text" class="p-pins" placeholder="Pin Numbers" required /><input type="text" class="p-note" placeholder="Usage Note" required /><button type="button" class="btn-delete" onclick="this.parentElement.remove()">✕</button>`;
-      document.getElementById("pinRowsEditor").appendChild(row);
+    // ==========================================
+    // TAB 4: PROJECTS, EXPERIMENTS & YOUTUBE VIDEOS
+    // ==========================================
+    function updateProjectThumbPreview() {
+      const ytUrl = document.getElementById("pYoutube").value.trim();
+      const customThumb = safeUrl(document.getElementById("pThumbUrl").value);
+      const ytId = extractYouTubeId(ytUrl);
+      const box = document.getElementById("pThumbPreviewBox");
+      const img = document.getElementById("pThumbPreviewImg");
+      const statusEl = document.getElementById("pThumbPreviewStatus");
+
+      if (customThumb) {
+        img.dataset.fallback = "";
+        img.src = customThumb;
+        statusEl.textContent = "✓ Custom Thumbnail Preview";
+        statusEl.style.color = "var(--success)";
+        box.classList.remove("hidden");
+      } else if (ytId) {
+        img.dataset.fallback = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+        img.dataset.fbUsed = "";
+        img.src = `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`;
+        statusEl.textContent = `✓ YouTube Thumbnail Detected (ID: ${ytId})`;
+        statusEl.style.color = "var(--success)";
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+        img.src = "";
+      }
+    }
+
+    const previewImgEl = document.getElementById("pThumbPreviewImg");
+    previewImgEl.addEventListener("error", () => {
+      if (previewImgEl.dataset.fallback && !previewImgEl.dataset.fbUsed) {
+        previewImgEl.dataset.fbUsed = "1";
+        previewImgEl.src = previewImgEl.dataset.fallback;
+      }
+    });
+    previewImgEl.addEventListener("load", () => {
+      if (previewImgEl.dataset.fallback && !previewImgEl.dataset.fbUsed && previewImgEl.naturalWidth <= 120) {
+        previewImgEl.dataset.fbUsed = "1";
+        previewImgEl.src = previewImgEl.dataset.fallback;
+      }
     });
 
-    document.getElementById("boardBuilderForm").addEventListener("submit", async e => {
+    document.getElementById("pYoutube").addEventListener("input", updateProjectThumbPreview);
+    document.getElementById("pThumbUrl").addEventListener("input", updateProjectThumbPreview);
+
+    function resetProjectForm() {
+      editingProjectId = null;
+      document.getElementById("projectForm").reset();
+      document.getElementById("pActive").checked = true;
+      document.getElementById("pPinned").checked = false;
+      document.getElementById("projFormHeading").textContent = "Share New Project, Experiment or YouTube Video";
+      document.getElementById("publishProjBtn").textContent = "🚀 Publish Project / Video";
+      document.getElementById("cancelProjEditBtn").classList.add("hidden");
+      updateProjectThumbPreview();
+    }
+
+    document.getElementById("cancelProjEditBtn").addEventListener("click", resetProjectForm);
+
+    document.getElementById("projectForm").addEventListener("submit", async e => {
       e.preventDefault();
-      const rows = [];
-      document.querySelectorAll("#pinRowsEditor .pin-builder-row").forEach(rowEl => {
-        const bus = rowEl.querySelector(".p-bus").value.trim();
-        const pins = rowEl.querySelector(".p-pins").value.trim();
-        const note = rowEl.querySelector(".p-note").value.trim();
-        if (bus && pins) rows.push({ bus, pins, noteEn: note, noteBn: note });
-      });
-      await addDoc(collection(db, "custom_boards"), {
-        name: document.getElementById("bName").value.trim(),
-        specs: document.getElementById("bSpecs").value.trim(),
-        rows,
-        createdAt: new Date().toISOString()
-      });
-      toast("📌 Board pinout added!");
-      e.target.reset();
-      await loadCloudBoards();
+      const ytUrl = safeUrl(document.getElementById("pYoutube").value);
+      const components = document.getElementById("pComponents").value
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const payload = {
+        title: document.getElementById("pTitle").value.trim(),
+        type: document.getElementById("pType").value,
+        youtubeUrl: ytUrl,
+        youtubeId: extractYouTubeId(ytUrl),
+        thumbnailUrl: safeUrl(document.getElementById("pThumbUrl").value),
+        summary: document.getElementById("pSummary").value.trim(),
+        description: document.getElementById("pDesc").value.trim(),
+        components,
+        codeUrl: safeUrl(document.getElementById("pCodeUrl").value),
+        codeLabel: document.getElementById("pCodeLabel").value.trim(),
+        isPinned: document.getElementById("pPinned").checked,
+        isActive: document.getElementById("pActive").checked,
+        updatedAt: new Date().toISOString()
+      };
+
+      try {
+        if (editingProjectId) {
+          await updateDoc(doc(db, "projects", editingProjectId), payload);
+          toast("✅ Project updated!");
+        } else {
+          payload.createdAt = new Date().toISOString();
+          await addDoc(collection(db, "projects"), payload);
+          toast("🚀 Project published live!");
+        }
+        resetProjectForm();
+        await loadCloudProjects();
+      } catch (err) {
+        toast("Error: " + err.message, "err");
+      }
     });
 
-    async function loadCloudBoards() {
-      const snap = await getDocs(collection(db, "custom_boards"));
-      const items = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
-      document.getElementById("cloudBoardCount").textContent = items.length;
-      const list = document.getElementById("cloudBoardList");
-      if (!items.length) { list.innerHTML = `<p style="color:var(--text-muted);">No custom boards yet.</p>`; return; }
+    async function loadCloudProjects() {
+      const snap = await getDocs(collection(db, "projects"));
+      const items = snap.docs
+        .map(d => ({ docId: d.id, ...d.data() }))
+        .sort((a, b) => {
+          if (Boolean(b.isPinned) !== Boolean(a.isPinned)) return b.isPinned ? 1 : -1;
+          return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+        });
+
+      document.getElementById("cloudProjCount").textContent = items.length;
+      document.getElementById("projectsCountBadge").textContent = items.length;
+      const list = document.getElementById("cloudProjectsList");
+      if (!items.length) {
+        list.innerHTML = `<p style="color:var(--text-muted);">No projects or YouTube videos published yet.</p>`;
+        return;
+      }
+
       list.innerHTML = "";
-      items.forEach(b => {
+      items.forEach(p => {
+        const ytId = p.youtubeId || extractYouTubeId(p.youtubeUrl);
+        const thumbSrc = safeUrl(p.thumbnailUrl) || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "");
         const div = document.createElement("div");
         div.className = "q-list-item";
-        div.innerHTML = `<div><div class="q-list-meta mono">${(b.rows || []).length} PIN ROWS</div><strong>${escapeHTML(b.name)}</strong></div><button class="btn-delete">Delete</button>`;
-        div.querySelector(".btn-delete").addEventListener("click", async () => {
-          if (!confirm("Delete this board?")) return;
-          await deleteDoc(doc(db, "custom_boards", b.docId));
-          toast("Deleted.");
-          await loadCloudBoards();
+        div.innerHTML = `
+          <div style="display:flex; gap:12px; align-items:flex-start; flex:1; min-width:240px;">
+            ${thumbSrc ? `<img src="${escapeHTML(thumbSrc)}" class="admin-proj-thumb" alt="thumb" />` : ""}
+            <div style="min-width:0; flex:1;">
+              <div class="q-list-meta mono">
+                ${escapeHTML(p.type || "PROJECT")}
+                ${ytId ? " • ▶ YOUTUBE" : ""}
+                ${p.isPinned ? " • ★ FEATURED" : ""}
+                ${p.isActive === false ? " • 🙈 HIDDEN" : " • ✅ LIVE"}
+              </div>
+              <strong style="display:block; margin-bottom:4px;">${escapeHTML(p.title)}</strong>
+              <div style="font-size:0.85rem; color:var(--text-muted);">${escapeHTML(p.summary || "")}</div>
+            </div>
+          </div>
+          <div class="action-btn-group">
+            <button type="button" class="btn-mini-action btn-pin">${p.isPinned ? "Unpin" : "Feature"}</button>
+            <button type="button" class="btn-mini-action btn-vis">${p.isActive === false ? "Show" : "Hide"}</button>
+            <button type="button" class="btn-mini-action btn-edit">Edit</button>
+            <button type="button" class="btn-delete">Delete</button>
+          </div>
+        `;
+
+        div.querySelector(".btn-pin").addEventListener("click", async () => {
+          await updateDoc(doc(db, "projects", p.docId), { isPinned: !p.isPinned });
+          toast(p.isPinned ? "Removed from featured." : "Pinned as Featured!");
+          await loadCloudProjects();
         });
+
+        div.querySelector(".btn-vis").addEventListener("click", async () => {
+          const next = p.isActive === false ? true : false;
+          await updateDoc(doc(db, "projects", p.docId), { isActive: next });
+          toast(next ? "Visible on site." : "Hidden from site.");
+          await loadCloudProjects();
+        });
+
+        div.querySelector(".btn-edit").addEventListener("click", () => {
+          editingProjectId = p.docId;
+          document.getElementById("pTitle").value = p.title || "";
+          document.getElementById("pType").value = p.type || "PROJECT";
+          document.getElementById("pYoutube").value = p.youtubeUrl || "";
+          document.getElementById("pThumbUrl").value = p.thumbnailUrl || "";
+          document.getElementById("pSummary").value = p.summary || "";
+          document.getElementById("pDesc").value = p.description || "";
+          document.getElementById("pComponents").value = Array.isArray(p.components) ? p.components.join(", ") : (p.components || "");
+          document.getElementById("pCodeUrl").value = p.codeUrl || "";
+          document.getElementById("pCodeLabel").value = p.codeLabel || "";
+          document.getElementById("pPinned").checked = Boolean(p.isPinned);
+          document.getElementById("pActive").checked = p.isActive !== false;
+          document.getElementById("projFormHeading").textContent = "Edit Project / Video";
+          document.getElementById("publishProjBtn").textContent = "💾 Update Project / Video";
+          document.getElementById("cancelProjEditBtn").classList.remove("hidden");
+          updateProjectThumbPreview();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        div.querySelector(".btn-delete").addEventListener("click", async () => {
+          if (!confirm("Delete this project permanently?")) return;
+          await deleteDoc(doc(db, "projects", p.docId));
+          toast("Project deleted.");
+          await loadCloudProjects();
+        });
+
         list.appendChild(div);
       });
     }
 
-    // TAB 5: CODE TEMPLATES
-    document.getElementById("snippetBuilderForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      await addDoc(collection(db, "custom_snippets"), {
-        title: document.getElementById("sTitle").value.trim(),
-        langTag: document.getElementById("sLangTag").value.trim(),
-        note: document.getElementById("sNote").value.trim(),
-        code: document.getElementById("sCode").value,
-        createdAt: new Date().toISOString()
-      });
-      toast("💻 Code template added!");
-      e.target.reset();
-      await loadCloudSnippets();
-    });
-
-    async function loadCloudSnippets() {
-      const snap = await getDocs(collection(db, "custom_snippets"));
-      const items = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
-      document.getElementById("cloudSnipCount").textContent = items.length;
-      const list = document.getElementById("cloudSnipList");
-      if (!items.length) { list.innerHTML = `<p style="color:var(--text-muted);">No custom code templates yet.</p>`; return; }
-      list.innerHTML = "";
-      items.forEach(s => {
-        const div = document.createElement("div");
-        div.className = "q-list-item";
-        div.innerHTML = `<div><div class="q-list-meta mono">${escapeHTML(s.langTag)}</div><strong>${escapeHTML(s.title)}</strong></div><button class="btn-delete">Delete</button>`;
-        div.querySelector(".btn-delete").addEventListener("click", async () => {
-          if (!confirm("Delete this template?")) return;
-          await deleteDoc(doc(db, "custom_snippets", s.docId));
-          toast("Deleted.");
-          await loadCloudSnippets();
-        });
-        list.appendChild(div);
-      });
-    }
-
-    // ==========================================
-    // TAB 6: NOTICES & STUDY NOTES
-    // ==========================================
+    // TAB 5: NOTICES & STUDY NOTES
     function resetNoticeForm() {
       editingNoticeId = null;
       document.getElementById("noticeForm").reset();
@@ -1056,7 +1199,6 @@
         isActive: document.getElementById("nActive").checked,
         updatedAt: new Date().toISOString()
       };
-
       try {
         if (editingNoticeId) {
           await updateDoc(doc(db, "notices", editingNoticeId), payload);
@@ -1064,7 +1206,7 @@
         } else {
           payload.createdAt = new Date().toISOString();
           await addDoc(collection(db, "notices"), payload);
-          toast("📢 Notice published to live website!");
+          toast("📢 Notice published live!");
         }
         resetNoticeForm();
         await loadCloudNotices();
@@ -1081,52 +1223,16 @@
           if (Boolean(b.isPinned) !== Boolean(a.isPinned)) return b.isPinned ? 1 : -1;
           return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
         });
-
       document.getElementById("cloudNoticeCount").textContent = items.length;
       const list = document.getElementById("cloudNoticesList");
-      if (!items.length) {
-        list.innerHTML = `<p style="color:var(--text-muted);">No notices published yet.</p>`;
-        return;
-      }
-
+      if (!items.length) { list.innerHTML = `<p style="color:var(--text-muted);">No notices published yet.</p>`; return; }
       list.innerHTML = "";
       items.forEach(n => {
         const div = document.createElement("div");
         div.className = "q-list-item";
-        const bodyPreview = escapeHTML(n.body || "").replace(/\n/g, "<br />");
-        div.innerHTML = `
-          <div style="flex:1; min-width:240px;">
-            <div class="q-list-meta mono">
-              ${escapeHTML(n.type || "NOTICE")}
-              ${n.isPinned ? " • 📌 PINNED" : ""}
-              ${n.isActive === false ? " • 🙈 HIDDEN" : " • ✅ LIVE"}
-              • ${escapeHTML(formatDateTime(n.createdAt))}
-            </div>
-            <strong style="display:block; margin-bottom:4px;">${escapeHTML(n.title)}</strong>
-            <div style="font-size:0.87rem; color:var(--text-muted);">${bodyPreview}</div>
-            ${n.linkUrl ? `<div style="margin-top:5px; font-size:0.8rem; color:var(--accent);">🔗 ${escapeHTML(n.linkLabel || n.linkUrl)}</div>` : ""}
-          </div>
-          <div class="action-btn-group">
-            <button type="button" class="btn-mini-action btn-pin">${n.isPinned ? "Unpin" : "Pin"}</button>
-            <button type="button" class="btn-mini-action btn-vis">${n.isActive === false ? "Show" : "Hide"}</button>
-            <button type="button" class="btn-mini-action btn-edit">Edit</button>
-            <button type="button" class="btn-delete">Delete</button>
-          </div>
-        `;
-
-        div.querySelector(".btn-pin").addEventListener("click", async () => {
-          await updateDoc(doc(db, "notices", n.docId), { isPinned: !n.isPinned });
-          toast(n.isPinned ? "Unpinned." : "Pinned to top banner!");
-          await loadCloudNotices();
-        });
-
-        div.querySelector(".btn-vis").addEventListener("click", async () => {
-          const nextActive = n.isActive === false ? true : false;
-          await updateDoc(doc(db, "notices", n.docId), { isActive: nextActive });
-          toast(nextActive ? "Notice visible." : "Notice hidden.");
-          await loadCloudNotices();
-        });
-
+        div.innerHTML = `<div style="flex:1; min-width:240px;"><div class="q-list-meta mono">${escapeHTML(n.type || "NOTICE")} ${n.isPinned ? "• 📌 PINNED" : ""} ${n.isActive === false ? "• 🙈 HIDDEN" : "• ✅ LIVE"}</div><strong style="display:block; margin-bottom:4px;">${escapeHTML(n.title)}</strong><div style="font-size:0.87rem; color:var(--text-muted);">${escapeHTML(n.body || "").replace(/\n/g, "<br />")}</div></div><div class="action-btn-group"><button type="button" class="btn-mini-action btn-pin">${n.isPinned ? "Unpin" : "Pin"}</button><button type="button" class="btn-mini-action btn-vis">${n.isActive === false ? "Show" : "Hide"}</button><button type="button" class="btn-mini-action btn-edit">Edit</button><button type="button" class="btn-delete">Delete</button></div>`;
+        div.querySelector(".btn-pin").addEventListener("click", async () => { await updateDoc(doc(db, "notices", n.docId), { isPinned: !n.isPinned }); await loadCloudNotices(); });
+        div.querySelector(".btn-vis").addEventListener("click", async () => { await updateDoc(doc(db, "notices", n.docId), { isActive: n.isActive === false }); await loadCloudNotices(); });
         div.querySelector(".btn-edit").addEventListener("click", () => {
           editingNoticeId = n.docId;
           document.getElementById("nTitle").value = n.title || "";
@@ -1141,82 +1247,36 @@
           document.getElementById("cancelNoticeEditBtn").classList.remove("hidden");
           window.scrollTo({ top: 0, behavior: "smooth" });
         });
-
-        div.querySelector(".btn-delete").addEventListener("click", async () => {
-          if (!confirm("Delete this notice permanently?")) return;
-          await deleteDoc(doc(db, "notices", n.docId));
-          toast("Notice deleted.");
-          await loadCloudNotices();
-        });
-
+        div.querySelector(".btn-delete").addEventListener("click", async () => { if (!confirm("Delete this notice?")) return; await deleteDoc(doc(db, "notices", n.docId)); await loadCloudNotices(); });
         list.appendChild(div);
       });
     }
 
-    // ==========================================
-    // TAB 7: LOGGED-IN USERS LIST
-    // ==========================================
+    // TAB 6: LOGGED-IN USERS
     async function loadAdminUsers() {
       const tbody = document.getElementById("adminUsersTableBody");
       tbody.innerHTML = `<tr><td colspan="6" class="lb-empty mono">Loading users...</td></tr>`;
-
       try {
-        const [usersSnap, lbSnap] = await Promise.all([
-          getDocs(collection(db, "users")),
-          getDocs(collection(db, "leaderboard"))
-        ]);
-
+        const [usersSnap, lbSnap] = await Promise.all([getDocs(collection(db, "users")), getDocs(collection(db, "leaderboard"))]);
         const merged = new Map();
-
         usersSnap.forEach(d => {
           const data = d.data();
-          merged.set(d.id, {
-            uid: d.id,
-            name: data.name || "Learner",
-            email: data.email || "",
-            photo: data.photo || "",
-            correct: Number(data.correct) || 0,
-            solved: Number(data.solved) || 0,
-            loginCount: Number(data.loginCount) || 1,
-            firstLoginAt: data.firstLoginAt || data.lastLoginAt || "",
-            lastLoginAt: data.lastLoginAt || "",
-            legacyOnly: false
-          });
+          merged.set(d.id, { uid: d.id, name: data.name || "Learner", email: data.email || "", photo: data.photo || "", correct: Number(data.correct) || 0, solved: Number(data.solved) || 0, loginCount: Number(data.loginCount) || 1, firstLoginAt: data.firstLoginAt || data.lastLoginAt || "", lastLoginAt: data.lastLoginAt || "", legacyOnly: false });
         });
-
-        // Fallback: include older leaderboard-only users until they log in again
         lbSnap.forEach(d => {
           if (merged.has(d.id)) return;
           const data = d.data();
-          merged.set(d.id, {
-            uid: d.id,
-            name: data.name || "Learner",
-            email: "",
-            photo: data.photo || "",
-            correct: Number(data.correct) || 0,
-            solved: Number(data.solved) || 0,
-            loginCount: 1,
-            firstLoginAt: data.updatedAt || "",
-            lastLoginAt: data.updatedAt || "",
-            legacyOnly: true
-          });
+          merged.set(d.id, { uid: d.id, name: data.name || "Learner", email: "", photo: data.photo || "", correct: Number(data.correct) || 0, solved: Number(data.solved) || 0, loginCount: 1, firstLoginAt: data.updatedAt || "", lastLoginAt: data.updatedAt || "", legacyOnly: true });
         });
-
         allUsersCache = [...merged.values()];
-
-        // KPI Stats
         const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-        const active7d = allUsersCache.filter(u => u.lastLoginAt && new Date(u.lastLoginAt).getTime() >= sevenDaysAgo).length;
-        const totalSolved = allUsersCache.reduce((sum, u) => sum + u.solved, 0);
-
         document.getElementById("usersCountBadge").textContent = allUsersCache.length;
         document.getElementById("kpiTotalUsers").textContent = allUsersCache.length;
-        document.getElementById("kpiActive7d").textContent = active7d;
-        document.getElementById("kpiTotalSolved").textContent = totalSolved;
-
+        document.getElementById("kpiActive7d").textContent = allUsersCache.filter(u => u.lastLoginAt && new Date(u.lastLoginAt).getTime() >= sevenDaysAgo).length;
+        document.getElementById("kpiTotalSolved").textContent = allUsersCache.reduce((sum, u) => sum + u.solved, 0);
         renderAdminUsersTable();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="6" class="lb-empty" style="color:var(--danger);">Error loading users: ${escapeHTML(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="lb-empty" style="color:var(--danger);">Error: ${escapeHTML(err.message)}</td></tr>`;
       }
     }
 
@@ -1224,23 +1284,15 @@
       const tbody = document.getElementById("adminUsersTableBody");
       const queryText = (document.getElementById("userSearchInput").value || "").trim().toLowerCase();
       const sortBy = document.getElementById("userSortSelect").value;
-
-      let filtered = allUsersCache.filter(u =>
-        u.name.toLowerCase().includes(queryText) || u.email.toLowerCase().includes(queryText)
-      );
-
-      filtered.sort((a, b) => {
-        if (sortBy === "correct") return b.correct - a.correct;
-        if (sortBy === "loginCount") return b.loginCount - a.loginCount;
-        if (sortBy === "firstLogin") return String(a.firstLoginAt).localeCompare(String(b.firstLoginAt));
-        return String(b.lastLoginAt).localeCompare(String(a.lastLoginAt));
-      });
-
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="lb-empty">No matching users found.</td></tr>`;
-        return;
-      }
-
+      const filtered = allUsersCache
+        .filter(u => u.name.toLowerCase().includes(queryText) || u.email.toLowerCase().includes(queryText))
+        .sort((a, b) => {
+          if (sortBy === "correct") return b.correct - a.correct;
+          if (sortBy === "loginCount") return b.loginCount - a.loginCount;
+          if (sortBy === "firstLogin") return String(a.firstLoginAt).localeCompare(String(b.firstLoginAt));
+          return String(b.lastLoginAt).localeCompare(String(a.lastLoginAt));
+        });
+      if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="6" class="lb-empty">No matching users found.</td></tr>`; return; }
       tbody.innerHTML = "";
       filtered.forEach(u => {
         const tr = document.createElement("tr");
@@ -1249,31 +1301,8 @@
         const avatarHTML = u.photo
           ? `<img src="${escapeHTML(u.photo)}" alt="${escapeHTML(u.name)}" class="lb-avatar" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="lb-avatar-fallback" style="display:none;">${initial}</span>`
           : `<span class="lb-avatar-fallback">${initial}</span>`;
-
-        tr.innerHTML = `
-          <td>
-            <div class="lb-user">
-              ${avatarHTML}
-              <div>
-                <span class="lb-name">${escapeHTML(u.name)}</span>
-                ${u.legacyOnly ? `<span class="legacy-tag">Old Leaderboard entry</span>` : ""}
-              </div>
-            </div>
-          </td>
-          <td class="email-cell">${u.email ? escapeHTML(u.email) : `<em>Syncs on next login</em>`}</td>
-          <td class="mono"><strong class="accent">${u.correct}</strong> / ${u.solved} <small style="color:var(--text-muted);">(${acc}%)</small></td>
-          <td class="mono">${u.loginCount}</td>
-          <td class="mono" style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(formatDateTime(u.lastLoginAt))}</td>
-          <td>${u.email ? `<button type="button" class="btn-mini-action copy-email-btn">Copy Email</button>` : "—"}</td>
-        `;
-
-        const copyBtn = tr.querySelector(".copy-email-btn");
-        if (copyBtn) {
-          copyBtn.addEventListener("click", async () => {
-            await navigator.clipboard.writeText(u.email);
-            toast("Email copied!");
-          });
-        }
+        tr.innerHTML = `<td><div class="lb-user">${avatarHTML}<div><span class="lb-name">${escapeHTML(u.name)}</span>${u.legacyOnly ? `<span class="legacy-tag">Old Leaderboard entry</span>` : ""}</div></div></td><td class="email-cell">${u.email ? escapeHTML(u.email) : `<em>Syncs on next login</em>`}</td><td class="mono"><strong class="accent">${u.correct}</strong> / ${u.solved} <small style="color:var(--text-muted);">(${acc}%)</small></td><td class="mono">${u.loginCount}</td><td class="mono" style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(formatDateTime(u.lastLoginAt))}</td><td>${u.email ? `<button type="button" class="btn-mini-action copy-email-btn">Copy Email</button>` : "—"}</td>`;
+        tr.querySelector(".copy-email-btn")?.addEventListener("click", async () => { await navigator.clipboard.writeText(u.email); toast("Email copied!"); });
         tbody.appendChild(tr);
       });
     }
@@ -1287,30 +1316,16 @@
     document.getElementById("userSearchInput").addEventListener("input", renderAdminUsersTable);
     document.getElementById("userSortSelect").addEventListener("change", renderAdminUsersTable);
     document.getElementById("refreshUsersBtn").addEventListener("click", loadAdminUsers);
-
     document.getElementById("exportUsersCsvBtn").addEventListener("click", () => {
-      if (!allUsersCache.length) {
-        toast("No users to export.");
-        return;
-      }
-      const header = ["Name", "Email", "Correct", "Solved", "LoginCount", "FirstJoined", "LastLogin"];
-      const rows = allUsersCache.map(u => [
-        safeCsvCell(u.name),
-        safeCsvCell(u.email),
-        safeCsvCell(u.correct),
-        safeCsvCell(u.solved),
-        safeCsvCell(u.loginCount),
-        safeCsvCell(u.firstLoginAt),
-        safeCsvCell(u.lastLoginAt)
-      ].join(","));
-      const csv = [header.join(","), ...rows].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      if (!allUsersCache.length) { toast("No users to export."); return; }
+      const csv = [
+        "Name,Email,Correct,Solved,LoginCount,FirstJoined,LastLogin",
+        ...allUsersCache.map(u => [safeCsvCell(u.name), safeCsvCell(u.email), safeCsvCell(u.correct), safeCsvCell(u.solved), safeCsvCell(u.loginCount), safeCsvCell(u.firstLoginAt), safeCsvCell(u.lastLoginAt)].join(","))
+      ].join("\n");
       const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
+      link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
       link.download = `CholoBiddut_Users_${new Date().toISOString().slice(0, 10)}.csv`;
       link.click();
-      URL.revokeObjectURL(link.href);
-      toast("CSV exported!");
     });
   </script>
 </body>
