@@ -729,23 +729,39 @@
         <button type="button" id="refreshProjectsBtn" class="pill-btn mono" data-en="↻ Refresh" data-bn="↻ রিফ্রেশ">↻ Refresh</button>
       </div>
 
-      <!-- Category Filter Tabs -->
+     <!-- Category Filter Tabs + View Switcher (Swipe / Compact List) -->
       <div class="toolbar projects-toolbar">
         <div class="filter-group" id="projectFilters">
           <button type="button" class="filter-pill proj-filter active" data-proj-filter="all" data-en="All" data-bn="সবগুলো">All</button>
           <button type="button" class="filter-pill proj-filter" data-proj-filter="PROJECT" data-en="Projects" data-bn="প্রজেক্ট">Projects</button>
           <button type="button" class="filter-pill proj-filter" data-proj-filter="EXPERIMENT" data-en="Experiments" data-bn="এক্সপেরিমেন্ট">Experiments</button>
-          <button type="button" class="filter-pill proj-filter" data-proj-filter="VIDEO" data-en="▶ YouTube Videos" data-bn="▶ ইউটিউব ভিডিও">▶ YouTube Videos</button>
+          <button type="button" class="filter-pill proj-filter" data-proj-filter="VIDEO" data-en="▶ Videos" data-bn="▶ ভিডিও">▶ Videos</button>
         </div>
+
+        <button type="button" id="projViewToggleBtn" class="proj-view-toggle mono" aria-pressed="false" title="Switch between Swipe Carousel and Compact List">
+          <span id="projViewToggleLabel" data-en="⊞ View All" data-bn="⊞ সবগুলো">⊞ View All</span>
+        </button>
       </div>
 
-      <!-- Projects & YouTube Thumbnail Cards Grid -->
-      <div id="projectsGrid" class="projects-grid">
-        <div class="project-empty-card">
-          <p class="mono" style="color:var(--text-muted);">Loading projects &amp; videos...</p>
+      <!-- Horizontal Swipe Carousel / Compact List -->
+      <div class="proj-carousel-shell">
+        <button type="button" id="projPrevBtn" class="proj-nav-arrow prev hidden" aria-label="Previous project">‹</button>
+
+        <div id="projectsGrid" class="projects-grid is-carousel" role="region" aria-label="Projects and YouTube Videos">
+          <div class="project-empty-card">
+            <p class="mono" style="color:var(--text-muted);">Loading projects &amp; videos...</p>
+          </div>
         </div>
+
+        <button type="button" id="projNextBtn" class="proj-nav-arrow next hidden" aria-label="Next project">›</button>
       </div>
-    </div>
+
+      <!-- Carousel Swipe Hint, Progress Dots & Counter -->
+      <div id="projCarouselControls" class="proj-carousel-controls hidden">
+        <span class="proj-swipe-hint mono" data-en="← Swipe →" data-bn="← সোয়াইপ →">← Swipe →</span>
+        <div id="projDots" class="proj-dots" aria-label="Slide indicators"></div>
+        <span id="projCounter" class="proj-counter mono">1 / 1</span>
+      </div>
   </section>
 
   <!-- Section 04: Global Leaderboard -->
