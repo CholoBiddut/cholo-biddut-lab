@@ -4901,3 +4901,98 @@ body {
     visibility: hidden;
   }
 }
+
+
+/* =========================================================
+   FIX: SOLID BLUE "MASTER." & LARGER CRISP BRAND LOGO
+   ========================================================= */
+
+/* 1. MASTER. text in solid logo Electric Blue */
+.hero-title .accent {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: var(--brand-blue-bright) !important;
+  color: var(--brand-blue-bright) !important;
+}
+
+/* 2. Larger Brand Logo (crops extra empty transparent PNG margins cleanly) */
+.nav-inner {
+  min-height: 82px;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  width: 196px;
+  height: 68px;
+  overflow: hidden;
+}
+
+.brand-logo img {
+  display: block;
+  width: 186px !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain;
+}
+
+.footer-logo {
+  width: auto !important;
+  height: 108px !important;
+  max-width: 240px !important;
+  margin: -22px 0;
+}
+
+@media (max-width: 1024px) {
+  .nav-inner {
+    min-height: 76px;
+  }
+  .brand-logo {
+    width: 162px;
+    height: 60px;
+  }
+  .brand-logo img {
+    width: 154px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .nav-inner {
+    min-height: 70px;
+  }
+  .brand-logo {
+    width: 130px;
+    height: 54px;
+  }
+  .brand-logo img {
+    width: 124px !important;
+  }
+}
+
+@media (max-width: 400px) {
+  .nav-inner {
+    min-height: 68px;
+    gap: 6px;
+  }
+  .brand-logo {
+    width: 112px;
+    height: 50px;
+  }
+  .brand-logo img {
+    width: 106px !important;
+  }
+}
+
+@media (max-width: 340px) {
+  .brand-logo {
+    width: 90px;
+    height: 46px;
+  }
+  .brand-logo img {
+    width: 86px !important;
+  }
+}
