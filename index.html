@@ -109,7 +109,7 @@
         <a href="#home" class="active" data-en="Home" data-bn="হোম">Home</a>
         <a href="#qa-arena" data-en="Q&A Arena" data-bn="প্রশ্নোত্তর">Q&amp;A Arena</a>
         <a href="#calculators" data-en="Calculators" data-bn="ক্যালকুলেটর">Calculators</a>
-        <a href="#cheatsheet" data-en="Pinout & Code" data-bn="পিনআউট ও কোড">Pinout &amp; Code</a>
+        <a href="#projects" data-en="Projects" data-bn="প্রজেক্ট">Projects</a>
         <a href="#leaderboard" data-en="Leaderboard" data-bn="লিডারবোর্ড">Leaderboard</a>
         <a href="#notices" data-en="Notices" data-bn="নোটিশ">Notices</a>
         <a href="#about" data-en="About" data-bn="সম্পর্কে">About</a>
@@ -135,7 +135,7 @@
         <a href="#home" class="mobile-link" data-en="Home" data-bn="হোম">Home</a>
         <a href="#qa-arena" class="mobile-link" data-en="Q&A Arena" data-bn="প্রশ্নোত্তর">Q&amp;A Arena</a>
         <a href="#calculators" class="mobile-link" data-en="Calculators" data-bn="ক্যালকুলেটর">Calculators</a>
-        <a href="#cheatsheet" class="mobile-link" data-en="Pinout & Code Cheat-Sheet" data-bn="পিনআউট ও কোড শিট">Pinout &amp; Code Cheat-Sheet</a>
+        <a href="#projects" class="mobile-link" data-en="Projects & Videos" data-bn="প্রজেক্ট ও ভিডিও">Projects &amp; Videos</a>
         <a href="#leaderboard" class="mobile-link" data-en="Leaderboard" data-bn="লিডারবোর্ড">Leaderboard</a>
         <a href="#notices" class="mobile-link" data-en="Notices & Study Notes" data-bn="নোটিশ ও স্টাডি নোট">Notices &amp; Study Notes</a>
         <a href="#about" class="mobile-link" data-en="About & Socials" data-bn="সম্পর্কে ও সোশ্যাল মিডিয়া">About &amp; Socials</a>
@@ -206,7 +206,7 @@
             <p class="ok">[✓] Bilingual Q&amp;A + Timed Scorecard Engine</p>
             <p class="ok">[✓] Achievement Badges &amp; Leaderboard Sync</p>
             <p class="ok">[✓] Smart Calculator Suite (Dynamic + Custom)</p>
-            <p class="ok">[✓] Arduino/ESP32 Pinouts &amp; Code Vault</p>
+            <p class="ok">[✓] Projects, Experiments &amp; Video Lab</p>
             <p class="cmd">&gt; status</p>
             <p class="status-ready">ONLINE // READY FOR EXPERIMENT<span class="cursor">_</span></p>
           </div>
@@ -709,69 +709,41 @@
     </div>
   </section>
 
-  <!-- Section 03: Dropdown-Based Pinout & Code Templates -->
-  <section id="cheatsheet" class="section reveal">
+  <!-- Section 03: Projects, Experiments & YouTube Videos -->
+  <section id="projects" class="section reveal">
     <div class="container">
-      <div class="section-header">
-        <span class="mono section-index" data-en="03 / HARDWARE & CODE VAULT" data-bn="০৩ / হার্ডওয়্যার ও কোড ভল্ট">03 / HARDWARE &amp; CODE VAULT</span>
-        <h2 class="section-title">
-          <span data-en="Pinouts &" data-bn="পিনআউট ও">Pinouts &amp;</span>
-          <span class="accent" data-en="Code Templates." data-bn="কোড টেমপ্লেট।">Code Templates.</span>
-        </h2>
-        <p class="section-sub"
-           data-en="Select any microcontroller board or programming template from the dropdown menus—managed directly from the Admin Panel."
-           data-bn="ড্রপডাউন মেনু থেকে যেকোনো মাইক্রোকন্ট্রোলার বোর্ড বা প্রোগ্রামিং টেমপ্লেট নির্বাচন করুন—যা সরাসরি অ্যাডমিন প্যানেল থেকে নিয়ন্ত্রিত।">
-          Select any microcontroller board or programming template from the dropdown menus—managed directly from the Admin Panel.
-        </p>
-      </div>
-
-      <!-- Part A: Microcontroller Pinout Dropdown Card -->
-      <div class="pinout-card">
-        <div class="pinout-top">
-          <div>
-            <span class="mono calc-head-tag">HARDWARE REFERENCE // PINOUTS</span>
-            <h3 data-en="Microcontroller Pinout Explorer" data-bn="মাইক্রোকন্ট্রোলার পিনআউট এক্সপ্লোরার">Microcontroller Pinout Explorer</h3>
-          </div>
-          <div class="dropdown-selector-box">
-            <label for="boardSelect" class="mono" data-en="SELECT BOARD:" data-bn="বোর্ড নির্বাচন করুন:">SELECT BOARD:</label>
-            <select id="boardSelect" class="pro-select"></select>
-          </div>
+      <div class="section-top-flex">
+        <div>
+          <span class="mono section-index" data-en="03 / PROJECTS &amp; EXPERIMENTS" data-bn="০৩ / প্রজেক্ট ও এক্সপেরিমেন্ট">03 / PROJECTS &amp; EXPERIMENTS</span>
+          <h2 class="section-title">
+            <span data-en="Projects &" data-bn="প্রজেক্ট ও">Projects &amp;</span>
+            <span class="accent" data-en="Videos." data-bn="ভিডিও।">Videos.</span>
+          </h2>
+          <p class="section-sub" style="margin-bottom:0;"
+             data-en="Explore hands-on Electronics, Arduino, ESP32 experiments, and YouTube tutorials from Cholo Biddut."
+             data-bn="চলো বিদ্যুৎ-এর তৈরি ইলেকট্রনিক্স, Arduino, ESP32 এক্সপেরিমেন্ট এবং ইউটিউব ভিডিও টিউটোরিয়ালগুলো দেখুন।">
+            Explore hands-on Electronics, Arduino, ESP32 experiments, and YouTube tutorials from Cholo Biddut.
+          </p>
         </div>
 
-        <div class="board-specs-strip mono" id="boardSpecBox"></div>
+        <button type="button" id="refreshProjectsBtn" class="pill-btn mono" data-en="↻ Refresh" data-bn="↻ রিফ্রেশ">↻ Refresh</button>
+      </div>
 
-        <div class="table-responsive">
-          <table class="lb-table pinout-table">
-            <thead>
-              <tr class="mono">
-                <th data-en="INTERFACE / BUS" data-bn="ইন্টারফেস / বাস">INTERFACE / BUS</th>
-                <th data-en="PIN NUMBERS" data-bn="পিন নম্বর">PIN NUMBERS</th>
-                <th data-en="PRACTICAL USAGE & NOTES" data-bn="ব্যবহার ও সতর্কতা">PRACTICAL USAGE &amp; NOTES</th>
-              </tr>
-            </thead>
-            <tbody id="boardPinTableBody"></tbody>
-          </table>
+      <!-- Category Filter Tabs -->
+      <div class="toolbar projects-toolbar">
+        <div class="filter-group" id="projectFilters">
+          <button type="button" class="filter-pill proj-filter active" data-proj-filter="all" data-en="All" data-bn="সবগুলো">All</button>
+          <button type="button" class="filter-pill proj-filter" data-proj-filter="PROJECT" data-en="Projects" data-bn="প্রজেক্ট">Projects</button>
+          <button type="button" class="filter-pill proj-filter" data-proj-filter="EXPERIMENT" data-en="Experiments" data-bn="এক্সপেরিমেন্ট">Experiments</button>
+          <button type="button" class="filter-pill proj-filter" data-proj-filter="VIDEO" data-en="▶ YouTube Videos" data-bn="▶ ইউটিউব ভিডিও">▶ YouTube Videos</button>
         </div>
       </div>
 
-      <!-- Part B: Code Template Dropdown Card -->
-      <div class="pinout-card" style="margin-bottom:0;">
-        <div class="pinout-top">
-          <div>
-            <span class="mono calc-head-tag" id="snippetLangTag">C++ // ARDUINO &amp; ESP32</span>
-            <h3 id="snippetTitle">Non-Blocking Timer (millis)</h3>
-            <p id="snippetNote" class="calc-note" style="margin-bottom:0; margin-top:4px;"></p>
-          </div>
-          <div class="snippet-controls-right">
-            <div class="dropdown-selector-box">
-              <label for="snippetSelect" class="mono" data-en="SELECT CODE TEMPLATE:" data-bn="কোড টেমপ্লেট বাছাই করুন:">SELECT CODE TEMPLATE:</label>
-              <select id="snippetSelect" class="pro-select"></select>
-            </div>
-            <button type="button" id="copySnippetBtn" class="btn-primary mono" style="min-height:42px; padding:8px 18px;" data-en="📋 Copy Code" data-bn="📋 কোড কপি করুন">📋 Copy Code</button>
-          </div>
+      <!-- Projects & YouTube Thumbnail Cards Grid -->
+      <div id="projectsGrid" class="projects-grid">
+        <div class="project-empty-card">
+          <p class="mono" style="color:var(--text-muted);">Loading projects &amp; videos...</p>
         </div>
-
-        <pre class="code-snippet mini-code"><code id="activeSnippetCode"></code></pre>
       </div>
     </div>
   </section>
@@ -895,7 +867,7 @@
   <span class="key">"features"</span>: [
     <span class="str">"Timed Quiz &amp; PNG Scorecard"</span>,
     <span class="str">"Dynamic Calculators + Custom Builder"</span>,
-    <span class="str">"Arduino/ESP32 Pinout &amp; Code Vault"</span>,
+    <span class="str">"Projects, Experiments &amp; Videos"</span>,
     <span class="str">"PWA Offline App &amp; Cloud Admin"</span>
   ],
   <span class="key">"mission"</span>: <span class="str">"Build. Learn. Experiment."</span>
@@ -1058,6 +1030,35 @@
     </div>
   </div>
 
+<!-- =========================================================
+       MODAL 3: PROJECT / VIDEO DETAIL VIEWER
+       ========================================================= -->
+  <div id="projectDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Project Details">
+    <div class="modal-box proj-modal">
+      <div class="modal-top">
+        <div style="min-width:0;">
+          <div id="projModalBadges" class="notice-badges-left" style="margin-bottom:6px;"></div>
+          <h3 id="projModalTitle" style="font-size:1.25rem; line-height:1.35;"></h3>
+          <span id="projModalDate" class="mono notice-date"></span>
+        </div>
+        <button type="button" id="closeProjectModalBtn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+
+      <div id="projModalEmbed" class="proj-embed-wrap hidden"></div>
+
+      <div id="projModalDesc" class="proj-detail-desc"></div>
+
+      <div id="projModalComponentsWrap" class="proj-components-box hidden">
+        <span class="mono calc-head-tag" data-en="COMPONENTS / TOOLS USED" data-bn="ব্যবহৃত কম্পোনেন্ট / টুলস">COMPONENTS / TOOLS USED</span>
+        <div id="projModalComponents" class="proj-chips"></div>
+      </div>
+
+      <div id="projModalLinks" class="modal-actions" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  
+
   <!-- =========================================================
        MOBILE BOTTOM NAVIGATION BAR (Hidden on Laptop / Desktop)
        ========================================================= -->
@@ -1099,16 +1100,15 @@
       <span class="bn-label" data-en="Calc" data-bn="ক্যালকুলেটর">Calc</span>
     </button>
 
-    <button type="button" class="bn-item" data-target="cheatsheet">
+    <button type="button" class="bn-item" data-target="projects">
       <span class="bn-icon-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="5" y="2.5" width="14" height="19" rx="2.5" />
-          <polyline points="10.2 9.5 8.2 11.5 10.2 13.5" />
-          <polyline points="13.8 9.5 15.8 11.5 13.8 13.5" />
-          <line x1="9.5" y1="17.5" x2="14.5" y2="17.5" />
+          <polygon points="12 3 3 7.8 12 12.6 21 7.8 12 3" />
+          <polyline points="3 12.8 12 17.6 21 12.8" />
+          <polyline points="3 17.4 12 22 21 17.4" />
         </svg>
       </span>
-      <span class="bn-label" data-en="Code" data-bn="পিনআউট">Code</span>
+      <span class="bn-label" data-en="Projects" data-bn="প্রজেক্ট">Projects</span>
     </button>
 
     <button type="button" class="bn-item" id="bottomAccountBtn" data-action="account">
