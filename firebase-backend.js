@@ -42,6 +42,8 @@ const provider = new GoogleAuthProvider();
 
 let currentUser = null;
 let cachedNotices = [];
+let cachedProjects = [];
+let activeProjectFilter = "all";
 
 window.getCholoCurrentUserName = () => (currentUser ? currentUser.displayName : null);
 
@@ -61,6 +63,33 @@ function escapeHTML(str) {
 function safeUrl(url) {
   const trimmed = String(url || "").trim();
   return /^https?:\/\//i.test(trimmed) ? trimmed : "";
+}
+
+// Extracts 11-character YouTube Video ID from watch, youtu.be, shorts, embed, live URLs
+function extractYouTubeId(rawUrl) {
+  const str = String(rawUrl || "").trim();
+  if (!str) return "";
+  try {
+    const parsed = new URL(str);
+    const host = parsed.hostname.replace(/^www\.|^m\./i, "").toLowerCase();
+    if (host === "youtu.be") {
+      const id = parsed.pathname.replace(/^\/+/, "").split("/")[0];
+      return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : "";
+    }
+    if (host === "youtube.com" || host === "youtube-nocookie.com") {
+      const vParam = parsed.searchParams.get("v");
+      if (vParam && /^[A-Za-z0-9_-]{11}$/.test(vParam)) return vParam;
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      const markerIdx = parts.findIndex(p => ["embed", "shorts", "live", "v"].includes(p));
+      if (markerIdx !== -1 && parts[markerIdx + 1] && /^[A-Za-z0-9_-]{11}$/.test(parts[markerIdx + 1])) {
+        return parts[markerIdx + 1];
+      }
+    }
+  } catch (e) {
+    const match = str.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/);
+    return match ? match[1] : "";
+  }
+  return "";
 }
 
 function formatDateLabel(iso) {
@@ -92,7 +121,7 @@ async function handleGoogleLogout() {
 }
 
 // ==========================================
-// 2. USER TRACKING (PRIVATE 'users' COLLECTION) + LEADERBOARD SYNC
+// 2. USER TRACKING + LEADERBOARD SYNC
 // ==========================================
 async function recordUserProfile(user, correctCount, solvedCount, badges = []) {
   if (!user) return;
@@ -259,7 +288,262 @@ async function loadLeaderboard() {
 }
 
 // ==========================================
-// 3. NOTICES & STUDY NOTES (LIVE FROM ADMIN)
+// 3. PROJECTS, EXPERIMENTS & YOUTUBE VIDEOS
+// ==========================================
+function closeProjectModal() {
+  const modal = document.getElementById("projectDetailModal");
+  const embedWrap = document.getElementById("projModalEmbed");
+  if (embedWrap) {
+    embedWrap.innerHTML = "";
+    embedWrap.classList.add("hidden");
+  }
+  modal?.classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+function openProjectModal(proj) {
+  const modal = document.getElementById("projectDetailModal");
+  if (!modal || !proj) return;
+
+  const lang = getLang();
+  const ytUrl = safeUrl(proj.youtubeUrl);
+  const ytId = extractYouTubeId(ytUrl);
+  const customThumb = safeUrl(proj.thumbnailUrl);
+  const codeUrl = safeUrl(proj.codeUrl);
+  const typeUpper = String(proj.type || "PROJECT").toUpperCase();
+
+  document.getElementById("projModalBadges").innerHTML = `
+    <span class="proj-type-pill ${typeUpper.toLowerCase()}">${escapeHTML(typeUpper)}</span>
+    ${proj.isPinned ? `<span class="proj-pinned-pill">★ ${lang === "bn" ? "ফিচার্ড" : "FEATURED"}</span>` : ""}
+  `;
+  document.getElementById("projModalTitle").textContent = proj.title || "";
+  document.getElementById("projModalDate").textContent = formatDateLabel(proj.createdAt);
+
+  const fullText = proj.description || proj.summary || "";
+  document.getElementById("projModalDesc").innerHTML = escapeHTML(fullText).replace(/\n/g, "<br />");
+
+  const embedWrap = document.getElementById("projModalEmbed");
+  if (ytId) {
+    embedWrap.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?rel=0" title="${escapeHTML(proj.title || "YouTube Video")}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`;
+    embedWrap.classList.remove("hidden");
+  } else if (customThumb) {
+    embedWrap.innerHTML = `<img src="${escapeHTML(customThumb)}" alt="${escapeHTML(proj.title || "Project")}" />`;
+    embedWrap.classList.remove("hidden");
+  } else {
+    embedWrap.innerHTML = "";
+    embedWrap.classList.add("hidden");
+  }
+
+  const comps = Array.isArray(proj.components)
+    ? proj.components
+    : String(proj.components || "")
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+  const compWrap = document.getElementById("projModalComponentsWrap");
+  const compEl = document.getElementById("projModalComponents");
+  if (comps.length > 0) {
+    compEl.innerHTML = comps.map(c => `<span class="proj-chip">${escapeHTML(c)}</span>`).join("");
+    compWrap.classList.remove("hidden");
+  } else {
+    compWrap.classList.add("hidden");
+  }
+
+  const linksEl = document.getElementById("projModalLinks");
+  let linksHtml = "";
+  if (ytUrl) {
+    linksHtml += `<a href="${escapeHTML(ytUrl)}" target="_blank" rel="noopener noreferrer" class="yt-watch-btn" style="padding:10px 16px;">▶ ${lang === "bn" ? "YouTube-এ দেখুন" : "Watch on YouTube"}</a>`;
+  }
+  if (codeUrl) {
+    const label = escapeHTML(proj.codeLabel || (lang === "bn" ? "কোড / ফাইল দেখুন" : "Open Code / Docs"));
+    linksHtml += `<a href="${escapeHTML(codeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="min-height:40px; padding:8px 16px;">${label} ↗</a>`;
+  }
+  linksEl.innerHTML = linksHtml;
+
+  modal.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function renderProjectsUI() {
+  const grid = document.getElementById("projectsGrid");
+  if (!grid) return;
+  const lang = getLang();
+
+  const visible = cachedProjects
+    .filter(p => p.isActive !== false)
+    .filter(p => activeProjectFilter === "all" || String(p.type || "PROJECT").toUpperCase() === activeProjectFilter)
+    .sort((a, b) => {
+      if (Boolean(b.isPinned) !== Boolean(a.isPinned)) return b.isPinned ? 1 : -1;
+      return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+    });
+
+  if (!visible.length) {
+    grid.innerHTML = `
+      <div class="project-empty-card">
+        <p style="color:var(--text-muted); margin-bottom:12px;">
+          ${lang === "bn" ? "এই ক্যাটাগরিতে এখনো কোনো প্রজেক্ট বা ভিডিও যুক্ত করা হয়নি।" : "No projects, experiments, or videos published in this category yet."}
+        </p>
+        <a href="https://youtube.com/@cholobiddut?si=h1rgq0c96xgEDLVs" target="_blank" rel="noopener noreferrer" class="yt-watch-btn">
+          ▶ ${lang === "bn" ? "YouTube চ্যানেল ভিজিট করুন" : "Visit @cholobiddut on YouTube"}
+        </a>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = "";
+  visible.forEach(p => {
+    const typeUpper = String(p.type || "PROJECT").toUpperCase();
+    const ytUrl = safeUrl(p.youtubeUrl);
+    const ytId = extractYouTubeId(ytUrl);
+    const customThumb = safeUrl(p.thumbnailUrl);
+    const primaryThumb = customThumb || (ytId ? `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg` : "");
+    const fallbackThumb = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "";
+
+    const comps = Array.isArray(p.components)
+      ? p.components
+      : String(p.components || "")
+          .split(",")
+          .map(s => s.trim())
+          .filter(Boolean);
+
+    const card = document.createElement("article");
+    card.className = `project-card ${p.isPinned ? "pinned" : ""}`;
+
+    const thumbBox = document.createElement("div");
+    thumbBox.className = "proj-thumb-media";
+
+    const fallbackIcon = typeUpper === "VIDEO" ? "🎬" : typeUpper === "EXPERIMENT" ? "🔬" : "⚡";
+    const fallbackArt = document.createElement("div");
+    fallbackArt.className = "proj-fallback-art";
+    fallbackArt.innerHTML = `<span class="proj-fb-icon">${fallbackIcon}</span><span>CHOLO BIDDUT // ${escapeHTML(typeUpper)}</span>`;
+    thumbBox.appendChild(fallbackArt);
+
+    if (primaryThumb) {
+      const img = document.createElement("img");
+      img.className = "proj-thumb-img";
+      img.src = primaryThumb;
+      img.alt = p.title || "Project thumbnail";
+      img.loading = "lazy";
+      if (fallbackThumb && primaryThumb !== fallbackThumb) {
+        img.dataset.fallback = fallbackThumb;
+      }
+      img.addEventListener("error", () => {
+        if (img.dataset.fallback && !img.dataset.fbUsed) {
+          img.dataset.fbUsed = "1";
+          img.src = img.dataset.fallback;
+        } else {
+          img.remove();
+        }
+      });
+      img.addEventListener("load", () => {
+        // YouTube returns a 120x90 gray placeholder when maxresdefault is missing
+        if (img.dataset.fallback && !img.dataset.fbUsed && img.naturalWidth <= 120) {
+          img.dataset.fbUsed = "1";
+          img.src = img.dataset.fallback;
+        }
+      });
+      fallbackArt.style.display = "none";
+      img.addEventListener("error", () => {
+        if (!img.isConnected) fallbackArt.style.display = "flex";
+      });
+      thumbBox.appendChild(img);
+    }
+
+    const overlay = document.createElement("div");
+    overlay.className = "proj-thumb-overlay";
+    thumbBox.appendChild(overlay);
+
+    const topBadges = document.createElement("div");
+    topBadges.className = "proj-top-badges";
+    topBadges.innerHTML = `
+      <span class="proj-type-pill ${typeUpper.toLowerCase()}">${typeUpper === "VIDEO" ? "▶ VIDEO" : escapeHTML(typeUpper)}</span>
+      ${p.isPinned ? `<span class="proj-pinned-pill">★</span>` : ""}
+    `;
+    thumbBox.appendChild(topBadges);
+
+    if (ytId) {
+      const playBtn = document.createElement("div");
+      playBtn.className = "proj-play-btn";
+      playBtn.setAttribute("aria-hidden", "true");
+      thumbBox.appendChild(playBtn);
+    }
+
+    thumbBox.addEventListener("click", () => openProjectModal(p));
+    card.appendChild(thumbBox);
+
+    const body = document.createElement("div");
+    body.className = "proj-body";
+
+    const titleEl = document.createElement("h3");
+    titleEl.className = "proj-title";
+    titleEl.textContent = p.title || "Untitled Project";
+    titleEl.addEventListener("click", () => openProjectModal(p));
+    body.appendChild(titleEl);
+
+    if (p.summary || p.description) {
+      const sumEl = document.createElement("p");
+      sumEl.className = "proj-summary";
+      sumEl.textContent = p.summary || p.description;
+      body.appendChild(sumEl);
+    }
+
+    if (comps.length > 0) {
+      const chipsWrap = document.createElement("div");
+      chipsWrap.className = "proj-chips";
+      chipsWrap.innerHTML = comps.slice(0, 3).map(c => `<span class="proj-chip">${escapeHTML(c)}</span>`).join("");
+      body.appendChild(chipsWrap);
+    }
+
+    const footer = document.createElement("div");
+    footer.className = "proj-footer";
+
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "proj-open-btn";
+    openBtn.textContent = ytId
+      ? (lang === "bn" ? "▶ ভিডিও ও বিস্তারিত" : "▶ Watch & Details")
+      : (lang === "bn" ? "বিস্তারিত দেখুন →" : "View Details →");
+    openBtn.addEventListener("click", () => openProjectModal(p));
+    footer.appendChild(openBtn);
+
+    if (ytUrl) {
+      const ytLink = document.createElement("a");
+      ytLink.className = "proj-yt-mini-link";
+      ytLink.href = ytUrl;
+      ytLink.target = "_blank";
+      ytLink.rel = "noopener noreferrer";
+      ytLink.textContent = "YouTube ↗";
+      footer.appendChild(ytLink);
+    } else if (p.createdAt) {
+      const dt = document.createElement("span");
+      dt.className = "notice-date";
+      dt.textContent = formatDateLabel(p.createdAt);
+      footer.appendChild(dt);
+    }
+
+    body.appendChild(footer);
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+}
+
+async function loadProjects() {
+  try {
+    const snap = await getDocs(collection(db, "projects"));
+    cachedProjects = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderProjectsUI();
+  } catch (err) {
+    console.warn("Projects load info:", err.message);
+    const grid = document.getElementById("projectsGrid");
+    if (grid) {
+      grid.innerHTML = `<div class="project-empty-card"><p style="color:var(--text-muted);">Projects could not be loaded right now.</p></div>`;
+    }
+  }
+}
+
+// ==========================================
+// 4. NOTICES & STUDY NOTES
 // ==========================================
 function renderNoticesUI() {
   const listEl = document.getElementById("noticesList");
@@ -273,7 +557,6 @@ function renderNoticesUI() {
       return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
     });
 
-  // Top Pinned Banner
   if (bannerEl) {
     const pinned = activeNotices.find(n => n.isPinned);
     const isDismissed = pinned ? sessionStorage.getItem(`cb_dismissed_notice_${pinned.id}`) : true;
@@ -290,7 +573,6 @@ function renderNoticesUI() {
     }
   }
 
-  // Full Notices & Study Notes Board
   if (!listEl) return;
   if (activeNotices.length === 0) {
     listEl.innerHTML = `
@@ -333,23 +615,17 @@ async function loadNotices() {
     renderNoticesUI();
   } catch (err) {
     console.warn("Notices load info:", err.message);
-    const listEl = document.getElementById("noticesList");
-    if (listEl) {
-      listEl.innerHTML = `<div class="notice-card"><p style="color:var(--text-muted);">Notices could not be loaded right now.</p></div>`;
-    }
   }
 }
 
 // ==========================================
-// 4. LOAD DYNAMIC CLOUD CONTENT
+// 5. LOAD DYNAMIC CLOUD QUESTIONS & CALCULATORS
 // ==========================================
 async function loadAllCloudContent() {
   try {
-    const [qSnap, calcSnap, boardSnap, snipSnap] = await Promise.all([
+    const [qSnap, calcSnap] = await Promise.all([
       getDocs(collection(db, "questions")),
-      getDocs(collection(db, "custom_calculators")),
-      getDocs(collection(db, "custom_boards")),
-      getDocs(collection(db, "custom_snippets"))
+      getDocs(collection(db, "custom_calculators"))
     ]);
 
     if (!qSnap.empty && window.appendDatabaseQuestions) {
@@ -358,19 +634,13 @@ async function loadAllCloudContent() {
     if (!calcSnap.empty && window.registerCloudCalculators) {
       window.registerCloudCalculators(calcSnap.docs.map(d => ({ id: d.id, ...d.data() })));
     }
-    if (!boardSnap.empty && window.registerCloudBoards) {
-      window.registerCloudBoards(boardSnap.docs.map(d => ({ id: d.id, ...d.data() })));
-    }
-    if (!snipSnap.empty && window.registerCloudSnippets) {
-      window.registerCloudSnippets(snipSnap.docs.map(d => ({ id: d.id, ...d.data() })));
-    }
   } catch (err) {
     console.warn("Cloud content load info:", err.message);
   }
 }
 
 // ==========================================
-// 5. COMMUNITY USER QUESTION SUBMISSION
+// 6. COMMUNITY USER QUESTION SUBMISSION
 // ==========================================
 function initUserSubmissionForm() {
   const form = document.getElementById("userSubmitQForm");
@@ -423,7 +693,7 @@ function initUserSubmissionForm() {
 }
 
 // ==========================================
-// 6. AUTH UI (DESKTOP + MOBILE DRAWER + ACCOUNT SHEET)
+// 7. AUTH UI (DESKTOP + MOBILE DRAWER + ACCOUNT SHEET)
 // ==========================================
 function renderAccountSheet(user) {
   const sheetBody = document.getElementById("accountSheetBody");
@@ -474,6 +744,7 @@ function renderAccountSheet(user) {
 
       <div class="sheet-actions">
         ${isAdmin ? `<a href="admin.html" class="sheet-link-btn sheet-admin-btn"><span>🛠 ${lang === "bn" ? "অ্যাডমিন প্যানেল" : "Admin Control Center"}</span><span>→</span></a>` : ""}
+        <a href="#projects" id="sheetProjectsLink" class="sheet-link-btn"><span>🚀 ${lang === "bn" ? "প্রজেক্ট ও ভিডিও" : "Projects & Videos"}</span><span>→</span></a>
         <a href="#notices" id="sheetNoticesLink" class="sheet-link-btn"><span>📢 ${lang === "bn" ? "নোটিশ ও স্টাডি নোট" : "Notices & Study Notes"}</span><span>→</span></a>
         <a href="#leaderboard" id="sheetLbLink" class="sheet-link-btn"><span>🏆 ${lang === "bn" ? "গ্লোবাল লিডারবোর্ড" : "Global Leaderboard"}</span><span>→</span></a>
         <button type="button" id="sheetSubmitBtn" class="sheet-link-btn"><span>➕ ${lang === "bn" ? "নতুন প্রশ্ন পাঠান" : "Submit a Question"}</span><span>→</span></button>
@@ -504,6 +775,7 @@ function renderAccountSheet(user) {
           ${googleSVG}
           <span>${lang === "bn" ? "Google দিয়ে লগইন করুন" : "Sign in with Google"}</span>
         </button>
+        <a href="#projects" id="sheetProjectsLink" class="sheet-link-btn"><span>🚀 ${lang === "bn" ? "প্রজেক্ট ও ভিডিও" : "Projects & Videos"}</span><span>→</span></a>
         <a href="#notices" id="sheetNoticesLink" class="sheet-link-btn"><span>📢 ${lang === "bn" ? "নোটিশ ও স্টাডি নোট" : "Notices & Study Notes"}</span><span>→</span></a>
         <a href="#leaderboard" id="sheetLbLink" class="sheet-link-btn"><span>🏆 ${lang === "bn" ? "গ্লোবাল লিডারবোর্ড" : "Global Leaderboard"}</span><span>→</span></a>
         <button type="button" id="sheetSubmitBtn" class="sheet-link-btn"><span>➕ ${lang === "bn" ? "নতুন প্রশ্ন পাঠান" : "Submit a Question"}</span><span>→</span></button>
@@ -513,11 +785,10 @@ function renderAccountSheet(user) {
     document.getElementById("sheetLoginBtn")?.addEventListener("click", handleGoogleLogin);
   }
 
-  document.getElementById("sheetNoticesLink")?.addEventListener("click", () => {
-    window.closeCholoAccountSheet?.();
-  });
-  document.getElementById("sheetLbLink")?.addEventListener("click", () => {
-    window.closeCholoAccountSheet?.();
+  ["sheetProjectsLink", "sheetNoticesLink", "sheetLbLink"].forEach(id => {
+    document.getElementById(id)?.addEventListener("click", () => {
+      window.closeCholoAccountSheet?.();
+    });
   });
   document.getElementById("sheetSubmitBtn")?.addEventListener("click", () => {
     window.closeCholoAccountSheet?.();
@@ -609,15 +880,19 @@ window.CholoBackend = {
   syncScoreToCloud,
   loadLeaderboard,
   loadNotices,
+  loadProjects,
   refreshAuthUI: () => {
     renderAuthUI(currentUser);
     renderNoticesUI();
+    renderProjectsUI();
   }
 };
 
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("refreshLbBtn")?.addEventListener("click", loadLeaderboard);
   document.getElementById("refreshNoticesBtn")?.addEventListener("click", loadNotices);
+  document.getElementById("refreshProjectsBtn")?.addEventListener("click", loadProjects);
+
   document.getElementById("dismissTopNoticeBtn")?.addEventListener("click", () => {
     const banner = document.getElementById("topNoticeBanner");
     if (banner?.dataset.noticeId) {
@@ -626,8 +901,30 @@ document.addEventListener("DOMContentLoaded", () => {
     banner?.classList.add("hidden");
   });
 
+  // Project Filter Pills
+  document.querySelectorAll("#projectFilters .proj-filter").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#projectFilters .proj-filter").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeProjectFilter = btn.dataset.projFilter || "all";
+      renderProjectsUI();
+    });
+  });
+
+  // Project Detail Modal Close
+  document.getElementById("closeProjectModalBtn")?.addEventListener("click", closeProjectModal);
+  document.getElementById("projectDetailModal")?.addEventListener("click", e => {
+    if (e.target.id === "projectDetailModal") closeProjectModal();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !document.getElementById("projectDetailModal")?.classList.contains("hidden")) {
+      closeProjectModal();
+    }
+  });
+
   initUserSubmissionForm();
   loadLeaderboard();
+  loadProjects();
   loadNotices();
   loadAllCloudContent();
 });
