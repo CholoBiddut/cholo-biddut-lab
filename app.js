@@ -1689,7 +1689,6 @@ window.registerCloudBoards = cloudBoards => {
       };
     }
   });
-  populateBoardDropdown();
 };
 
 window.registerCloudSnippets = cloudSnippets => {
@@ -1706,7 +1705,7 @@ window.registerCloudSnippets = cloudSnippets => {
       });
     }
   });
-  populateSnippetDropdown();
+  
 };
 
 // ==========================================
@@ -1762,20 +1761,8 @@ document.addEventListener("DOMContentLoaded", () => {
     switchCalculatorPanel(e.target.value);
   });
 
-  // Board & Code Dropdowns
-  document.getElementById("boardSelect").addEventListener("change", renderSelectedBoard);
-  document.getElementById("snippetSelect").addEventListener("change", renderSelectedSnippet);
 
-  // Copy Selected Code Snippet
-  document.getElementById("copySnippetBtn").addEventListener("click", async () => {
-    const codeText = document.getElementById("activeSnippetCode").textContent;
-    try {
-      await navigator.clipboard.writeText(codeText);
-      showToast(state.lang === "bn" ? "✓ কোড ক্লিপবোর্ডে কপি হয়েছে!" : "✓ Code copied to clipboard!", "success");
-    } catch (err) {
-      showToast("Copy failed. Please copy manually.");
-    }
-  });
+  
 
   // Timed Quiz & Mode Buttons
   document.getElementById("modePracticeBtn").addEventListener("click", () => exitTimedQuiz(false));
@@ -1872,7 +1859,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Language Toggle
-  const langToggle = document.getElementById("langToggle");
+  const langToggle = window.CholoBackend?.refreshAuthUI?.();
   langToggle.addEventListener("click", () => {
     state.lang = state.lang === "en" ? "bn" : "en";
     langToggle.textContent = state.lang === "en" ? "🌐 বাংলা" : "🌐 EN";
@@ -1926,7 +1913,7 @@ function updateScrollSpyFallback() {
     setActiveBottomTab("home");
     return;
   }
-  const sections = ["home", "qa-arena", "calculators", "cheatsheet"];
+  const sections = ["home", "qa-arena", "calculators", "projects"];
   let current = "home";
   sections.forEach(id => {
     const el = document.getElementById(id);
