@@ -173,6 +173,7 @@ function setCholoLanguage(nextLang) {
   }
 
   if (state.currentQuestion) renderQuestion();
+  window.renderCholoTerminalFact?.();
   customSelectSyncers.forEach(fn => fn());
   window.CholoBackend?.refreshAuthUI?.();
 }
@@ -2180,4 +2181,340 @@ if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initApp);
 } else {
   initApp();
+}
+
+
+// ==========================================
+// 13. TERMINAL FACT & MYTH ENGINE (20 Bilingual Entries)
+// ==========================================
+const TERMINAL_FACTS = [
+  {
+    type: "MYTH",
+    category: "ELECTRONICS",
+    en: {
+      title: "Myth: A higher-wattage charger burns out your phone or Arduino.",
+      explain: "Truth: Voltage must match (e.g., 5V), but a device only draws the current it needs. Higher current rating simply gives extra headroom."
+    },
+    bn: {
+      title: "মিথ: বেশি ওয়াটের চার্জার লাগালেই ফোন বা Arduino পুড়ে যাবে।",
+      explain: "সত্য: ভোল্টেজ ঠিক (যেমন 5V) থাকলেই যন্ত্র শুধু তার প্রয়োজনীয় কারেন্ট টেনে নেয়। বেশি ওয়াট বা অ্যাম্পিয়ার মানে চার্জারের বাড়তি ক্ষমতা।"
+    }
+  },
+  {
+    type: "FACT",
+    category: "PROGRAMMING",
+    en: {
+      title: "An actual moth was taped into an early computer debugging log.",
+      explain: "In 1947, Grace Hopper's team found a real moth trapped inside a Harvard Mark II relay and taped it in the logbook as a 'bug'."
+    },
+    bn: {
+      title: "কম্পিউটার ডিবাগিং লগবুকে সত্যিই একটি আসল পোকা (মথ) পাওয়া গিয়েছিল!",
+      explain: "১৯৪৭ সালে Harvard Mark II কম্পিউটারের একটি রিলেতে মথ আটকে গিয়েছিল; সেটি লগবুকে আঠা দিয়ে রেখে 'Debugging' নামটি জনপ্রিয় হয়।"
+    }
+  },
+  {
+    type: "FACT",
+    category: "ELECTRONICS",
+    en: {
+      title: "Electrons actually flow from Negative (−) to Positive (+).",
+      explain: "Circuit diagrams show 'conventional current' (+ to −), a convention set before electrons were discovered to carry negative charge."
+    },
+    bn: {
+      title: "বাস্তবে ইলেকট্রন ব্যাটারির নেগেটিভ (−) থেকে পজিটিভ (+) প্রান্তে যায়।",
+      explain: "ডায়াগ্রামে আমরা + থেকে − দিকে প্রচলিত কারেন্ট আঁকি, কারণ ইলেকট্রনের নেগেটিভ চার্জ আবিষ্কারের আগেই এই নিয়ম চালু হয়েছিল।"
+    }
+  },
+  {
+    type: "MYTH",
+    category: "ELECTRONICS",
+    en: {
+      title: "Myth: Touching the AC neutral wire can never shock you.",
+      explain: "Truth: Under a load, open neutral, or swapped wiring, the neutral wire can become live and deliver a dangerous shock."
+    },
+    bn: {
+      title: "মিথ: AC লাইনের নিউট্রাল তারে হাত দিলে কখনোই শক লাগে না।",
+      explain: "সত্য: লোড যুক্ত থাকা অবস্থায়, নিউট্রাল তার কেটে গেলে বা ওয়্যারিং উল্টো থাকলে নিউট্রাল তারেও মারাত্মক শক লাগতে পারে।"
+    }
+  },
+  {
+    type: "FACT",
+    category: "PYTHON",
+    en: {
+      title: "Python was NOT named after the snake!",
+      explain: "Creator Guido van Rossum named it after the British comedy show 'Monty Python's Flying Circus' because he wanted a short, fun name."
+    },
+    bn: {
+      title: "Python ভাষার নাম কোনো সাপের নামে রাখা হয়নি!",
+      explain: "এর নির্মাতা Guido van Rossum ব্রিটিশ কমেডি শো 'Monty Python's Flying Circus'-এর নামে এই ভাষার নাম দিয়েছিলেন।"
+    }
+  },
+  {
+    type: "MYTH",
+    category: "ARDUINO",
+    en: {
+      title: "Myth: analogWrite() on Arduino UNO outputs real analog voltage.",
+      explain: "Truth: It outputs a fast 0V/5V square wave (PWM). Your LED dims because it switches faster than your eye can see."
+    },
+    bn: {
+      title: "মিথ: Arduino UNO-র analogWrite() সরাসরি অ্যানালগ ভোল্টেজ দেয়।",
+      explain: "সত্য: এটি আসলে দ্রুত 0V/5V অন-অফ হওয়া ডিজিটাল স্কয়ার ওয়েভ (PWM) তৈরি করে, যা চোখের পলকে পরিবর্তন হয় বলে গড় ভোল্টেজ মনে হয়।"
+    }
+  },
+  {
+    type: "FACT",
+    category: "PROGRAMMING",
+    en: {
+      title: "0.1 + 0.2 == 0.3 returns False in Python, JS & C/C++!",
+      explain: "Binary floating-point (IEEE 754) cannot store 0.1 and 0.2 exactly, so the sum evaluates to 0.30000000000000004."
+    },
+    bn: {
+      title: "Python, JS বা C/C++-এ 0.1 + 0.2 == 0.3 করলে উত্তর আসে False!",
+      explain: "বাইনারি ফ্লোটিং-পয়েন্ট (IEEE 754) 0.1 এবং 0.2 পুরোপুরি নিখুঁতভাবে রাখতে পারে না; যোগফল হয় 0.30000000000000004।"
+    }
+  },
+  {
+    type: "MYTH",
+    category: "ELECTRONICS",
+    en: {
+      title: "Myth: A 1.5V battery with huge current rating can electrocute you.",
+      explain: "Truth: Current harms, but Ohm's law (I = V/R) says dry skin resistance keeps current tiny at just 1.5V."
+    },
+    bn: {
+      title: "মিথ: ১.৫V ব্যাটারিতে অনেক অ্যাম্পিয়ার থাকলেই মানুষকে শক দিয়ে মারবে।",
+      explain: "সত্য: ক্ষতি কারেন্ট করে, কিন্তু ওহমের সূত্র (I = V/R) অনুযায়ী মানুষের শুকনো ত্বকের রেজিস্ট্যান্স বেশি হওয়ায় ১.৫V বিপজ্জনক কারেন্ট পাঠাতে পারে না।"
+    }
+  },
+  {
+    type: "FACT",
+    category: "ELECTRONICS",
+    en: {
+      title: "ESP32 GPIO pins are NOT 5V tolerant!",
+      explain: "ESP32 runs on 3.3V logic. Connecting raw 5V signals (like HC-SR04 Echo) directly can damage the pin—use a voltage divider."
+    },
+    bn: {
+      title: "ESP32-র GPIO পিনগুলো ৫V সহ্য করতে পারে না!",
+      explain: "ESP32 হলো 3.3V লজিক বোর্ড। ৫V সেন্সর সিগন্যাল (যেমন HC-SR04 Echo) সরাসরি না দিয়ে ভোল্টেজ ডিভাইডার ব্যবহার করা নিরাপদ।"
+    }
+  },
+  {
+    type: "MYTH",
+    category: "ELECTRONICS",
+    en: {
+      title: "Myth: Unplugged power supplies are always safe to touch inside.",
+      explain: "Truth: Large filter capacitors in SMPS or chargers can hold high voltage for minutes or hours after unplugging."
+    },
+    bn: {
+      title: "মিথ: প্লাগ খুলে ফেললেই পাওয়ার সাপ্লাইয়ের ভেতর হাত দেওয়া নিরাপদ।",
+      explain: "সত্য: SMPS বা চার্জারের বড় ক্যাপাসিটর প্লাগ খোলার পরও অনেকক্ষণ উচ্চ ভোল্টেজ জমিয়ে রাখতে পারে এবং শক দিতে পারে।"
+    }
+  },
+  {
+    type: "FACT",
+    category: "ELECTRONICS",
+    en: {
+      title: "On a 50 Hz AC line, a bulb dims and brightens 100 times per second.",
+      explain: "AC voltage crosses zero twice every cycle (50 × 2 = 100). Persistence of vision makes it appear completely steady."
+    },
+    bn: {
+      title: "৫০ Hz AC লাইনে একটি বাল্ব প্রতি সেকেন্ডে ১০০ বার উজ্জ্বল-ম্লান হয়।",
+      explain: "প্রতি সাইকেলে AC ভোল্টেজ ২ বার শূন্যে (0V) নামে (৫০ × ২ = ১০০ বার), কিন্তু আমাদের চোখ এত দ্রুত পরিবর্তন ধরতে পারে না।"
+    }
+  },
+  {
+    type: "MYTH",
+    category: "C / C++",
+    en: {
+      title: "Myth: delay() and millis() work the same way on Arduino.",
+      explain: "Truth: delay() freezes the chip so buttons/sensors get missed, while millis() tracks elapsed time without blocking loop()."
+    },
+    bn: {
+      title: "মিথ: Arduino কোডে delay() ও millis() একই কাজ করে।",
+      explain: "সত্য: delay() পুরো প্রোগ্রাম থামিয়ে রাখে, ফলে বাটন বা সেন্সর মিস হয়; কিন্তু millis() কোড না থামিয়েই একসাথে একাধিক কাজ চালায়।"
+    }
+  },
+  {
+    type: "FACT",
+    category: "ELECTRONICS",
+    en: {
+      title: "A transformer cannot step up or down steady DC voltage.",
+      explain: "Induction needs a changing magnetic flux (dΦ/dt). Steady DC creates zero induction and can overheat the primary coil."
+    },
+    bn: {
+      title: "ট্রান্সফরমার কখনোই ডিসি (DC) ভোল্টেজে কাজ করে না।",
+      explain: "ভোল্টেজ উৎপন্ন হতে পরিবর্তনশীল ম্যাগনেটিক ফ্লাক্স (dΦ/dt) লাগে; ডিসিতে তা না থাকায় প্রাইমারি কয়েল অতিরিক্ত গরম হয়ে পুড়ে যেতে পারে।"
+    }
+  },
+  {
+    type: "MYTH",
+    category: "ELECTRONICS",
+    en: {
+      title: "Myth: Adding resistors in parallel increases total resistance.",
+      explain: "Truth: Parallel branches give current extra paths, so total resistance drops below even the smallest resistor."
+    },
+    bn: {
+      title: "মিথ: প্যারালালে রেজিস্টর যোগ করলে মোট রেজিস্ট্যান্স বাড়ে।",
+      explain: "সত্য: প্যারালালে কারেন্ট যাওয়ার নতুন পথ তৈরি হয়, তাই মোট রেজিস্ট্যান্স সবচেয়ে ছোট রেজিস্টরের মানের চেয়েও কমে যায়।"
+    }
+  },
+  {
+    type: "FACT",
+    category: "C / C++",
+    en: {
+      title: "In C/C++, 'a' and \"a\" are completely different types.",
+      explain: "'a' is a single char (ASCII value 97), while \"a\" is a char array ending with a hidden null byte ('\\0')."
+    },
+    bn: {
+      title: "C/C++ ভাষায় 'a' এবং \"a\" কিন্তু এক জিনিস নয়!",
+      explain: "'a' হলো একটি সিঙ্গেল ক্যারেক্টার (ASCII মান 97), আর \"a\" হলো একটি স্ট্রিং অ্যারে যার শেষে গোপন '\\0' (null) থাকে।"
+    }
+  },
+  {
+    type: "MYTH",
+    category: "PYTHON",
+    en: {
+      title: "Myth: Python's '==' and 'is' operators mean the exact same thing.",
+      explain: "Truth: '==' compares values, while 'is' checks whether both variables point to the exact same object in memory."
+    },
+    bn: {
+      title: "মিথ: Python-এ '==' এবং 'is' একই কাজ করে।",
+      explain: "সত্য: '==' দুটি ভেরিয়েবলের মান সমান কি না দেখে, আর 'is' দেখে দুটি মেমোরির একই জায়গায় থাকা অবজেক্ট কি না।"
+    }
+  },
+  {
+    type: "FACT",
+    category: "ELECTRONICS",
+    en: {
+      title: "Electrons actually drift slower than a snail inside a DC wire!",
+      explain: "Typical drift velocity is fractions of a mm per second, yet the electromagnetic signal travels nearly at light speed."
+    },
+    bn: {
+      title: "ডিসি তারের ভেতর ইলেকট্রন শামুকের চেয়েও ধীরে চলে!",
+      explain: "সাধারণ তারে ইলেকট্রনের গড় গতি সেকেন্ডে মাত্র মিলিমিটারের ভগ্নাংশ, কিন্তু ইলেকট্রিক সিগন্যাল প্রায় আলোর গতিতে ছড়ায়।"
+    }
+  },
+  {
+    type: "MYTH",
+    category: "ELECTRONICS",
+    en: {
+      title: "Myth: Modern Li-ion batteries must drain to 0% before recharging.",
+      explain: "Truth: That applied to older NiCd batteries. Li-ion cells generally last longer with partial charges (often 20%–80%)."
+    },
+    bn: {
+      title: "মিথ: নতুন লিথিয়াম ব্যাটারি ০% না করে চার্জ দিলে নষ্ট হয়ে যায়।",
+      explain: "সত্য: এটি পুরনো NiCd ব্যাটারির নিয়ম ছিল। আধুনিক Li-ion ব্যাটারি সাধারণত ২০%–৮০% চার্জের মধ্যে রাখলে বেশি দিন ভালো থাকে।"
+    }
+  },
+  {
+    type: "MYTH",
+    category: "C / C++",
+    en: {
+      title: "Myth: C++ is always much slower than plain C.",
+      explain: "Truth: Clean C++ compiles to native machine code with zero-cost abstractions, usually matching C's execution speed."
+    },
+    bn: {
+      title: "মিথ: C++ সবসময় C-এর চেয়ে অনেক স্লো হয়।",
+      explain: "সত্য: ভালোভাবে লেখা C++ কোডও C-এর মতোই মেশিন কোডে কম্পাইল হয় এবং সাধারণত C-এর সমান গতিতেই চলে।"
+    }
+  },
+  {
+    type: "FACT",
+    category: "ELECTRONICS",
+    en: {
+      title: "An LED without a resistor can burn out within seconds.",
+      explain: "Above its forward voltage (Vf), current shoots up rapidly for even tiny voltage rises—always add a current-limiting resistor."
+    },
+    bn: {
+      title: "রেজিস্টর ছাড়া LED লাগালে সেটি কয়েক সেকেন্ডেই পুড়ে যেতে পারে।",
+      explain: "Vf পার হলে সামান্য ভোল্টেজ বাড়লেও LED-র কারেন্ট অনেক বেশি বেড়ে যায়; তাই নিরাপদে চালাতে সিরিজ রেজিস্টর ব্যবহার করা জরুরি।"
+    }
+  }
+];
+
+const TF_QUEUE_KEY = "cholo_biddut_fact_queue_v1";
+const tfState = { currentIdx: 0 };
+
+function tfBuildShuffledQueue(excludeLastIdx = -1) {
+  const arr = TERMINAL_FACTS.map((_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  if (arr.length > 1 && arr[0] === excludeLastIdx) {
+    [arr[0], arr[arr.length - 1]] = [arr[arr.length - 1], arr[0]];
+  }
+  return arr;
+}
+
+function tfPickNextIndex() {
+  let queue = [];
+  let lastIdx = -1;
+  try {
+    const saved = JSON.parse(localStorage.getItem(TF_QUEUE_KEY));
+    if (saved && Array.isArray(saved.queue)) {
+      queue = saved.queue.filter(i => Number.isInteger(i) && i >= 0 && i < TERMINAL_FACTS.length);
+      lastIdx = Number.isInteger(saved.lastIdx) ? saved.lastIdx : -1;
+    }
+  } catch (e) {}
+
+  if (queue.length === 0) {
+    queue = tfBuildShuffledQueue(lastIdx);
+  }
+
+  const nextIdx = queue.shift();
+  try {
+    localStorage.setItem(TF_QUEUE_KEY, JSON.stringify({ queue, lastIdx: nextIdx }));
+  } catch (e) {}
+  return nextIdx;
+}
+
+function renderTerminalFact() {
+  const titleEl = document.getElementById("tfTitle");
+  const expEl = document.getElementById("tfExplain");
+  const cmdEl = document.getElementById("tfCommand");
+  const badgeEl = document.getElementById("tfTypeBadge");
+  const catEl = document.getElementById("tfCategory");
+  const countEl = document.getElementById("tfCounter");
+  if (!titleEl || !expEl) return;
+
+  const item = TERMINAL_FACTS[tfState.currentIdx] || TERMINAL_FACTS[0];
+  const lang = typeof state !== "undefined" && state.lang === "bn" ? "bn" : "en";
+  const content = item[lang] || item.en;
+  const isMyth = item.type === "MYTH";
+
+  if (cmdEl) cmdEl.textContent = isMyth ? "> myth.check()" : "> fact.random()";
+  if (badgeEl) {
+    badgeEl.textContent = isMyth
+      ? (lang === "bn" ? "মিথ বনাম সত্য" : "MYTH")
+      : (lang === "bn" ? "জেনে রাখুন" : "FACT");
+    badgeEl.className = `tf-badge ${isMyth ? "is-myth" : "is-fact"}`;
+  }
+  if (catEl) catEl.textContent = item.category;
+  titleEl.textContent = content.title;
+  expEl.textContent = content.explain;
+  if (countEl) {
+    countEl.textContent = `${String(tfState.currentIdx + 1).padStart(2, "0")} / ${String(TERMINAL_FACTS.length).padStart(2, "0")}`;
+  }
+}
+
+function initTerminalFacts() {
+  if (!document.getElementById("tfTitle")) return;
+  tfState.currentIdx = tfPickNextIndex();
+  renderTerminalFact();
+
+  const nextBtn = document.getElementById("tfNextBtn");
+  if (nextBtn && !nextBtn.dataset.bound) {
+    nextBtn.dataset.bound = "1";
+    nextBtn.addEventListener("click", () => {
+      tfState.currentIdx = tfPickNextIndex();
+      renderTerminalFact();
+    });
+  }
+}
+
+window.renderCholoTerminalFact = renderTerminalFact;
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initTerminalFacts);
+} else {
+  initTerminalFacts();
 }
