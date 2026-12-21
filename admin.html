@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#f4f7fb" />
   <title>Admin Command Center | Cholo Biddut Lab</title>
   <link rel="icon" type="image/png" href="CholoBiddut.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,75 +15,124 @@
     .admin-wrap {
       position: relative;
       z-index: 1;
-      padding: 36px 0 72px;
+      padding: 28px 0 68px;
     }
-    .gate-card, .admin-card {
+
+    .gate-card,
+    .admin-card {
       background: var(--bg-card);
-      backdrop-filter: blur(12px);
       border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 26px;
-      margin-bottom: 24px;
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
     }
+
     .gate-card {
-      max-width: 520px;
-      margin: 40px auto;
+      max-width: 500px;
+      margin: 44px auto;
       text-align: center;
     }
+
+    .gate-card h2 {
+      margin: 8px 0 10px;
+      font-size: 1.55rem;
+    }
+
+    /* Keep Admin Logout always visible even on small phones */
+    #adminLogoutBtn {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .admin-back-link {
+      text-decoration: none;
+      white-space: nowrap;
+      min-height: 38px;
+    }
+
+    /* Tabs */
     .admin-tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       border-bottom: 1px solid var(--border-color);
       padding-bottom: 14px;
     }
+
     .admin-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       background: var(--bg-card);
       color: var(--text-muted);
       border: 1px solid var(--border-color);
       border-radius: 9px;
-      padding: 9px 15px;
+      padding: 9px 14px;
       font-family: var(--font-sans);
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.2s;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
-    .admin-tab-btn.active, .admin-tab-btn:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+
+    .admin-tab-btn:hover {
+      border-color: var(--brand-blue);
       color: var(--text-main);
     }
+
+    .admin-tab-btn.active {
+      background: var(--brand-blue);
+      border-color: var(--brand-blue);
+      color: #ffffff;
+    }
+
     .pending-badge {
       background: var(--accent);
-      color: #050505;
+      color: #0b1220;
       border-radius: 999px;
       padding: 1px 7px;
-      font-size: 0.74rem;
-      margin-left: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.4;
     }
+
+    /* Form Layouts */
     .form-grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
+
     .form-grid-3 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
     }
+
     .field-group {
       margin-bottom: 14px;
+      min-width: 0;
     }
+
     .field-group label {
       display: block;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--text-muted);
       margin-bottom: 5px;
     }
-    .field-group input, .field-group select, .field-group textarea {
+
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
       width: 100%;
       background: var(--bg-input);
       color: var(--text-main);
@@ -93,24 +143,32 @@
       font-size: 0.93rem;
       outline: none;
     }
+
     .field-group textarea {
-      min-height: 88px;
+      min-height: 86px;
       resize: vertical;
+      line-height: 1.5;
     }
+
     .field-group textarea.code-input {
       font-family: var(--font-mono);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       min-height: 110px;
     }
-    .field-group input:focus, .field-group select:focus, .field-group textarea:focus {
-      border-color: var(--accent);
+
+    .field-group input:focus,
+    .field-group select:focus,
+    .field-group textarea:focus {
+      border-color: var(--brand-blue);
     }
+
     .check-row {
       display: flex;
       flex-wrap: wrap;
       gap: 18px;
       margin-bottom: 16px;
     }
+
     .check-label {
       display: inline-flex;
       align-items: center;
@@ -120,63 +178,91 @@
       color: var(--text-main);
       font-weight: 600;
     }
+
     .check-label input[type="checkbox"] {
       width: 18px;
       height: 18px;
-      accent-color: var(--accent);
+      accent-color: var(--brand-blue);
     }
+
     .options-editor {
-      background: rgba(6, 9, 19, 0.55);
+      background: var(--bg-input);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 16px;
+      padding: 15px;
       margin-bottom: 16px;
     }
+
     .opt-pair-row {
       display: grid;
-      grid-template-columns: 34px 1fr 1fr;
+      grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr);
       gap: 10px;
       align-items: center;
       margin-bottom: 10px;
     }
+
     .opt-letter-badge {
-      height: 36px;
+      height: 38px;
       border-radius: 8px;
       background: var(--accent-soft);
-      color: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid rgba(255, 153, 0, 0.45);
       font-family: var(--font-mono);
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
     }
+
+    .options-editor input {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .options-editor input:focus {
+      border-color: var(--brand-blue);
+    }
+
+    /* Card Items */
     .q-list-item {
       background: var(--bg-input);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 15px 17px;
+      padding: 14px 16px;
       margin-bottom: 12px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 14px;
+      gap: 12px;
     }
+
     .q-list-meta {
-      font-size: 0.76rem;
-      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--brand-blue-bright);
       margin-bottom: 4px;
     }
+
     .action-btn-group {
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
       align-items: center;
+      flex-shrink: 0;
     }
+
     .btn-delete {
-      background: rgba(239, 68, 68, 0.14);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(220, 38, 38, 0.12);
+      color: #dc2626;
+      border: 1px solid rgba(220, 38, 38, 0.45);
       border-radius: 8px;
       padding: 6px 12px;
       font-family: var(--font-mono);
@@ -184,14 +270,20 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    [data-theme="dark"] .btn-delete {
+      color: #f87171;
+    }
+
     .btn-delete:hover {
       background: var(--danger);
-      color: #fff;
+      color: #ffffff;
     }
+
     .btn-approve {
-      background: rgba(34, 197, 94, 0.16);
-      color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.5);
+      background: rgba(22, 163, 74, 0.14);
+      color: #15803d;
+      border: 1px solid rgba(22, 163, 74, 0.45);
       border-radius: 8px;
       padding: 6px 12px;
       font-family: var(--font-mono);
@@ -199,10 +291,16 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    [data-theme="dark"] .btn-approve {
+      color: #4ade80;
+    }
+
     .btn-approve:hover {
       background: var(--success);
-      color: #050505;
+      color: #ffffff;
     }
+
     .btn-mini-action {
       background: var(--bg-card);
       color: var(--text-main);
@@ -214,63 +312,78 @@
       font-weight: 700;
       cursor: pointer;
     }
+
     .btn-mini-action:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+      border-color: var(--brand-blue);
+      color: var(--brand-blue-bright);
     }
-    /* Live YouTube Thumbnail Preview in Admin */
+
+    /* YouTube Thumbnail Preview */
     .yt-preview-box {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 14px;
-      background: rgba(6, 9, 19, 0.6);
-      border: 1px dashed rgba(255, 153, 0, 0.45);
+      background: var(--bg-input);
+      border: 1px dashed var(--brand-blue);
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 14px;
     }
+
     .yt-preview-img {
       width: 192px;
       aspect-ratio: 16 / 9;
       object-fit: cover;
       border-radius: 8px;
       border: 1px solid var(--border-color);
-      background: #000;
+      background: #0f172a;
       flex-shrink: 0;
     }
+
     .admin-proj-thumb {
       width: 128px;
       aspect-ratio: 16 / 9;
       object-fit: cover;
       border-radius: 8px;
       border: 1px solid var(--border-color);
-      background: #050811;
+      background: #0f172a;
       flex-shrink: 0;
     }
+
+    /* KPIs & Users Table */
     .users-kpi-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
     }
+
+    .users-kpi-grid.kpi-grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .kpi-box {
       background: var(--bg-input);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px 16px;
     }
+
     .kpi-label {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      letter-spacing: 0.6px;
-    }
-    .kpi-val {
-      font-size: 1.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      color: var(--accent);
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .kpi-val {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--brand-blue-bright);
       margin-top: 4px;
     }
+
     .users-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -278,6 +391,7 @@
       margin-bottom: 16px;
       align-items: center;
     }
+
     .users-toolbar input {
       flex: 1;
       min-width: 220px;
@@ -287,7 +401,14 @@
       border-radius: 9px;
       padding: 10px 13px;
       font-size: 0.92rem;
+      outline: none;
     }
+
+    .users-toolbar input:focus,
+    .users-toolbar select:focus {
+      border-color: var(--brand-blue);
+    }
+
     .users-toolbar select {
       background: var(--bg-input);
       color: var(--text-main);
@@ -295,108 +416,181 @@
       border-radius: 9px;
       padding: 10px 12px;
       font-size: 0.88rem;
+      outline: none;
     }
+
     .email-cell {
       font-size: 0.84rem;
       color: var(--text-muted);
       word-break: break-all;
     }
+
     .legacy-tag {
       display: inline-block;
-      font-size: 0.7rem;
-      padding: 1px 7px;
+      font-size: 0.72rem;
+      padding: 2px 8px;
       border-radius: 6px;
-      background: rgba(148, 163, 184, 0.16);
-      color: var(--text-muted);
-      border: 1px solid var(--border-color);
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue-bright);
+      border: 1px solid rgba(11, 116, 222, 0.35);
     }
+
+    .toast-item.err {
+      border-color: var(--danger) !important;
+      border-left-color: var(--danger) !important;
+    }
+
+    .config-warn-banner {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #f87171;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: left;
+    }
+
     @media (max-width: 768px) {
-      .form-grid-2, .form-grid-3, .opt-pair-row, .users-kpi-grid {
+      .admin-card,
+      .gate-card {
+        padding: 16px 14px;
+      }
+
+      .admin-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 10px;
+        scrollbar-width: none;
+      }
+
+      .admin-tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .form-grid-2,
+      .form-grid-3,
+      .opt-pair-row,
+      .users-kpi-grid,
+      .users-kpi-grid.kpi-grid-2 {
         grid-template-columns: 1fr;
       }
+
+      .opt-letter-badge {
+        width: 40px;
+        height: 32px;
+      }
+
       .yt-preview-img {
         width: 100%;
+      }
+
+      .field-group input,
+      .field-group select,
+      .field-group textarea,
+      .options-editor input,
+      .users-toolbar input,
+      .users-toolbar select {
+        font-size: 16px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="bg-fx-layer" aria-hidden="true">
-    <div class="bg-grid-dots"></div>
-    <div class="ambient-glow glow-orange"></div>
-  </div>
-  <div id="toastContainer" class="toast-container"></div>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
+  <!-- Navbar -->
   <header class="navbar">
     <div class="container nav-inner">
       <a href="index.html" class="brand-logo" aria-label="Back to Cholo Biddut">
         <img src="CholoBiddut.png" alt="Cholo Biddut Logo" />
       </a>
       <div class="nav-actions">
-        <a href="index.html" class="pill-btn" style="text-decoration:none;">← Back to Lab</a>
-        <button id="adminLogoutBtn" class="logout-mini hidden">Logout</button>
+        <button id="adminThemeBtn" type="button" class="icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
+          <span id="adminThemeIcon">☾</span>
+        </button>
+        <a href="index.html" class="pill-btn admin-back-link">← Lab</a>
+        <button id="adminLogoutBtn" type="button" class="logout-mini hidden">Logout</button>
       </div>
     </div>
   </header>
 
   <main class="admin-wrap">
     <div class="container">
+      <!-- State 1: Checking Auth -->
       <div id="loadingBox" class="gate-card">
         <span class="mono section-index">SECURITY CHECK</span>
         <h2>Verifying Admin Session...</h2>
+        <p class="mono" style="color:var(--text-muted); font-size:0.86rem;">Please wait a moment.</p>
       </div>
 
+      <!-- State 2: Not Logged In -->
       <div id="loginBox" class="gate-card hidden">
         <span class="mono section-index">ADMIN AUTHENTICATION</span>
         <h2>Cholo Biddut <span class="accent">Command Center</span></h2>
-        <p style="color:var(--text-muted); margin:12px 0 20px;">Sign in with your authorized Admin Gmail account.</p>
-        <button id="adminLoginBtn" class="google-login-btn" style="margin:0 auto;">
+        <p style="color:var(--text-muted); margin:10px 0 20px; font-size:0.94rem;">Sign in with your authorized Admin Gmail account to manage the live platform.</p>
+        <div id="configWarnBox" class="config-warn-banner hidden"></div>
+        <button id="adminLoginBtn" type="button" class="google-login-btn" style="margin:0 auto;">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+            <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.3 0 10.1 0 12s.6 3.7 1.6 5.6l3.7-2.8z"/>
+            <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
+          </svg>
           <span>Sign in with Admin Google Account</span>
         </button>
       </div>
 
+      <!-- State 3: Unauthorized User -->
       <div id="deniedBox" class="gate-card hidden">
         <span class="mono section-index" style="color:var(--danger);">403 // ACCESS DENIED</span>
         <h2>Unauthorized Account</h2>
-        <p id="deniedMsg" style="color:var(--text-muted); margin:12px 0 20px;"></p>
+        <p id="deniedMsg" style="color:var(--text-muted); margin:10px 0 20px;"></p>
         <a href="index.html" class="btn-primary">Return to Website</a>
       </div>
 
+      <!-- State 4: Authorized Admin Control Center -->
       <div id="dashboardBox" class="hidden">
         <div class="section-top-flex" style="margin-bottom:16px;">
           <div>
             <span class="mono section-index">FULL PLATFORM CONTROL</span>
-            <h1 class="section-title">Admin <span class="accent">Control Center.</span></h1>
+            <h1 class="section-title" style="margin-bottom:0;">Admin <span class="accent">Control Center.</span></h1>
           </div>
           <div class="stats-bar mono">
-            <span>ADMIN: <strong class="accent" id="adminEmailDisplay"></strong></span>
+            <span>ADMIN: <strong style="color:var(--brand-blue-bright);" id="adminEmailDisplay"></strong></span>
           </div>
         </div>
 
-        <!-- 6 Navigation Tabs -->
-        <div class="admin-tabs">
-          <button type="button" class="admin-tab-btn active" data-tab="tabQuestions">1. Questions</button>
-          <button type="button" class="admin-tab-btn" data-tab="tabPending">
+        <!-- 7 Navigation Tabs -->
+        <div class="admin-tabs" role="tablist">
+          <button type="button" class="admin-tab-btn active" data-tab="tabQuestions" role="tab">1. Questions</button>
+          <button type="button" class="admin-tab-btn" data-tab="tabPending" role="tab">
             2. Submissions <span id="pendingCountBadge" class="pending-badge">0</span>
           </button>
-          <button type="button" class="admin-tab-btn" data-tab="tabCalculators">3. Calculators</button>
-          <button type="button" class="admin-tab-btn" data-tab="tabProjects">
+          <button type="button" class="admin-tab-btn" data-tab="tabCalculators" role="tab">3. Calculators</button>
+          <button type="button" class="admin-tab-btn" data-tab="tabProjects" role="tab">
             4. Projects &amp; Videos <span id="projectsCountBadge" class="pending-badge">0</span>
           </button>
-          <button type="button" class="admin-tab-btn" data-tab="tabNotices">5. Notices &amp; Notes</button>
-          <button type="button" class="admin-tab-btn" data-tab="tabUsers">
+          <button type="button" class="admin-tab-btn" data-tab="tabNotices" role="tab">5. Notices &amp; Notes</button>
+          <button type="button" class="admin-tab-btn" data-tab="tabUsers" role="tab">
             6. Users <span id="usersCountBadge" class="pending-badge">0</span>
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="tabFacts" role="tab">
+            7. Facts &amp; Myths <span id="factsCountBadge" class="pending-badge">0</span>
           </button>
         </div>
 
-        <!-- TAB 1: QUESTIONS BANK -->
+        <!-- =========================================================
+             TAB 1: QUESTIONS BANK
+             ========================================================= -->
         <div id="tabQuestions" class="admin-tab-panel">
           <div class="admin-card">
-            <h3 style="margin-bottom:16px;">Publish New Bilingual Question</h3>
+            <h3 style="margin-bottom:14px;">Publish New Bilingual Question</h3>
             <form id="questionForm">
               <div class="form-grid-3">
                 <div class="field-group">
-                  <label>Category</label>
+                  <label for="qCategory">Category</label>
                   <select id="qCategory" required>
                     <option value="electronics">Electronics</option>
                     <option value="cpp">C / C++</option>
@@ -404,7 +598,7 @@
                   </select>
                 </div>
                 <div class="field-group">
-                  <label>Difficulty Tag</label>
+                  <label for="qDifficulty">Difficulty Tag</label>
                   <select id="qDifficulty" required>
                     <option value="BASIC|বেসিক">Basic (বেসিক)</option>
                     <option value="INTERMEDIATE|মাঝারি">Intermediate (মাঝারি)</option>
@@ -413,25 +607,31 @@
                   </select>
                 </div>
                 <div class="field-group">
-                  <label>YouTube Video Explanation URL (Optional)</label>
+                  <label for="qYoutube">YouTube Explanation URL (Optional)</label>
                   <input type="url" id="qYoutube" placeholder="https://youtube.com/watch?v=..." />
                 </div>
               </div>
 
               <div class="form-grid-2">
-                <div class="field-group"><label>Question (English) *</label><textarea id="qEn" required></textarea></div>
-                <div class="field-group"><label>প্রশ্ন (বাংলা) *</label><textarea id="qBn" required></textarea></div>
+                <div class="field-group">
+                  <label for="qEn">Question (English) *</label>
+                  <textarea id="qEn" placeholder="Enter question in English..." required></textarea>
+                </div>
+                <div class="field-group">
+                  <label for="qBn">প্রশ্ন (বাংলা) *</label>
+                  <textarea id="qBn" placeholder="বাংলায় প্রশ্ন লিখুন..." required></textarea>
+                </div>
               </div>
 
               <div class="field-group">
-                <label>Code Snippet (Optional)</label>
+                <label for="qCode">Code Snippet (Optional)</label>
                 <textarea id="qCode" class="code-input" placeholder="Paste C/C++ or Python code here..."></textarea>
               </div>
 
               <div class="options-editor">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                  <strong class="mono" style="font-size:0.83rem; color:var(--accent);">OPTIONS (A, B, C, D)</strong>
-                  <button type="button" id="copyOptsBtn" class="mini-reset">Copy EN → BN</button>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                  <strong class="mono" style="font-size:0.82rem; color:var(--brand-blue-bright);">OPTIONS (A, B, C, D)</strong>
+                  <button type="button" id="copyOptsBtn" class="btn-mini-action">Copy EN → BN</button>
                 </div>
                 <div class="opt-pair-row"><span class="opt-letter-badge">A</span><input type="text" id="optEn0" placeholder="Option A (EN)" required /><input type="text" id="optBn0" placeholder="অপশন A (BN)" required /></div>
                 <div class="opt-pair-row"><span class="opt-letter-badge">B</span><input type="text" id="optEn1" placeholder="Option B (EN)" required /><input type="text" id="optBn1" placeholder="অপশন B (BN)" required /></div>
@@ -440,7 +640,7 @@
               </div>
 
               <div class="field-group">
-                <label>Correct Answer</label>
+                <label for="qAnswer">Correct Answer</label>
                 <select id="qAnswer">
                   <option value="0">Option A</option>
                   <option value="1">Option B</option>
@@ -450,46 +650,71 @@
               </div>
 
               <div class="form-grid-2">
-                <div class="field-group"><label>Detailed Explanation (English) *</label><textarea id="expEn" required></textarea></div>
-                <div class="field-group"><label>বিস্তারিত ব্যাখ্যা (বাংলা) *</label><textarea id="expBn" required></textarea></div>
+                <div class="field-group">
+                  <label for="expEn">Detailed Explanation (English) *</label>
+                  <textarea id="expEn" placeholder="Explain why this answer is correct..." required></textarea>
+                </div>
+                <div class="field-group">
+                  <label for="expBn">বিস্তারিত ব্যাখ্যা (বাংলা) *</label>
+                  <textarea id="expBn" placeholder="বিস্তারিত ব্যাখ্যা লিখুন..." required></textarea>
+                </div>
               </div>
 
-              <button type="submit" id="publishQBtn" class="btn-primary" style="width:100%;">🚀 Publish Question to Live Website</button>
+              <button type="submit" id="publishQBtn" class="btn-primary" style="width:100%;">Publish Question to Live Website</button>
             </form>
           </div>
 
           <div class="admin-card">
-            <h3 style="margin-bottom:14px;">Published Cloud Questions (<span id="cloudQCount" class="accent">0</span>)</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <h3>Published Cloud Questions (<span id="cloudQCount" class="accent">0</span>)</h3>
+              <button type="button" id="refreshQuestionsBtn" class="pill-btn mono">↻ Refresh</button>
+            </div>
             <div id="cloudQuestionsList"></div>
           </div>
         </div>
 
-        <!-- TAB 2: PENDING USER SUBMISSIONS -->
+        <!-- =========================================================
+             TAB 2: PENDING USER SUBMISSIONS
+             ========================================================= -->
         <div id="tabPending" class="admin-tab-panel hidden">
           <div class="admin-card">
-            <h3 style="margin-bottom:6px;">Community Submitted Questions</h3>
-            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
-              Review questions submitted by users. Clicking <strong>Approve &amp; Publish</strong> moves the question directly into the live question bank!
-            </p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <div>
+                <h3>Community Submitted Questions</h3>
+                <p style="color:var(--text-muted); font-size:0.88rem;">Review questions sent by users. Clicking <strong>Approve &amp; Publish</strong> adds the question directly to the live bank.</p>
+              </div>
+              <button type="button" id="refreshPendingBtn" class="pill-btn mono">↻ Refresh</button>
+            </div>
             <div id="pendingListContainer"></div>
           </div>
         </div>
 
-        <!-- TAB 3: CUSTOM CALCULATORS -->
+        <!-- =========================================================
+             TAB 3: CUSTOM CALCULATOR BUILDER
+             ========================================================= -->
         <div id="tabCalculators" class="admin-tab-panel hidden">
           <div class="admin-card">
             <h3 style="margin-bottom:6px;">Create Custom Formula Calculator</h3>
-            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+            <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:14px;">
               Define input variables (e.g., <code>f</code>, <code>C</code>) and write a math formula using <code>+ - * / ^ PI sqrt() pow() sin() cos() log10()</code>.
             </p>
             <form id="calcBuilderForm">
               <div class="form-grid-2">
-                <div class="field-group"><label>Calculator Title *</label><input type="text" id="cTitleEn" placeholder="e.g. Capacitive Reactance (Xc)" required /></div>
-                <div class="field-group"><label>Formula Display Label *</label><input type="text" id="cFormulaDisp" placeholder="e.g. Xc = 1 / (2 × π × f × C)" required /></div>
+                <div class="field-group">
+                  <label for="cTitleEn">Calculator Title *</label>
+                  <input type="text" id="cTitleEn" placeholder="e.g. Capacitive Reactance (Xc)" required />
+                </div>
+                <div class="field-group">
+                  <label for="cFormulaDisp">Formula Display Label *</label>
+                  <input type="text" id="cFormulaDisp" placeholder="e.g. Xc = 1 / (2 × π × f × C)" required />
+                </div>
               </div>
-              <div class="field-group"><label>Short Description / Instructions</label><input type="text" id="cDesc" placeholder="e.g. Enter AC frequency in Hz and capacitance in microfarads (μF)." /></div>
+              <div class="field-group">
+                <label for="cDesc">Short Description / Instructions</label>
+                <input type="text" id="cDesc" placeholder="e.g. Enter AC frequency in Hz and capacitance in μF." />
+              </div>
               <div class="options-editor">
-                <strong class="mono" style="display:block; font-size:0.82rem; color:var(--accent); margin-bottom:10px;">INPUT VARIABLES (UP TO 3)</strong>
+                <strong class="mono" style="display:block; font-size:0.82rem; color:var(--brand-blue-bright); margin-bottom:10px;">INPUT VARIABLES (UP TO 3)</strong>
                 <div class="form-grid-3" style="margin-bottom:8px;">
                   <input type="text" id="cSym0" placeholder="Symbol 1 (e.g. f) *" required />
                   <input type="text" id="cLbl0" placeholder="Label 1 (e.g. Frequency Hz) *" required />
@@ -507,53 +732,67 @@
                 </div>
               </div>
               <div class="form-grid-3">
-                <div class="field-group"><label>Math Formula Expression *</label><input type="text" id="cFormula" class="mono" placeholder="e.g. 1 / (2 * PI * f * C * 1e-6)" required /></div>
-                <div class="field-group"><label>Output Label *</label><input type="text" id="cOutLabel" placeholder="e.g. Reactance Xc" required /></div>
-                <div class="field-group"><label>Output Unit</label><input type="text" id="cOutUnit" placeholder="e.g. Ω" /></div>
+                <div class="field-group">
+                  <label for="cFormula">Math Formula Expression *</label>
+                  <input type="text" id="cFormula" class="mono" placeholder="1 / (2 * PI * f * C * 1e-6)" required />
+                </div>
+                <div class="field-group">
+                  <label for="cOutLabel">Output Label *</label>
+                  <input type="text" id="cOutLabel" placeholder="e.g. Reactance Xc" required />
+                </div>
+                <div class="field-group">
+                  <label for="cOutUnit">Output Unit</label>
+                  <input type="text" id="cOutUnit" placeholder="e.g. Ω" />
+                </div>
               </div>
-              <button type="submit" class="btn-primary" style="width:100%;">⚡ Publish Custom Calculator to Dropdown</button>
+              <button type="submit" id="publishCalcBtn" class="btn-primary" style="width:100%;">Publish Custom Calculator to Dropdown</button>
             </form>
           </div>
           <div class="admin-card">
-            <h3 style="margin-bottom:14px;">Active Custom Calculators (<span id="cloudCalcCount" class="accent">0</span>)</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <h3>Active Custom Calculators (<span id="cloudCalcCount" class="accent">0</span>)</h3>
+              <button type="button" id="refreshCalcsBtn" class="pill-btn mono">↻ Refresh</button>
+            </div>
             <div id="cloudCalcList"></div>
           </div>
         </div>
 
-        <!-- TAB 4: PROJECTS, EXPERIMENTS & YOUTUBE VIDEOS -->
+        <!-- =========================================================
+             TAB 4: PROJECTS, EXPERIMENTS & YOUTUBE VIDEOS
+             ========================================================= -->
         <div id="tabProjects" class="admin-tab-panel hidden">
           <div class="admin-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
               <div>
                 <h3 id="projFormHeading">Share New Project, Experiment or YouTube Video</h3>
-                <p style="color:var(--text-muted); font-size:0.88rem;">Paste a YouTube link to automatically show its thumbnail and built-in video player on the live website.</p>
+                <p style="color:var(--text-muted); font-size:0.88rem;">Paste a YouTube link to automatically display its thumbnail and built-in player on the site.</p>
               </div>
-              <button type="button" id="cancelProjEditBtn" class="mini-reset hidden">Cancel Edit</button>
+              <button type="button" id="cancelProjEditBtn" class="btn-mini-action hidden">Cancel Edit</button>
             </div>
 
             <form id="projectForm">
               <div class="form-grid-2">
                 <div class="field-group">
-                  <label>Project / Video Title (শিরোনাম) *</label>
+                  <label for="pTitle">Project / Video Title (শিরোনাম) *</label>
                   <input type="text" id="pTitle" placeholder="যেমন: Arduino দিয়ে Automatic Smart Light প্রজেক্ট" required />
                 </div>
                 <div class="field-group">
-                  <label>Type (ক্যাটাগরি)</label>
+                  <label for="pType">Type (ক্যাটাগরি)</label>
                   <select id="pType">
-                    <option value="PROJECT">⚡ Project (প্রজেক্ট)</option>
-                    <option value="EXPERIMENT">🔬 Experiment (এক্সপেরিমেন্ট)</option>
-                    <option value="VIDEO">▶ YouTube Video (ভিডিও টিউটোরিয়াল)</option>
+                    <option value="PROJECT">Project (প্রজেক্ট)</option>
+                    <option value="EXPERIMENT">Experiment (এক্সপেরিমেন্ট)</option>
+                    <option value="VIDEO">YouTube Video (ভিডিও টিউটোরিয়াল)</option>
                   </select>
                 </div>
               </div>
 
               <div class="form-grid-2">
                 <div class="field-group">
-                  <label>YouTube Video URL (লিংক দিলেই থাম্বনেইল চলে আসবে)</label>
+                  <label for="pYoutube">YouTube Video URL (থাম্বনেইল স্বয়ংক্রিয়ভাবে আসবে)</label>
                   <input type="url" id="pYoutube" placeholder="https://youtu.be/... বা https://youtube.com/watch?v=..." />
                 </div>
                 <div class="field-group">
-                  <label>Custom Thumbnail Image URL (ঐচ্ছিক — YouTube না থাকলে)</label>
+                  <label for="pThumbUrl">Custom Thumbnail Image URL (ঐচ্ছিক)</label>
                   <input type="url" id="pThumbUrl" placeholder="https://.../project-photo.jpg" />
                 </div>
               </div>
@@ -568,26 +807,26 @@
               </div>
 
               <div class="field-group">
-                <label>Short Summary (কার্ডে ২ লাইনে দেখাবে) *</label>
-                <input type="text" id="pSummary" placeholder="যেমন: LDR ও রিলে ব্যবহার করে অন্ধকার হলে স্বয়ংক্রিয়ভাবে লাইট চালু হওয়ার সহজ সার্কিট।" required />
+                <label for="pSummary">Short Summary (কার্ডে সংক্ষেপে দেখাবে) *</label>
+                <input type="text" id="pSummary" placeholder="যেমন: LDR ও রিলে ব্যবহার করে অন্ধকার হলে লাইট জ্বলার সহজ সার্কিট।" required />
               </div>
 
               <div class="field-group">
-                <label>Full Description / How It Works (বিস্তারিত বিবরণ)</label>
+                <label for="pDesc">Full Description / How It Works (বিস্তারিত বিবরণ)</label>
                 <textarea id="pDesc" style="min-height:110px;" placeholder="সার্কিট কীভাবে কাজ করে, কেন কোন কম্পোনেন্ট ব্যবহার করা হয়েছে, বা এক্সপেরিমেন্টের ফলাফল লিখুন..."></textarea>
               </div>
 
               <div class="form-grid-3">
                 <div class="field-group">
-                  <label>Components Used (কমা দিয়ে লিখুন)</label>
+                  <label for="pComponents">Components Used (কমা দিয়ে লিখুন)</label>
                   <input type="text" id="pComponents" placeholder="Arduino UNO, Relay, LDR, 10kΩ" />
                 </div>
                 <div class="field-group">
-                  <label>Code / Circuit / Drive Link (ঐচ্ছিক)</label>
+                  <label for="pCodeUrl">Code / Circuit / Drive Link (ঐচ্ছিক)</label>
                   <input type="url" id="pCodeUrl" placeholder="https://github.com/..." />
                 </div>
                 <div class="field-group">
-                  <label>Button Text for Link</label>
+                  <label for="pCodeLabel">Button Text for Link</label>
                   <input type="text" id="pCodeLabel" placeholder="যেমন: Source Code / Diagram" />
                 </div>
               </div>
@@ -603,17 +842,22 @@
                 </label>
               </div>
 
-              <button type="submit" id="publishProjBtn" class="btn-primary" style="width:100%;">🚀 Publish Project / Video</button>
+              <button type="submit" id="publishProjBtn" class="btn-primary" style="width:100%;">Publish Project / Video</button>
             </form>
           </div>
 
           <div class="admin-card">
-            <h3 style="margin-bottom:14px;">Published Projects &amp; Videos (<span id="cloudProjCount" class="accent">0</span>)</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <h3>Published Projects &amp; Videos (<span id="cloudProjCount" class="accent">0</span>)</h3>
+              <button type="button" id="refreshProjectsBtn" class="pill-btn mono">↻ Refresh</button>
+            </div>
             <div id="cloudProjectsList"></div>
           </div>
         </div>
 
-        <!-- TAB 5: NOTICES & STUDY NOTES -->
+        <!-- =========================================================
+             TAB 5: NOTICES & STUDY NOTES
+             ========================================================= -->
         <div id="tabNotices" class="admin-tab-panel hidden">
           <div class="admin-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
@@ -621,34 +865,40 @@
                 <h3 id="noticeFormHeading">Publish Notice or Study Note</h3>
                 <p style="color:var(--text-muted); font-size:0.88rem;">Share announcements, updates, video links, or quick Electronics/Programming notes.</p>
               </div>
-              <button type="button" id="cancelNoticeEditBtn" class="mini-reset hidden">Cancel Edit</button>
+              <button type="button" id="cancelNoticeEditBtn" class="btn-mini-action hidden">Cancel Edit</button>
             </div>
 
             <form id="noticeForm">
               <div class="form-grid-2">
                 <div class="field-group">
-                  <label>Notice Title (শিরোনাম) *</label>
+                  <label for="nTitle">Notice Title (শিরোনাম) *</label>
                   <input type="text" id="nTitle" placeholder="যেমন: নতুন ভিডিও প্রকাশিত!" required />
                 </div>
                 <div class="field-group">
-                  <label>Type / Badge</label>
+                  <label for="nType">Type / Badge</label>
                   <select id="nType">
-                    <option value="NOTICE">📢 Notice (নোটিশ)</option>
-                    <option value="IMPORTANT">🚨 Important (জরুরি)</option>
-                    <option value="NOTE">📝 Study Note (নোটস)</option>
-                    <option value="UPDATE">✨ Update (আপডেট)</option>
+                    <option value="NOTICE">Notice (নোটিশ)</option>
+                    <option value="IMPORTANT">Important (জরুরি)</option>
+                    <option value="NOTE">Study Note (নোটস)</option>
+                    <option value="UPDATE">Update (আপডেট)</option>
                   </select>
                 </div>
               </div>
 
               <div class="field-group">
-                <label>Message / Study Note Body *</label>
-                <textarea id="nBody" style="min-height:110px;" required></textarea>
+                <label for="nBody">Message / Study Note Body *</label>
+                <textarea id="nBody" style="min-height:110px;" placeholder="এখানে নোটিশ বা স্টাডি নোটের বিস্তারিত লিখুন..." required></textarea>
               </div>
 
               <div class="form-grid-2">
-                <div class="field-group"><label>Optional Action Link URL</label><input type="url" id="nLinkUrl" placeholder="https://youtube.com/@cholobiddut" /></div>
-                <div class="field-group"><label>Optional Button Text</label><input type="text" id="nLinkLabel" placeholder="যেমন: ভিডিও দেখুন" /></div>
+                <div class="field-group">
+                  <label for="nLinkUrl">Optional Action Link URL</label>
+                  <input type="url" id="nLinkUrl" placeholder="https://youtube.com/@cholobiddut" />
+                </div>
+                <div class="field-group">
+                  <label for="nLinkLabel">Optional Button Text</label>
+                  <input type="text" id="nLinkLabel" placeholder="যেমন: ভিডিও দেখুন" />
+                </div>
               </div>
 
               <div class="check-row">
@@ -656,16 +906,22 @@
                 <label class="check-label"><input type="checkbox" id="nActive" checked /><span>Visible on Website</span></label>
               </div>
 
-              <button type="submit" id="publishNoticeBtn" class="btn-primary" style="width:100%;">📢 Publish Notice / Note</button>
+              <button type="submit" id="publishNoticeBtn" class="btn-primary" style="width:100%;">Publish Notice / Note</button>
             </form>
           </div>
+
           <div class="admin-card">
-            <h3 style="margin-bottom:14px;">All Published Notices &amp; Notes (<span id="cloudNoticeCount" class="accent">0</span>)</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <h3>All Published Notices &amp; Notes (<span id="cloudNoticeCount" class="accent">0</span>)</h3>
+              <button type="button" id="refreshNoticesBtn" class="pill-btn mono">↻ Refresh</button>
+            </div>
             <div id="cloudNoticesList"></div>
           </div>
         </div>
 
-        <!-- TAB 6: LOGGED-IN USERS LIST -->
+        <!-- =========================================================
+             TAB 6: LOGGED-IN USERS LIST
+             ========================================================= -->
         <div id="tabUsers" class="admin-tab-panel hidden">
           <div class="admin-card">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
@@ -714,17 +970,156 @@
             </div>
           </div>
         </div>
+
+        <!-- =========================================================
+             TAB 7: FACTS & MYTHS MANAGER
+             ========================================================= -->
+        <div id="tabFacts" class="admin-tab-panel hidden">
+          <div class="admin-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <div>
+                <h3 id="factFormHeading">Publish New Fact or Myth</h3>
+                <p style="color:var(--text-muted); font-size:0.88rem;">Add bilingual Electronics or Programming facts/myths directly to the homepage terminal card.</p>
+              </div>
+              <button type="button" id="cancelFactEditBtn" class="btn-mini-action hidden">Cancel Edit</button>
+            </div>
+
+            <form id="factForm">
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label for="fType">Type (ধরন)</label>
+                  <select id="fType">
+                    <option value="FACT">Fact (জেনে রাখুন)</option>
+                    <option value="MYTH">Myth (মিথ বনাম সত্য)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="fCategory">Category (বিষয়)</label>
+                  <select id="fCategory">
+                    <option value="ELECTRONICS">ELECTRONICS</option>
+                    <option value="ELECTRICAL">ELECTRICAL</option>
+                    <option value="PROGRAMMING">PROGRAMMING</option>
+                    <option value="C / C++">C / C++</option>
+                    <option value="PYTHON">PYTHON</option>
+                    <option value="ARDUINO">ARDUINO</option>
+                    <option value="ESP32">ESP32</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label for="fTitleEn">Headline / Claim (English) *</label>
+                  <textarea id="fTitleEn" placeholder="e.g. Myth: Higher wattage chargers damage your Arduino." required></textarea>
+                </div>
+                <div class="field-group">
+                  <label for="fTitleBn">শিরোনাম / দাবি (বাংলা) *</label>
+                  <textarea id="fTitleBn" placeholder="যেমন: মিথ: বেশি ওয়াটের চার্জার লাগালে Arduino পুড়ে যায়।" required></textarea>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label for="fExplainEn">Short Explanation / Truth (English) *</label>
+                  <textarea id="fExplainEn" placeholder="e.g. Voltage must match; current draw depends only on the load." required></textarea>
+                </div>
+                <div class="field-group">
+                  <label for="fExplainBn">সংক্ষিপ্ত ব্যাখ্যা / সত্য (বাংলা) *</label>
+                  <textarea id="fExplainBn" placeholder="যেমন: ভোল্টেজ ঠিক থাকলেই যন্ত্র শুধু প্রয়োজনীয় কারেন্ট নেয়।" required></textarea>
+                </div>
+              </div>
+
+              <div class="check-row">
+                <label class="check-label">
+                  <input type="checkbox" id="fActive" checked />
+                  <span>Visible on Website (পাবলিশ অবস্থায় থাকবে)</span>
+                </label>
+              </div>
+
+              <button type="submit" id="publishFactBtn" class="btn-primary" style="width:100%;">Publish Fact / Myth</button>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+              <h3>Published Cloud Facts &amp; Myths (<span id="cloudFactCount" class="accent">0</span>)</h3>
+              <button type="button" id="refreshFactsBtn" class="pill-btn mono">↻ Refresh</button>
+            </div>
+
+            <div class="users-kpi-grid kpi-grid-2 mono">
+              <div class="kpi-box">
+                <div class="kpi-label">CLOUD FACTS / MYTHS</div>
+                <div class="kpi-val" id="kpiCloudFacts">0</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">TOTAL LIKES (ALL FACTS)</div>
+                <div class="kpi-val" id="kpiTotalFactLikes">0</div>
+              </div>
+            </div>
+
+            <div id="cloudFactsList"></div>
+          </div>
+
+          <div class="admin-card">
+            <h3 style="margin-bottom:6px;">Most Liked Built-in Facts</h3>
+            <p style="color:var(--text-muted); font-size:0.86rem; margin-bottom:12px;">Shows which of the 20 built-in terminal facts (<code>builtin_0</code> to <code>builtin_19</code>) users liked.</p>
+            <div id="builtinLikesSummary"></div>
+          </div>
+        </div>
       </div>
     </div>
   </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, deleteDoc, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      deleteDoc,
+      updateDoc,
+      doc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // ==========================================
-    // 1. FIREBASE CONFIG (তোমার আগের ৩টি মান বসাও)
+    // 1. THEME SYNC (Default Light, matches main app)
+    // ==========================================
+    const THEME_KEY = "cholo_biddut_theme_v2";
+    const themeBtn = document.getElementById("adminThemeBtn");
+    const themeIcon = document.getElementById("adminThemeIcon");
+
+    function applyAdminTheme(mode) {
+      const safeMode = mode === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", safeMode);
+      if (themeIcon) themeIcon.textContent = safeMode === "dark" ? "☀" : "☾";
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", safeMode === "dark" ? "#060a16" : "#f4f7fb");
+    }
+
+    let initialTheme = "light";
+    try {
+      initialTheme = localStorage.getItem(THEME_KEY) || "light";
+    } catch (e) {}
+    applyAdminTheme(initialTheme);
+
+    themeBtn?.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyAdminTheme(next);
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch (e) {}
+    });
+
+    // ==========================================
+    // 2. FIREBASE CONFIG (তোমার আগের ৩টি মান এখানে বসাও)
     // ==========================================
     const firebaseConfig = {
       apiKey: "AIzaSyB5JJwIRV1OKL2jiN_0p_-G_RaBwhd5LgI",
@@ -737,14 +1132,47 @@
 
     const ADMIN_EMAIL = "a.sufian.pi@gmail.com";
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
+    const hasValidConfig =
+      Boolean(firebaseConfig.apiKey) &&
+      !firebaseConfig.apiKey.includes("PASTE_YOUR_") &&
+      Boolean(firebaseConfig.messagingSenderId) &&
+      !firebaseConfig.messagingSenderId.includes("PASTE_YOUR_") &&
+      Boolean(firebaseConfig.appId) &&
+      !firebaseConfig.appId.includes("PASTE_YOUR_");
 
-    let editingNoticeId = null;
+    let app = null;
+    let auth = null;
+    let db = null;
+    let provider = null;
+
+    if (hasValidConfig) {
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        provider = new GoogleAuthProvider();
+      } catch (err) {
+        console.error("Firebase Init Error:", err);
+        showConfigWarning("Firebase initialization failed: " + err.message);
+      }
+    } else {
+      showConfigWarning("admin.html-এ firebaseConfig-এর apiKey, messagingSenderId এবং appId বসানো হয়নি। আগে মানগুলো বসিয়ে Commit করো।");
+    }
+
     let editingProjectId = null;
+    let editingNoticeId = null;
+    let editingFactId = null;
     let allUsersCache = [];
+
+    function showConfigWarning(msg) {
+      document.getElementById("loadingBox")?.classList.add("hidden");
+      document.getElementById("loginBox")?.classList.remove("hidden");
+      const warn = document.getElementById("configWarnBox");
+      if (warn) {
+        warn.textContent = msg;
+        warn.classList.remove("hidden");
+      }
+    }
 
     function escapeHTML(str) {
       return String(str || "")
@@ -790,19 +1218,28 @@
       if (!iso) return "—";
       const d = new Date(iso);
       if (isNaN(d.getTime())) return "—";
-      return d.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      return d.toLocaleString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
     }
 
     function toast(msg, type = "success") {
       const container = document.getElementById("toastContainer");
+      if (!container) return;
       const el = document.createElement("div");
       el.className = `toast-item ${type}`;
       el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
+      setTimeout(() => el.remove(), 3400);
     }
 
-    // Tab Navigation
+    // ==========================================
+    // 3. TAB NAVIGATION & AUTH HANDLING
+    // ==========================================
     document.querySelectorAll(".admin-tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
@@ -814,175 +1251,313 @@
       });
     });
 
-    // Auth Handling
-    document.getElementById("adminLoginBtn").addEventListener("click", () => signInWithPopup(auth, provider));
-    document.getElementById("adminLogoutBtn").addEventListener("click", () => signOut(auth));
-
-    onAuthStateChanged(auth, async user => {
-      document.getElementById("loadingBox").classList.add("hidden");
-      const logoutBtn = document.getElementById("adminLogoutBtn");
-
-      if (!user) {
-        document.getElementById("loginBox").classList.remove("hidden");
-        document.getElementById("deniedBox").classList.add("hidden");
-        document.getElementById("dashboardBox").classList.add("hidden");
-        logoutBtn.classList.add("hidden");
+    document.getElementById("adminLoginBtn")?.addEventListener("click", async () => {
+      if (!auth || !provider) {
+        toast("Firebase config missing!", "err");
         return;
       }
-
-      logoutBtn.classList.remove("hidden");
-      if (user.email !== ADMIN_EMAIL) {
-        document.getElementById("loginBox").classList.add("hidden");
-        document.getElementById("dashboardBox").classList.add("hidden");
-        document.getElementById("deniedBox").classList.remove("hidden");
-        document.getElementById("deniedMsg").textContent = `Signed in as ${user.email}. Only ${ADMIN_EMAIL} is authorized.`;
-        return;
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        toast("Login failed: " + err.message, "err");
       }
-
-      document.getElementById("loginBox").classList.add("hidden");
-      document.getElementById("deniedBox").classList.add("hidden");
-      document.getElementById("dashboardBox").classList.remove("hidden");
-      document.getElementById("adminEmailDisplay").textContent = user.email;
-
-      await Promise.all([
-        loadCloudQuestions(),
-        loadPendingSubmissions(),
-        loadCloudCalculators(),
-        loadCloudProjects(),
-        loadCloudNotices(),
-        loadAdminUsers()
-      ]);
     });
 
+    document.getElementById("adminLogoutBtn")?.addEventListener("click", async () => {
+      if (!auth) return;
+      try {
+        await signOut(auth);
+        toast("Signed out.");
+      } catch (err) {
+        toast("Logout failed: " + err.message, "err");
+      }
+    });
+
+    if (auth) {
+      onAuthStateChanged(auth, async user => {
+        document.getElementById("loadingBox")?.classList.add("hidden");
+        const logoutBtn = document.getElementById("adminLogoutBtn");
+
+        if (!user) {
+          document.getElementById("loginBox")?.classList.remove("hidden");
+          document.getElementById("deniedBox")?.classList.add("hidden");
+          document.getElementById("dashboardBox")?.classList.add("hidden");
+          logoutBtn?.classList.add("hidden");
+          return;
+        }
+
+        logoutBtn?.classList.remove("hidden");
+        if (user.email !== ADMIN_EMAIL) {
+          document.getElementById("loginBox")?.classList.add("hidden");
+          document.getElementById("dashboardBox")?.classList.add("hidden");
+          document.getElementById("deniedBox")?.classList.remove("hidden");
+          document.getElementById("deniedMsg").textContent =
+            `Signed in as ${user.email}. Only ${ADMIN_EMAIL} is authorized to access this Admin Panel.`;
+          return;
+        }
+
+        document.getElementById("loginBox")?.classList.add("hidden");
+        document.getElementById("deniedBox")?.classList.add("hidden");
+        document.getElementById("dashboardBox")?.classList.remove("hidden");
+        document.getElementById("adminEmailDisplay").textContent = user.email;
+
+        await Promise.allSettled([
+          loadCloudQuestions(),
+          loadPendingSubmissions(),
+          loadCloudCalculators(),
+          loadCloudProjects(),
+          loadCloudNotices(),
+          loadAdminUsers(),
+          loadCloudFacts()
+        ]);
+      });
+    }
+
+    // ==========================================
     // TAB 1: QUESTIONS BANK
-    document.getElementById("copyOptsBtn").addEventListener("click", () => {
+    // ==========================================
+    document.getElementById("copyOptsBtn")?.addEventListener("click", () => {
       for (let i = 0; i < 4; i++) {
         const v = document.getElementById(`optEn${i}`).value;
         if (v.trim()) document.getElementById(`optBn${i}`).value = v;
       }
     });
 
-    document.getElementById("questionForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const [diffEn, diffBn] = document.getElementById("qDifficulty").value.split("|");
-      const rawCode = document.getElementById("qCode").value.trim();
+    document.getElementById("refreshQuestionsBtn")?.addEventListener("click", loadCloudQuestions);
 
-      await addDoc(collection(db, "questions"), {
-        category: document.getElementById("qCategory").value,
-        difficulty: { en: diffEn, bn: diffBn },
-        question: { en: document.getElementById("qEn").value.trim(), bn: document.getElementById("qBn").value.trim() },
-        code: rawCode ? escapeHTML(rawCode) : "",
-        options: {
-          en: [0, 1, 2, 3].map(i => document.getElementById(`optEn${i}`).value.trim()),
-          bn: [0, 1, 2, 3].map(i => document.getElementById(`optBn${i}`).value.trim())
-        },
-        answer: Number(document.getElementById("qAnswer").value),
-        explanation: { en: document.getElementById("expEn").value.trim(), bn: document.getElementById("expBn").value.trim() },
-        youtubeUrl: document.getElementById("qYoutube").value.trim(),
-        createdAt: new Date().toISOString()
-      });
-      toast("✅ Question published live!");
-      e.target.reset();
-      await loadCloudQuestions();
+    document.getElementById("questionForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!db) return;
+      const btn = document.getElementById("publishQBtn");
+      btn.disabled = true;
+      btn.textContent = "Publishing...";
+      try {
+        const [diffEn, diffBn] = document.getElementById("qDifficulty").value.split("|");
+        const rawCode = document.getElementById("qCode").value.trim();
+
+        await addDoc(collection(db, "questions"), {
+          category: document.getElementById("qCategory").value,
+          difficulty: { en: diffEn, bn: diffBn },
+          question: {
+            en: document.getElementById("qEn").value.trim(),
+            bn: document.getElementById("qBn").value.trim()
+          },
+          code: rawCode ? escapeHTML(rawCode) : "",
+          options: {
+            en: [0, 1, 2, 3].map(i => document.getElementById(`optEn${i}`).value.trim()),
+            bn: [0, 1, 2, 3].map(i => document.getElementById(`optBn${i}`).value.trim())
+          },
+          answer: Number(document.getElementById("qAnswer").value),
+          explanation: {
+            en: document.getElementById("expEn").value.trim(),
+            bn: document.getElementById("expBn").value.trim()
+          },
+          youtubeUrl: safeUrl(document.getElementById("qYoutube").value),
+          createdAt: new Date().toISOString()
+        });
+        toast("Question published live!");
+        e.target.reset();
+        await loadCloudQuestions();
+      } catch (err) {
+        toast("Publish failed: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publish Question to Live Website";
+      }
     });
 
     async function loadCloudQuestions() {
-      const snap = await getDocs(collection(db, "questions"));
-      const items = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
-      document.getElementById("cloudQCount").textContent = items.length;
       const list = document.getElementById("cloudQuestionsList");
-      if (!items.length) { list.innerHTML = `<p style="color:var(--text-muted);">No cloud questions yet.</p>`; return; }
-      list.innerHTML = "";
-      items.forEach(q => {
-        const div = document.createElement("div");
-        div.className = "q-list-item";
-        div.innerHTML = `<div style="flex:1;"><div class="q-list-meta mono">${escapeHTML(q.category).toUpperCase()} ${q.youtubeUrl ? "• 🎥 VIDEO" : ""}</div><strong>${escapeHTML(q.question?.en)}</strong><div style="color:var(--text-muted); font-size:0.88rem;">${escapeHTML(q.question?.bn)}</div></div><button class="btn-delete">Delete</button>`;
-        div.querySelector(".btn-delete").addEventListener("click", async () => {
-          if (!confirm("Delete this question?")) return;
-          await deleteDoc(doc(db, "questions", q.docId));
-          toast("Deleted.");
-          await loadCloudQuestions();
-        });
-        list.appendChild(div);
-      });
-    }
+      if (!list || !db) return;
+      try {
+        const snap = await getDocs(collection(db, "questions"));
+        const items = snap.docs
+          .map(d => ({ docId: d.id, ...d.data() }))
+          .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
 
-    // TAB 2: SUBMISSIONS
-    async function loadPendingSubmissions() {
-      const snap = await getDocs(collection(db, "pending_questions"));
-      const items = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
-      document.getElementById("pendingCountBadge").textContent = items.length;
-      const container = document.getElementById("pendingListContainer");
-      if (!items.length) { container.innerHTML = `<p style="color:var(--text-muted);">No pending user submissions right now.</p>`; return; }
-      container.innerHTML = "";
-      items.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "q-list-item";
-        const opts = item.options?.en || [];
-        div.innerHTML = `<div style="flex:1; min-width:240px;"><div class="q-list-meta mono">${escapeHTML(item.category).toUpperCase()} • BY: ${escapeHTML(item.submittedBy)} (${escapeHTML(item.submitterEmail)})</div><strong style="display:block; margin-bottom:4px;">${escapeHTML(item.question?.en)}</strong><div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:6px;">Options: ${opts.map((o, idx) => `${idx === item.answer ? "✅" : "•"} ${escapeHTML(o)}`).join(" | ")}</div><div style="font-size:0.84rem; color:var(--accent);">Explanation: ${escapeHTML(item.explanation?.en)}</div></div><div class="action-btn-group"><button class="btn-approve">✓ Approve &amp; Publish</button><button class="btn-delete">Reject</button></div>`;
-        div.querySelector(".btn-approve").addEventListener("click", async () => {
-          const { docId, ...cleanData } = item;
-          cleanData.approvedAt = new Date().toISOString();
-          await addDoc(collection(db, "questions"), cleanData);
-          await deleteDoc(doc(db, "pending_questions", docId));
-          toast("✅ Approved & published!");
-          await loadPendingSubmissions();
-          await loadCloudQuestions();
+        document.getElementById("cloudQCount").textContent = items.length;
+        if (!items.length) {
+          list.innerHTML = `<p style="color:var(--text-muted);">No cloud questions yet.</p>`;
+          return;
+        }
+        list.innerHTML = "";
+        items.forEach(q => {
+          const div = document.createElement("div");
+          div.className = "q-list-item";
+          div.innerHTML = `
+            <div style="flex:1; min-width:220px;">
+              <div class="q-list-meta mono">${escapeHTML(q.category).toUpperCase()}${q.youtubeUrl ? " • VIDEO" : ""}${q.submittedBy ? ` • BY ${escapeHTML(q.submittedBy).toUpperCase()}` : ""}</div>
+              <strong style="display:block; margin-bottom:3px;">${escapeHTML(q.question?.en)}</strong>
+              <div style="color:var(--text-muted); font-size:0.86rem;">${escapeHTML(q.question?.bn)}</div>
+            </div>
+            <button type="button" class="btn-delete">Delete</button>
+          `;
+          div.querySelector(".btn-delete").addEventListener("click", async () => {
+            if (!confirm("Delete this question permanently?")) return;
+            try {
+              await deleteDoc(doc(db, "questions", q.docId));
+              toast("Question deleted.");
+              await loadCloudQuestions();
+            } catch (err) {
+              toast("Delete failed: " + err.message, "err");
+            }
+          });
+          list.appendChild(div);
         });
-        div.querySelector(".btn-delete").addEventListener("click", async () => {
-          if (!confirm("Reject this submission?")) return;
-          await deleteDoc(doc(db, "pending_questions", item.docId));
-          toast("Rejected.");
-          await loadPendingSubmissions();
-        });
-        container.appendChild(div);
-      });
-    }
-
-    // TAB 3: CUSTOM CALCULATORS
-    document.getElementById("calcBuilderForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const inputs = [];
-      for (let i = 0; i < 3; i++) {
-        const sym = document.getElementById(`cSym${i}`).value.trim();
-        const lbl = document.getElementById(`cLbl${i}`).value.trim();
-        const defVal = document.getElementById(`cDef${i}`).value;
-        if (sym && lbl) inputs.push({ symbol: sym, labelEn: lbl, defaultVal: defVal !== "" ? Number(defVal) : "" });
+      } catch (err) {
+        list.innerHTML = `<p style="color:var(--danger);">Error loading questions: ${escapeHTML(err.message)}</p>`;
       }
-      await addDoc(collection(db, "custom_calculators"), {
-        titleEn: document.getElementById("cTitleEn").value.trim(),
-        formulaDisplay: document.getElementById("cFormulaDisp").value.trim(),
-        description: document.getElementById("cDesc").value.trim(),
-        inputs,
-        formula: document.getElementById("cFormula").value.trim(),
-        outputLabel: document.getElementById("cOutLabel").value.trim(),
-        outputUnit: document.getElementById("cOutUnit").value.trim(),
-        createdAt: new Date().toISOString()
-      });
-      toast("⚡ Custom calculator added!");
-      e.target.reset();
-      await loadCloudCalculators();
+    }
+
+    // ==========================================
+    // TAB 2: PENDING USER SUBMISSIONS
+    // ==========================================
+    document.getElementById("refreshPendingBtn")?.addEventListener("click", loadPendingSubmissions);
+
+    async function loadPendingSubmissions() {
+      const container = document.getElementById("pendingListContainer");
+      if (!container || !db) return;
+      try {
+        const snap = await getDocs(collection(db, "pending_questions"));
+        const items = snap.docs
+          .map(d => ({ docId: d.id, ...d.data() }))
+          .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+
+        document.getElementById("pendingCountBadge").textContent = items.length;
+        if (!items.length) {
+          container.innerHTML = `<p style="color:var(--text-muted);">No pending user submissions right now.</p>`;
+          return;
+        }
+        container.innerHTML = "";
+        items.forEach(item => {
+          const div = document.createElement("div");
+          div.className = "q-list-item";
+          const opts = Array.isArray(item.options?.en) ? item.options.en : [];
+          div.innerHTML = `
+            <div style="flex:1; min-width:240px;">
+              <div class="q-list-meta mono">${escapeHTML(item.category).toUpperCase()} • BY: ${escapeHTML(item.submittedBy || "Learner")} (${escapeHTML(item.submitterEmail || "")})</div>
+              <strong style="display:block; margin-bottom:4px;">${escapeHTML(item.question?.en)}</strong>
+              <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:5px;">
+                Options: ${opts.map((o, idx) => `${idx === Number(item.answer) ? "✓" : "•"} ${escapeHTML(o)}`).join(" | ")}
+              </div>
+              <div style="font-size:0.83rem; color:var(--accent-text);">Explanation: ${escapeHTML(item.explanation?.en)}</div>
+            </div>
+            <div class="action-btn-group">
+              <button type="button" class="btn-approve">Approve &amp; Publish</button>
+              <button type="button" class="btn-delete">Reject</button>
+            </div>
+          `;
+          div.querySelector(".btn-approve").addEventListener("click", async () => {
+            try {
+              const { docId, ...cleanData } = item;
+              cleanData.approvedAt = new Date().toISOString();
+              await addDoc(collection(db, "questions"), cleanData);
+              await deleteDoc(doc(db, "pending_questions", docId));
+              toast("Approved & published!");
+              await Promise.allSettled([loadPendingSubmissions(), loadCloudQuestions()]);
+            } catch (err) {
+              toast("Approve failed: " + err.message, "err");
+            }
+          });
+          div.querySelector(".btn-delete").addEventListener("click", async () => {
+            if (!confirm("Reject and delete this submission?")) return;
+            try {
+              await deleteDoc(doc(db, "pending_questions", item.docId));
+              toast("Submission rejected.");
+              await loadPendingSubmissions();
+            } catch (err) {
+              toast("Reject failed: " + err.message, "err");
+            }
+          });
+          container.appendChild(div);
+        });
+      } catch (err) {
+        container.innerHTML = `<p style="color:var(--danger);">Error loading submissions: ${escapeHTML(err.message)}</p>`;
+      }
+    }
+
+    // ==========================================
+    // TAB 3: CUSTOM CALCULATOR BUILDER
+    // ==========================================
+    document.getElementById("refreshCalcsBtn")?.addEventListener("click", loadCloudCalculators);
+
+    document.getElementById("calcBuilderForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!db) return;
+      const btn = document.getElementById("publishCalcBtn");
+      btn.disabled = true;
+      btn.textContent = "Publishing...";
+      try {
+        const inputs = [];
+        for (let i = 0; i < 3; i++) {
+          const sym = document.getElementById(`cSym${i}`).value.trim();
+          const lbl = document.getElementById(`cLbl${i}`).value.trim();
+          const defVal = document.getElementById(`cDef${i}`).value;
+          if (sym && lbl) {
+            inputs.push({ symbol: sym, labelEn: lbl, defaultVal: defVal !== "" ? Number(defVal) : "" });
+          }
+        }
+        await addDoc(collection(db, "custom_calculators"), {
+          titleEn: document.getElementById("cTitleEn").value.trim(),
+          formulaDisplay: document.getElementById("cFormulaDisp").value.trim(),
+          description: document.getElementById("cDesc").value.trim(),
+          inputs,
+          formula: document.getElementById("cFormula").value.trim(),
+          outputLabel: document.getElementById("cOutLabel").value.trim(),
+          outputUnit: document.getElementById("cOutUnit").value.trim(),
+          createdAt: new Date().toISOString()
+        });
+        toast("Custom calculator added!");
+        e.target.reset();
+        await loadCloudCalculators();
+      } catch (err) {
+        toast("Publish failed: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publish Custom Calculator to Dropdown";
+      }
     });
 
     async function loadCloudCalculators() {
-      const snap = await getDocs(collection(db, "custom_calculators"));
-      const items = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
-      document.getElementById("cloudCalcCount").textContent = items.length;
       const list = document.getElementById("cloudCalcList");
-      if (!items.length) { list.innerHTML = `<p style="color:var(--text-muted);">No custom calculators yet.</p>`; return; }
-      list.innerHTML = "";
-      items.forEach(c => {
-        const div = document.createElement("div");
-        div.className = "q-list-item";
-        div.innerHTML = `<div><div class="q-list-meta mono">${escapeHTML(c.formulaDisplay)}</div><strong>${escapeHTML(c.titleEn)}</strong></div><button class="btn-delete">Delete</button>`;
-        div.querySelector(".btn-delete").addEventListener("click", async () => {
-          if (!confirm("Delete this calculator?")) return;
-          await deleteDoc(doc(db, "custom_calculators", c.docId));
-          toast("Deleted.");
-          await loadCloudCalculators();
+      if (!list || !db) return;
+      try {
+        const snap = await getDocs(collection(db, "custom_calculators"));
+        const items = snap.docs
+          .map(d => ({ docId: d.id, ...d.data() }))
+          .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+
+        document.getElementById("cloudCalcCount").textContent = items.length;
+        if (!items.length) {
+          list.innerHTML = `<p style="color:var(--text-muted);">No custom calculators yet.</p>`;
+          return;
+        }
+        list.innerHTML = "";
+        items.forEach(c => {
+          const div = document.createElement("div");
+          div.className = "q-list-item";
+          div.innerHTML = `
+            <div style="flex:1; min-width:200px;">
+              <div class="q-list-meta mono">${escapeHTML(c.formulaDisplay || c.formula)}</div>
+              <strong>${escapeHTML(c.titleEn)}</strong>
+            </div>
+            <button type="button" class="btn-delete">Delete</button>
+          `;
+          div.querySelector(".btn-delete").addEventListener("click", async () => {
+            if (!confirm("Delete this calculator?")) return;
+            try {
+              await deleteDoc(doc(db, "custom_calculators", c.docId));
+              toast("Calculator deleted.");
+              await loadCloudCalculators();
+            } catch (err) {
+              toast("Delete failed: " + err.message, "err");
+            }
+          });
+          list.appendChild(div);
         });
-        list.appendChild(div);
-      });
+      } catch (err) {
+        list.innerHTML = `<p style="color:var(--danger);">Error loading calculators: ${escapeHTML(err.message)}</p>`;
+      }
     }
 
     // ==========================================
@@ -998,6 +1573,7 @@
 
       if (customThumb) {
         img.dataset.fallback = "";
+        img.dataset.fbUsed = "";
         img.src = customThumb;
         statusEl.textContent = "✓ Custom Thumbnail Preview";
         statusEl.style.color = "var(--success)";
@@ -1016,21 +1592,22 @@
     }
 
     const previewImgEl = document.getElementById("pThumbPreviewImg");
-    previewImgEl.addEventListener("error", () => {
+    previewImgEl?.addEventListener("error", () => {
       if (previewImgEl.dataset.fallback && !previewImgEl.dataset.fbUsed) {
         previewImgEl.dataset.fbUsed = "1";
         previewImgEl.src = previewImgEl.dataset.fallback;
       }
     });
-    previewImgEl.addEventListener("load", () => {
+    previewImgEl?.addEventListener("load", () => {
       if (previewImgEl.dataset.fallback && !previewImgEl.dataset.fbUsed && previewImgEl.naturalWidth <= 120) {
         previewImgEl.dataset.fbUsed = "1";
         previewImgEl.src = previewImgEl.dataset.fallback;
       }
     });
 
-    document.getElementById("pYoutube").addEventListener("input", updateProjectThumbPreview);
-    document.getElementById("pThumbUrl").addEventListener("input", updateProjectThumbPreview);
+    document.getElementById("pYoutube")?.addEventListener("input", updateProjectThumbPreview);
+    document.getElementById("pThumbUrl")?.addEventListener("input", updateProjectThumbPreview);
+    document.getElementById("refreshProjectsBtn")?.addEventListener("click", loadCloudProjects);
 
     function resetProjectForm() {
       editingProjectId = null;
@@ -1038,15 +1615,20 @@
       document.getElementById("pActive").checked = true;
       document.getElementById("pPinned").checked = false;
       document.getElementById("projFormHeading").textContent = "Share New Project, Experiment or YouTube Video";
-      document.getElementById("publishProjBtn").textContent = "🚀 Publish Project / Video";
+      document.getElementById("publishProjBtn").textContent = "Publish Project / Video";
       document.getElementById("cancelProjEditBtn").classList.add("hidden");
       updateProjectThumbPreview();
     }
 
-    document.getElementById("cancelProjEditBtn").addEventListener("click", resetProjectForm);
+    document.getElementById("cancelProjEditBtn")?.addEventListener("click", resetProjectForm);
 
-    document.getElementById("projectForm").addEventListener("submit", async e => {
+    document.getElementById("projectForm")?.addEventListener("submit", async e => {
       e.preventDefault();
+      if (!db) return;
+      const btn = document.getElementById("publishProjBtn");
+      btn.disabled = true;
+      btn.textContent = editingProjectId ? "Updating..." : "Publishing...";
+
       const ytUrl = safeUrl(document.getElementById("pYoutube").value);
       const components = document.getElementById("pComponents").value
         .split(",")
@@ -1072,123 +1654,152 @@
       try {
         if (editingProjectId) {
           await updateDoc(doc(db, "projects", editingProjectId), payload);
-          toast("✅ Project updated!");
+          toast("Project updated!");
         } else {
           payload.createdAt = new Date().toISOString();
           await addDoc(collection(db, "projects"), payload);
-          toast("🚀 Project published live!");
+          toast("Project published live!");
         }
         resetProjectForm();
         await loadCloudProjects();
       } catch (err) {
         toast("Error: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = editingProjectId ? "Update Project / Video" : "Publish Project / Video";
       }
     });
 
     async function loadCloudProjects() {
-      const snap = await getDocs(collection(db, "projects"));
-      const items = snap.docs
-        .map(d => ({ docId: d.id, ...d.data() }))
-        .sort((a, b) => {
-          if (Boolean(b.isPinned) !== Boolean(a.isPinned)) return b.isPinned ? 1 : -1;
-          return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
-        });
-
-      document.getElementById("cloudProjCount").textContent = items.length;
-      document.getElementById("projectsCountBadge").textContent = items.length;
       const list = document.getElementById("cloudProjectsList");
-      if (!items.length) {
-        list.innerHTML = `<p style="color:var(--text-muted);">No projects or YouTube videos published yet.</p>`;
-        return;
-      }
+      if (!list || !db) return;
+      try {
+        const snap = await getDocs(collection(db, "projects"));
+        const items = snap.docs
+          .map(d => ({ docId: d.id, ...d.data() }))
+          .sort((a, b) => {
+            if (Boolean(b.isPinned) !== Boolean(a.isPinned)) return b.isPinned ? 1 : -1;
+            return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+          });
 
-      list.innerHTML = "";
-      items.forEach(p => {
-        const ytId = p.youtubeId || extractYouTubeId(p.youtubeUrl);
-        const thumbSrc = safeUrl(p.thumbnailUrl) || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "");
-        const div = document.createElement("div");
-        div.className = "q-list-item";
-        div.innerHTML = `
-          <div style="display:flex; gap:12px; align-items:flex-start; flex:1; min-width:240px;">
-            ${thumbSrc ? `<img src="${escapeHTML(thumbSrc)}" class="admin-proj-thumb" alt="thumb" />` : ""}
-            <div style="min-width:0; flex:1;">
-              <div class="q-list-meta mono">
-                ${escapeHTML(p.type || "PROJECT")}
-                ${ytId ? " • ▶ YOUTUBE" : ""}
-                ${p.isPinned ? " • ★ FEATURED" : ""}
-                ${p.isActive === false ? " • 🙈 HIDDEN" : " • ✅ LIVE"}
+        document.getElementById("cloudProjCount").textContent = items.length;
+        document.getElementById("projectsCountBadge").textContent = items.length;
+        if (!items.length) {
+          list.innerHTML = `<p style="color:var(--text-muted);">No projects or YouTube videos published yet.</p>`;
+          return;
+        }
+
+        list.innerHTML = "";
+        items.forEach(p => {
+          const ytId = p.youtubeId || extractYouTubeId(p.youtubeUrl);
+          const thumbSrc = safeUrl(p.thumbnailUrl) || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "");
+          const div = document.createElement("div");
+          div.className = "q-list-item";
+          div.innerHTML = `
+            <div style="display:flex; gap:12px; align-items:flex-start; flex:1; min-width:240px;">
+              ${thumbSrc ? `<img src="${escapeHTML(thumbSrc)}" class="admin-proj-thumb" alt="thumb" loading="lazy" />` : ""}
+              <div style="min-width:0; flex:1;">
+                <div class="q-list-meta mono">
+                  ${escapeHTML(p.type || "PROJECT")}
+                  ${ytId ? " • YOUTUBE" : ""}
+                  ${p.isPinned ? " • FEATURED" : ""}
+                  ${p.isActive === false ? " • HIDDEN" : " • LIVE"}
+                </div>
+                <strong style="display:block; margin-bottom:4px;">${escapeHTML(p.title)}</strong>
+                <div style="font-size:0.85rem; color:var(--text-muted);">${escapeHTML(p.summary || "")}</div>
               </div>
-              <strong style="display:block; margin-bottom:4px;">${escapeHTML(p.title)}</strong>
-              <div style="font-size:0.85rem; color:var(--text-muted);">${escapeHTML(p.summary || "")}</div>
             </div>
-          </div>
-          <div class="action-btn-group">
-            <button type="button" class="btn-mini-action btn-pin">${p.isPinned ? "Unpin" : "Feature"}</button>
-            <button type="button" class="btn-mini-action btn-vis">${p.isActive === false ? "Show" : "Hide"}</button>
-            <button type="button" class="btn-mini-action btn-edit">Edit</button>
-            <button type="button" class="btn-delete">Delete</button>
-          </div>
-        `;
+            <div class="action-btn-group">
+              <button type="button" class="btn-mini-action btn-pin">${p.isPinned ? "Unpin" : "Feature"}</button>
+              <button type="button" class="btn-mini-action btn-vis">${p.isActive === false ? "Show" : "Hide"}</button>
+              <button type="button" class="btn-mini-action btn-edit">Edit</button>
+              <button type="button" class="btn-delete">Delete</button>
+            </div>
+          `;
 
-        div.querySelector(".btn-pin").addEventListener("click", async () => {
-          await updateDoc(doc(db, "projects", p.docId), { isPinned: !p.isPinned });
-          toast(p.isPinned ? "Removed from featured." : "Pinned as Featured!");
-          await loadCloudProjects();
+          div.querySelector(".btn-pin").addEventListener("click", async () => {
+            try {
+              await updateDoc(doc(db, "projects", p.docId), { isPinned: !p.isPinned });
+              toast(p.isPinned ? "Removed from featured." : "Pinned as Featured!");
+              await loadCloudProjects();
+            } catch (err) {
+              toast("Update failed: " + err.message, "err");
+            }
+          });
+
+          div.querySelector(".btn-vis").addEventListener("click", async () => {
+            try {
+              const next = p.isActive === false;
+              await updateDoc(doc(db, "projects", p.docId), { isActive: next });
+              toast(next ? "Visible on site." : "Hidden from site.");
+              await loadCloudProjects();
+            } catch (err) {
+              toast("Update failed: " + err.message, "err");
+            }
+          });
+
+          div.querySelector(".btn-edit").addEventListener("click", () => {
+            editingProjectId = p.docId;
+            document.getElementById("pTitle").value = p.title || "";
+            document.getElementById("pType").value = p.type || "PROJECT";
+            document.getElementById("pYoutube").value = p.youtubeUrl || "";
+            document.getElementById("pThumbUrl").value = p.thumbnailUrl || "";
+            document.getElementById("pSummary").value = p.summary || "";
+            document.getElementById("pDesc").value = p.description || "";
+            document.getElementById("pComponents").value = Array.isArray(p.components) ? p.components.join(", ") : (p.components || "");
+            document.getElementById("pCodeUrl").value = p.codeUrl || "";
+            document.getElementById("pCodeLabel").value = p.codeLabel || "";
+            document.getElementById("pPinned").checked = Boolean(p.isPinned);
+            document.getElementById("pActive").checked = p.isActive !== false;
+            document.getElementById("projFormHeading").textContent = "Edit Project / Video";
+            document.getElementById("publishProjBtn").textContent = "Update Project / Video";
+            document.getElementById("cancelProjEditBtn").classList.remove("hidden");
+            updateProjectThumbPreview();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+
+          div.querySelector(".btn-delete").addEventListener("click", async () => {
+            if (!confirm("Delete this project permanently?")) return;
+            try {
+              await deleteDoc(doc(db, "projects", p.docId));
+              if (editingProjectId === p.docId) resetProjectForm();
+              toast("Project deleted.");
+              await loadCloudProjects();
+            } catch (err) {
+              toast("Delete failed: " + err.message, "err");
+            }
+          });
+
+          list.appendChild(div);
         });
-
-        div.querySelector(".btn-vis").addEventListener("click", async () => {
-          const next = p.isActive === false ? true : false;
-          await updateDoc(doc(db, "projects", p.docId), { isActive: next });
-          toast(next ? "Visible on site." : "Hidden from site.");
-          await loadCloudProjects();
-        });
-
-        div.querySelector(".btn-edit").addEventListener("click", () => {
-          editingProjectId = p.docId;
-          document.getElementById("pTitle").value = p.title || "";
-          document.getElementById("pType").value = p.type || "PROJECT";
-          document.getElementById("pYoutube").value = p.youtubeUrl || "";
-          document.getElementById("pThumbUrl").value = p.thumbnailUrl || "";
-          document.getElementById("pSummary").value = p.summary || "";
-          document.getElementById("pDesc").value = p.description || "";
-          document.getElementById("pComponents").value = Array.isArray(p.components) ? p.components.join(", ") : (p.components || "");
-          document.getElementById("pCodeUrl").value = p.codeUrl || "";
-          document.getElementById("pCodeLabel").value = p.codeLabel || "";
-          document.getElementById("pPinned").checked = Boolean(p.isPinned);
-          document.getElementById("pActive").checked = p.isActive !== false;
-          document.getElementById("projFormHeading").textContent = "Edit Project / Video";
-          document.getElementById("publishProjBtn").textContent = "💾 Update Project / Video";
-          document.getElementById("cancelProjEditBtn").classList.remove("hidden");
-          updateProjectThumbPreview();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-
-        div.querySelector(".btn-delete").addEventListener("click", async () => {
-          if (!confirm("Delete this project permanently?")) return;
-          await deleteDoc(doc(db, "projects", p.docId));
-          toast("Project deleted.");
-          await loadCloudProjects();
-        });
-
-        list.appendChild(div);
-      });
+      } catch (err) {
+        list.innerHTML = `<p style="color:var(--danger);">Error loading projects: ${escapeHTML(err.message)}</p>`;
+      }
     }
 
+    // ==========================================
     // TAB 5: NOTICES & STUDY NOTES
+    // ==========================================
     function resetNoticeForm() {
       editingNoticeId = null;
       document.getElementById("noticeForm").reset();
       document.getElementById("nPinned").checked = true;
       document.getElementById("nActive").checked = true;
       document.getElementById("noticeFormHeading").textContent = "Publish Notice or Study Note";
-      document.getElementById("publishNoticeBtn").textContent = "📢 Publish Notice / Note";
+      document.getElementById("publishNoticeBtn").textContent = "Publish Notice / Note";
       document.getElementById("cancelNoticeEditBtn").classList.add("hidden");
     }
 
-    document.getElementById("cancelNoticeEditBtn").addEventListener("click", resetNoticeForm);
+    document.getElementById("cancelNoticeEditBtn")?.addEventListener("click", resetNoticeForm);
+    document.getElementById("refreshNoticesBtn")?.addEventListener("click", loadCloudNotices);
 
-    document.getElementById("noticeForm").addEventListener("submit", async e => {
+    document.getElementById("noticeForm")?.addEventListener("submit", async e => {
       e.preventDefault();
+      if (!db) return;
+      const btn = document.getElementById("publishNoticeBtn");
+      btn.disabled = true;
+      btn.textContent = editingNoticeId ? "Updating..." : "Publishing...";
+
       const payload = {
         title: document.getElementById("nTitle").value.trim(),
         type: document.getElementById("nType").value,
@@ -1199,89 +1810,175 @@
         isActive: document.getElementById("nActive").checked,
         updatedAt: new Date().toISOString()
       };
+
       try {
         if (editingNoticeId) {
           await updateDoc(doc(db, "notices", editingNoticeId), payload);
-          toast("✅ Notice updated!");
+          toast("Notice updated!");
         } else {
           payload.createdAt = new Date().toISOString();
           await addDoc(collection(db, "notices"), payload);
-          toast("📢 Notice published live!");
+          toast("Notice published live!");
         }
         resetNoticeForm();
         await loadCloudNotices();
       } catch (err) {
         toast("Error: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = editingNoticeId ? "Update Notice / Note" : "Publish Notice / Note";
       }
     });
 
     async function loadCloudNotices() {
-      const snap = await getDocs(collection(db, "notices"));
-      const items = snap.docs
-        .map(d => ({ docId: d.id, ...d.data() }))
-        .sort((a, b) => {
-          if (Boolean(b.isPinned) !== Boolean(a.isPinned)) return b.isPinned ? 1 : -1;
-          return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
-        });
-      document.getElementById("cloudNoticeCount").textContent = items.length;
       const list = document.getElementById("cloudNoticesList");
-      if (!items.length) { list.innerHTML = `<p style="color:var(--text-muted);">No notices published yet.</p>`; return; }
-      list.innerHTML = "";
-      items.forEach(n => {
-        const div = document.createElement("div");
-        div.className = "q-list-item";
-        div.innerHTML = `<div style="flex:1; min-width:240px;"><div class="q-list-meta mono">${escapeHTML(n.type || "NOTICE")} ${n.isPinned ? "• 📌 PINNED" : ""} ${n.isActive === false ? "• 🙈 HIDDEN" : "• ✅ LIVE"}</div><strong style="display:block; margin-bottom:4px;">${escapeHTML(n.title)}</strong><div style="font-size:0.87rem; color:var(--text-muted);">${escapeHTML(n.body || "").replace(/\n/g, "<br />")}</div></div><div class="action-btn-group"><button type="button" class="btn-mini-action btn-pin">${n.isPinned ? "Unpin" : "Pin"}</button><button type="button" class="btn-mini-action btn-vis">${n.isActive === false ? "Show" : "Hide"}</button><button type="button" class="btn-mini-action btn-edit">Edit</button><button type="button" class="btn-delete">Delete</button></div>`;
-        div.querySelector(".btn-pin").addEventListener("click", async () => { await updateDoc(doc(db, "notices", n.docId), { isPinned: !n.isPinned }); await loadCloudNotices(); });
-        div.querySelector(".btn-vis").addEventListener("click", async () => { await updateDoc(doc(db, "notices", n.docId), { isActive: n.isActive === false }); await loadCloudNotices(); });
-        div.querySelector(".btn-edit").addEventListener("click", () => {
-          editingNoticeId = n.docId;
-          document.getElementById("nTitle").value = n.title || "";
-          document.getElementById("nType").value = n.type || "NOTICE";
-          document.getElementById("nBody").value = n.body || "";
-          document.getElementById("nLinkUrl").value = n.linkUrl || "";
-          document.getElementById("nLinkLabel").value = n.linkLabel || "";
-          document.getElementById("nPinned").checked = Boolean(n.isPinned);
-          document.getElementById("nActive").checked = n.isActive !== false;
-          document.getElementById("noticeFormHeading").textContent = "Edit Notice / Note";
-          document.getElementById("publishNoticeBtn").textContent = "💾 Update Notice / Note";
-          document.getElementById("cancelNoticeEditBtn").classList.remove("hidden");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+      if (!list || !db) return;
+      try {
+        const snap = await getDocs(collection(db, "notices"));
+        const items = snap.docs
+          .map(d => ({ docId: d.id, ...d.data() }))
+          .sort((a, b) => {
+            if (Boolean(b.isPinned) !== Boolean(a.isPinned)) return b.isPinned ? 1 : -1;
+            return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+          });
+
+        document.getElementById("cloudNoticeCount").textContent = items.length;
+        if (!items.length) {
+          list.innerHTML = `<p style="color:var(--text-muted);">No notices published yet.</p>`;
+          return;
+        }
+        list.innerHTML = "";
+        items.forEach(n => {
+          const div = document.createElement("div");
+          div.className = "q-list-item";
+          div.innerHTML = `
+            <div style="flex:1; min-width:240px;">
+              <div class="q-list-meta mono">${escapeHTML(n.type || "NOTICE")}${n.isPinned ? " • PINNED" : ""}${n.isActive === false ? " • HIDDEN" : " • LIVE"} • ${escapeHTML(formatDateTime(n.createdAt))}</div>
+              <strong style="display:block; margin-bottom:4px;">${escapeHTML(n.title)}</strong>
+              <div style="font-size:0.87rem; color:var(--text-muted);">${escapeHTML(n.body || "").replace(/\n/g, "<br />")}</div>
+              ${safeUrl(n.linkUrl) ? `<div style="margin-top:5px; font-size:0.8rem; color:var(--brand-blue-bright);">Link: ${escapeHTML(n.linkLabel || n.linkUrl)}</div>` : ""}
+            </div>
+            <div class="action-btn-group">
+              <button type="button" class="btn-mini-action btn-pin">${n.isPinned ? "Unpin" : "Pin"}</button>
+              <button type="button" class="btn-mini-action btn-vis">${n.isActive === false ? "Show" : "Hide"}</button>
+              <button type="button" class="btn-mini-action btn-edit">Edit</button>
+              <button type="button" class="btn-delete">Delete</button>
+            </div>
+          `;
+          div.querySelector(".btn-pin").addEventListener("click", async () => {
+            try {
+              await updateDoc(doc(db, "notices", n.docId), { isPinned: !n.isPinned });
+              toast(n.isPinned ? "Unpinned." : "Pinned to top banner!");
+              await loadCloudNotices();
+            } catch (err) {
+              toast("Update failed: " + err.message, "err");
+            }
+          });
+          div.querySelector(".btn-vis").addEventListener("click", async () => {
+            try {
+              const next = n.isActive === false;
+              await updateDoc(doc(db, "notices", n.docId), { isActive: next });
+              toast(next ? "Notice visible." : "Notice hidden.");
+              await loadCloudNotices();
+            } catch (err) {
+              toast("Update failed: " + err.message, "err");
+            }
+          });
+          div.querySelector(".btn-edit").addEventListener("click", () => {
+            editingNoticeId = n.docId;
+            document.getElementById("nTitle").value = n.title || "";
+            document.getElementById("nType").value = n.type || "NOTICE";
+            document.getElementById("nBody").value = n.body || "";
+            document.getElementById("nLinkUrl").value = n.linkUrl || "";
+            document.getElementById("nLinkLabel").value = n.linkLabel || "";
+            document.getElementById("nPinned").checked = Boolean(n.isPinned);
+            document.getElementById("nActive").checked = n.isActive !== false;
+            document.getElementById("noticeFormHeading").textContent = "Edit Notice / Note";
+            document.getElementById("publishNoticeBtn").textContent = "Update Notice / Note";
+            document.getElementById("cancelNoticeEditBtn").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          div.querySelector(".btn-delete").addEventListener("click", async () => {
+            if (!confirm("Delete this notice permanently?")) return;
+            try {
+              await deleteDoc(doc(db, "notices", n.docId));
+              if (editingNoticeId === n.docId) resetNoticeForm();
+              toast("Notice deleted.");
+              await loadCloudNotices();
+            } catch (err) {
+              toast("Delete failed: " + err.message, "err");
+            }
+          });
+          list.appendChild(div);
         });
-        div.querySelector(".btn-delete").addEventListener("click", async () => { if (!confirm("Delete this notice?")) return; await deleteDoc(doc(db, "notices", n.docId)); await loadCloudNotices(); });
-        list.appendChild(div);
-      });
+      } catch (err) {
+        list.innerHTML = `<p style="color:var(--danger);">Error loading notices: ${escapeHTML(err.message)}</p>`;
+      }
     }
 
-    // TAB 6: LOGGED-IN USERS
+    // ==========================================
+    // TAB 6: LOGGED-IN USERS DIRECTORY
+    // ==========================================
     async function loadAdminUsers() {
       const tbody = document.getElementById("adminUsersTableBody");
+      if (!tbody || !db) return;
       tbody.innerHTML = `<tr><td colspan="6" class="lb-empty mono">Loading users...</td></tr>`;
       try {
-        const [usersSnap, lbSnap] = await Promise.all([getDocs(collection(db, "users")), getDocs(collection(db, "leaderboard"))]);
+        const [usersSnap, lbSnap] = await Promise.all([
+          getDocs(collection(db, "users")),
+          getDocs(collection(db, "leaderboard"))
+        ]);
         const merged = new Map();
         usersSnap.forEach(d => {
           const data = d.data();
-          merged.set(d.id, { uid: d.id, name: data.name || "Learner", email: data.email || "", photo: data.photo || "", correct: Number(data.correct) || 0, solved: Number(data.solved) || 0, loginCount: Number(data.loginCount) || 1, firstLoginAt: data.firstLoginAt || data.lastLoginAt || "", lastLoginAt: data.lastLoginAt || "", legacyOnly: false });
+          merged.set(d.id, {
+            uid: d.id,
+            name: data.name || "Learner",
+            email: data.email || "",
+            photo: safeUrl(data.photo),
+            correct: Number(data.correct) || 0,
+            solved: Number(data.solved) || 0,
+            loginCount: Number(data.loginCount) || 1,
+            firstLoginAt: data.firstLoginAt || data.lastLoginAt || "",
+            lastLoginAt: data.lastLoginAt || "",
+            legacyOnly: false
+          });
         });
         lbSnap.forEach(d => {
           if (merged.has(d.id)) return;
           const data = d.data();
-          merged.set(d.id, { uid: d.id, name: data.name || "Learner", email: "", photo: data.photo || "", correct: Number(data.correct) || 0, solved: Number(data.solved) || 0, loginCount: 1, firstLoginAt: data.updatedAt || "", lastLoginAt: data.updatedAt || "", legacyOnly: true });
+          merged.set(d.id, {
+            uid: d.id,
+            name: data.name || "Learner",
+            email: "",
+            photo: safeUrl(data.photo),
+            correct: Number(data.correct) || 0,
+            solved: Number(data.solved) || 0,
+            loginCount: 1,
+            firstLoginAt: data.updatedAt || "",
+            lastLoginAt: data.updatedAt || "",
+            legacyOnly: true
+          });
         });
+
         allUsersCache = [...merged.values()];
         const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
         document.getElementById("usersCountBadge").textContent = allUsersCache.length;
         document.getElementById("kpiTotalUsers").textContent = allUsersCache.length;
-        document.getElementById("kpiActive7d").textContent = allUsersCache.filter(u => u.lastLoginAt && new Date(u.lastLoginAt).getTime() >= sevenDaysAgo).length;
+        document.getElementById("kpiActive7d").textContent = allUsersCache.filter(
+          u => u.lastLoginAt && new Date(u.lastLoginAt).getTime() >= sevenDaysAgo
+        ).length;
         document.getElementById("kpiTotalSolved").textContent = allUsersCache.reduce((sum, u) => sum + u.solved, 0);
+
         renderAdminUsersTable();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="6" class="lb-empty" style="color:var(--danger);">Error: ${escapeHTML(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="lb-empty" style="color:var(--danger);">Error loading users: ${escapeHTML(err.message)}</td></tr>`;
       }
     }
 
     function renderAdminUsersTable() {
       const tbody = document.getElementById("adminUsersTableBody");
+      if (!tbody) return;
       const queryText = (document.getElementById("userSearchInput").value || "").trim().toLowerCase();
       const sortBy = document.getElementById("userSortSelect").value;
       const filtered = allUsersCache
@@ -1292,7 +1989,12 @@
           if (sortBy === "firstLogin") return String(a.firstLoginAt).localeCompare(String(b.firstLoginAt));
           return String(b.lastLoginAt).localeCompare(String(a.lastLoginAt));
         });
-      if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="6" class="lb-empty">No matching users found.</td></tr>`; return; }
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="lb-empty">No matching users found.</td></tr>`;
+        return;
+      }
+
       tbody.innerHTML = "";
       filtered.forEach(u => {
         const tr = document.createElement("tr");
@@ -1301,8 +2003,32 @@
         const avatarHTML = u.photo
           ? `<img src="${escapeHTML(u.photo)}" alt="${escapeHTML(u.name)}" class="lb-avatar" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="lb-avatar-fallback" style="display:none;">${initial}</span>`
           : `<span class="lb-avatar-fallback">${initial}</span>`;
-        tr.innerHTML = `<td><div class="lb-user">${avatarHTML}<div><span class="lb-name">${escapeHTML(u.name)}</span>${u.legacyOnly ? `<span class="legacy-tag">Old Leaderboard entry</span>` : ""}</div></div></td><td class="email-cell">${u.email ? escapeHTML(u.email) : `<em>Syncs on next login</em>`}</td><td class="mono"><strong class="accent">${u.correct}</strong> / ${u.solved} <small style="color:var(--text-muted);">(${acc}%)</small></td><td class="mono">${u.loginCount}</td><td class="mono" style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(formatDateTime(u.lastLoginAt))}</td><td>${u.email ? `<button type="button" class="btn-mini-action copy-email-btn">Copy Email</button>` : "—"}</td>`;
-        tr.querySelector(".copy-email-btn")?.addEventListener("click", async () => { await navigator.clipboard.writeText(u.email); toast("Email copied!"); });
+
+        tr.innerHTML = `
+          <td>
+            <div class="lb-user">
+              ${avatarHTML}
+              <div>
+                <span class="lb-name">${escapeHTML(u.name)}</span>
+                ${u.legacyOnly ? `<span class="legacy-tag">Old Leaderboard entry</span>` : ""}
+              </div>
+            </div>
+          </td>
+          <td class="email-cell">${u.email ? escapeHTML(u.email) : `<em>Syncs on next login</em>`}</td>
+          <td class="mono"><strong class="accent">${u.correct}</strong> / ${u.solved} <small style="color:var(--text-muted);">(${acc}%)</small></td>
+          <td class="mono">${u.loginCount}</td>
+          <td class="mono" style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(formatDateTime(u.lastLoginAt))}</td>
+          <td>${u.email ? `<button type="button" class="btn-mini-action copy-email-btn">Copy Email</button>` : "—"}</td>
+        `;
+
+        tr.querySelector(".copy-email-btn")?.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(u.email);
+            toast("Email copied!");
+          } catch (err) {
+            toast("Copy failed.", "err");
+          }
+        });
         tbody.appendChild(tr);
       });
     }
@@ -1313,20 +2039,205 @@
       return `"${str.replace(/"/g, '""')}"`;
     }
 
-    document.getElementById("userSearchInput").addEventListener("input", renderAdminUsersTable);
-    document.getElementById("userSortSelect").addEventListener("change", renderAdminUsersTable);
-    document.getElementById("refreshUsersBtn").addEventListener("click", loadAdminUsers);
-    document.getElementById("exportUsersCsvBtn").addEventListener("click", () => {
-      if (!allUsersCache.length) { toast("No users to export."); return; }
+    document.getElementById("userSearchInput")?.addEventListener("input", renderAdminUsersTable);
+    document.getElementById("userSortSelect")?.addEventListener("change", renderAdminUsersTable);
+    document.getElementById("refreshUsersBtn")?.addEventListener("click", loadAdminUsers);
+
+    document.getElementById("exportUsersCsvBtn")?.addEventListener("click", () => {
+      if (!allUsersCache.length) {
+        toast("No users to export.", "err");
+        return;
+      }
       const csv = [
         "Name,Email,Correct,Solved,LoginCount,FirstJoined,LastLogin",
-        ...allUsersCache.map(u => [safeCsvCell(u.name), safeCsvCell(u.email), safeCsvCell(u.correct), safeCsvCell(u.solved), safeCsvCell(u.loginCount), safeCsvCell(u.firstLoginAt), safeCsvCell(u.lastLoginAt)].join(","))
+        ...allUsersCache.map(u => [
+          safeCsvCell(u.name),
+          safeCsvCell(u.email),
+          safeCsvCell(u.correct),
+          safeCsvCell(u.solved),
+          safeCsvCell(u.loginCount),
+          safeCsvCell(u.firstLoginAt),
+          safeCsvCell(u.lastLoginAt)
+        ].join(","))
       ].join("\n");
       const link = document.createElement("a");
-      link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      link.href = url;
       link.download = `CholoBiddut_Users_${new Date().toISOString().slice(0, 10)}.csv`;
       link.click();
+      URL.revokeObjectURL(url);
+      toast("CSV exported!");
     });
+
+    // ==========================================
+    // TAB 7: FACTS & MYTHS MANAGER + LIKE STATS
+    // ==========================================
+    function resetFactForm() {
+      editingFactId = null;
+      document.getElementById("factForm").reset();
+      document.getElementById("fActive").checked = true;
+      document.getElementById("factFormHeading").textContent = "Publish New Fact or Myth";
+      document.getElementById("publishFactBtn").textContent = "Publish Fact / Myth";
+      document.getElementById("cancelFactEditBtn").classList.add("hidden");
+    }
+
+    document.getElementById("cancelFactEditBtn")?.addEventListener("click", resetFactForm);
+    document.getElementById("refreshFactsBtn")?.addEventListener("click", loadCloudFacts);
+
+    document.getElementById("factForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!db) return;
+      const btn = document.getElementById("publishFactBtn");
+      btn.disabled = true;
+      btn.textContent = editingFactId ? "Updating..." : "Publishing...";
+
+      const payload = {
+        type: document.getElementById("fType").value,
+        category: document.getElementById("fCategory").value,
+        titleEn: document.getElementById("fTitleEn").value.trim(),
+        titleBn: document.getElementById("fTitleBn").value.trim(),
+        explainEn: document.getElementById("fExplainEn").value.trim(),
+        explainBn: document.getElementById("fExplainBn").value.trim(),
+        isActive: document.getElementById("fActive").checked,
+        updatedAt: new Date().toISOString()
+      };
+
+      try {
+        if (editingFactId) {
+          await updateDoc(doc(db, "facts", editingFactId), payload);
+          toast("Fact/Myth updated!");
+        } else {
+          payload.createdAt = new Date().toISOString();
+          await addDoc(collection(db, "facts"), payload);
+          toast("Fact/Myth published live!");
+        }
+        resetFactForm();
+        await loadCloudFacts();
+      } catch (err) {
+        toast("Error: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = editingFactId ? "Update Fact / Myth" : "Publish Fact / Myth";
+      }
+    });
+
+    async function loadCloudFacts() {
+      const list = document.getElementById("cloudFactsList");
+      const builtinBox = document.getElementById("builtinLikesSummary");
+      if (!list || !db) return;
+
+      try {
+        const [factsSnap, statsSnap] = await Promise.all([
+          getDocs(collection(db, "facts")),
+          getDocs(collection(db, "fact_stats"))
+        ]);
+
+        const likesMap = new Map();
+        let totalLikesAll = 0;
+        statsSnap.forEach(d => {
+          const c = Math.max(0, Number(d.data()?.count) || 0);
+          likesMap.set(d.id, c);
+          totalLikesAll += c;
+        });
+
+        const items = factsSnap.docs
+          .map(d => ({ docId: d.id, ...d.data() }))
+          .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+
+        document.getElementById("cloudFactCount").textContent = items.length;
+        document.getElementById("factsCountBadge").textContent = items.length;
+        document.getElementById("kpiCloudFacts").textContent = items.length;
+        document.getElementById("kpiTotalFactLikes").textContent = totalLikesAll;
+
+        if (!items.length) {
+          list.innerHTML = `<p style="color:var(--text-muted);">No cloud facts/myths added yet. The 20 built-in facts are live on the homepage.</p>`;
+        } else {
+          list.innerHTML = "";
+          items.forEach(f => {
+            const likes = likesMap.get(`fact_${f.docId}`) || 0;
+            const div = document.createElement("div");
+            div.className = "q-list-item";
+            div.innerHTML = `
+              <div style="flex:1; min-width:240px;">
+                <div class="q-list-meta mono">
+                  ${escapeHTML(f.type || "FACT")} • ${escapeHTML(f.category || "ELECTRONICS")}
+                  • ❤ ${likes} ${likes === 1 ? "LIKE" : "LIKES"}
+                  ${f.isActive === false ? " • HIDDEN" : " • LIVE"}
+                </div>
+                <strong style="display:block; margin-bottom:3px;">${escapeHTML(f.titleEn || "")}</strong>
+                <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:4px;">${escapeHTML(f.titleBn || "")}</div>
+                <div style="font-size:0.82rem; color:var(--text-muted);">${escapeHTML(f.explainEn || "")}</div>
+              </div>
+              <div class="action-btn-group">
+                <button type="button" class="btn-mini-action btn-vis">${f.isActive === false ? "Show" : "Hide"}</button>
+                <button type="button" class="btn-mini-action btn-edit">Edit</button>
+                <button type="button" class="btn-delete">Delete</button>
+              </div>
+            `;
+
+            div.querySelector(".btn-vis").addEventListener("click", async () => {
+              try {
+                const next = f.isActive === false;
+                await updateDoc(doc(db, "facts", f.docId), { isActive: next });
+                toast(next ? "Fact visible." : "Fact hidden.");
+                await loadCloudFacts();
+              } catch (err) {
+                toast("Update failed: " + err.message, "err");
+              }
+            });
+
+            div.querySelector(".btn-edit").addEventListener("click", () => {
+              editingFactId = f.docId;
+              document.getElementById("fType").value = f.type || "FACT";
+              document.getElementById("fCategory").value = f.category || "ELECTRONICS";
+              document.getElementById("fTitleEn").value = f.titleEn || "";
+              document.getElementById("fTitleBn").value = f.titleBn || "";
+              document.getElementById("fExplainEn").value = f.explainEn || "";
+              document.getElementById("fExplainBn").value = f.explainBn || "";
+              document.getElementById("fActive").checked = f.isActive !== false;
+              document.getElementById("factFormHeading").textContent = "Edit Fact / Myth";
+              document.getElementById("publishFactBtn").textContent = "Update Fact / Myth";
+              document.getElementById("cancelFactEditBtn").classList.remove("hidden");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+
+            div.querySelector(".btn-delete").addEventListener("click", async () => {
+              if (!confirm("Delete this fact/myth permanently?")) return;
+              try {
+                await deleteDoc(doc(db, "facts", f.docId));
+                await deleteDoc(doc(db, "fact_stats", `fact_${f.docId}`)).catch(() => {});
+                if (editingFactId === f.docId) resetFactForm();
+                toast("Fact deleted.");
+                await loadCloudFacts();
+              } catch (err) {
+                toast("Delete failed: " + err.message, "err");
+              }
+            });
+
+            list.appendChild(div);
+          });
+        }
+
+        if (builtinBox) {
+          const builtinRows = [...likesMap.entries()]
+            .filter(([id, c]) => id.startsWith("builtin_") && c > 0)
+            .sort((a, b) => b[1] - a[1]);
+
+          if (!builtinRows.length) {
+            builtinBox.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem;">No likes on built-in facts yet.</p>`;
+          } else {
+            builtinBox.innerHTML = builtinRows
+              .map(([id, c]) => {
+                const num = Number(id.replace("builtin_", "")) + 1;
+                return `<span class="legacy-tag mono" style="margin:3px 6px 3px 0; padding:4px 10px;">Fact #${num} — ❤ ${c}</span>`;
+              })
+              .join("");
+          }
+        }
+      } catch (err) {
+        list.innerHTML = `<p style="color:var(--danger);">Error loading facts: ${escapeHTML(err.message)}</p>`;
+      }
+    }
   </script>
 </body>
 </html>
