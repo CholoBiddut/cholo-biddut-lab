@@ -17,7 +17,9 @@ import {
   query,
   orderBy,
   limit,
-  increment
+  where,
+  increment,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ==========================================
@@ -65,8 +67,13 @@ let currentUser = null;
 let cachedNotices = [];
 let cachedProjects = [];
 let activeProjectFilter = "all";
-let projectViewMode = "carousel"; // "carousel" | "list"
+let projectViewMode = "carousel";
 let backendInitialized = false;
+
+// Fact/Myth Likes state
+const factLikeCounts = new Map();
+const userLikedFacts = new Set();
+const likeInFlight = new Set();
 
 window.getCholoCurrentUserName = () => (currentUser ? currentUser.displayName : null);
 
@@ -150,7 +157,135 @@ async function handleGoogleLogout() {
 }
 
 // ==========================================
-// 2. USER TRACKING + LEADERBOARD SYNC
+// 2. FACTS / MYTHS CLOUD LOADER & ATOMIC LIKES
+// ==========================================
+function getFactLikeState(factId) {
+  return {
+    count: Math.max(0, Number(factLikeCounts.get(factId)) || 0),
+    liked: userLikedFacts.has(factId)
+  };
+}
+
+async function loadCloudFactsAndLikes() {
+  if (!db) return;
+  try {
+    const [factsSnap, statsSnap] = await Promise.all([
+      getDocs(collection(db, "facts")),
+      getDocs(collection(db, "fact_stats"))
+    ]);
+
+    factLikeCounts.clear();
+    statsSnap.forEach(d => {
+      factLikeCounts.set(d.id, Math.max(0, Number(d.data()?.count) || 0));
+    });
+
+    if (window.registerCloudFacts) {
+      const items = factsSnap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+      window.registerCloudFacts(items);
+    }
+
+    window.updateCholoFactLikeUI?.(false);
+  } catch (err) {
+    console.warn("Facts/Likes load warning:", err.message);
+  }
+}
+
+async function loadUserFactLikes(user) {
+  userLikedFacts.clear();
+  if (!user || !db) {
+    window.updateCholoFactLikeUI?.(false);
+    return;
+  }
+  try {
+    const q = query(collection(db, "fact_likes"), where("uid", "==", user.uid));
+    const snap = await getDocs(q);
+    snap.forEach(d => {
+      const fid = d.data()?.factId;
+      if (fid) userLikedFacts.add(fid);
+    });
+  } catch (err) {
+    console.warn("User fact likes load warning:", err.message);
+  }
+  window.updateCholoFactLikeUI?.(false);
+}
+
+async function toggleFactLike(factId) {
+  if (!db || !factId || typeof factId !== "string") return;
+
+  if (!currentUser) {
+    window.showCholoToast?.(
+      getLang() === "bn" ? "লাইক করতে Google দিয়ে লগইন করুন।" : "Sign in with Google to like this Fact/Myth."
+    );
+    await handleGoogleLogin();
+    return;
+  }
+
+  if (likeInFlight.has(factId)) return;
+  likeInFlight.add(factId);
+
+  const prevLiked = userLikedFacts.has(factId);
+  const prevCount = Math.max(0, Number(factLikeCounts.get(factId)) || 0);
+
+  // Optimistic instant UI feedback
+  const nextOptLiked = !prevLiked;
+  const nextOptCount = Math.max(0, prevCount + (nextOptLiked ? 1 : -1));
+  if (nextOptLiked) userLikedFacts.add(factId);
+  else userLikedFacts.delete(factId);
+  factLikeCounts.set(factId, nextOptCount);
+  window.updateCholoFactLikeUI?.(nextOptLiked);
+
+  const uid = currentUser.uid;
+  const likeRef = doc(db, "fact_likes", `${factId}__${uid}`);
+  const statsRef = doc(db, "fact_stats", factId);
+
+  try {
+    const serverState = await runTransaction(db, async tx => {
+      const [likeSnap, statsSnap] = await Promise.all([tx.get(likeRef), tx.get(statsRef)]);
+      const currentCount = statsSnap.exists() ? Math.floor(Math.max(0, Number(statsSnap.data()?.count) || 0)) : 0;
+
+      if (likeSnap.exists()) {
+        tx.delete(likeRef);
+        const newCount = Math.max(0, currentCount - 1);
+        if (statsSnap.exists() && currentCount > 0) {
+          tx.update(statsRef, { count: newCount });
+        }
+        return { liked: false, count: newCount };
+      } else {
+        tx.set(likeRef, {
+          factId,
+          uid,
+          createdAt: new Date().toISOString()
+        });
+        const newCount = currentCount + 1;
+        if (statsSnap.exists()) {
+          tx.update(statsRef, { count: newCount });
+        } else {
+          tx.set(statsRef, { count: 1 });
+        }
+        return { liked: true, count: newCount };
+      }
+    });
+
+    if (serverState.liked) userLikedFacts.add(factId);
+    else userLikedFacts.delete(factId);
+    factLikeCounts.set(factId, serverState.count);
+    window.updateCholoFactLikeUI?.(false);
+  } catch (err) {
+    // Roll back optimistic state on error
+    if (prevLiked) userLikedFacts.add(factId);
+    else userLikedFacts.delete(factId);
+    factLikeCounts.set(factId, prevCount);
+    window.updateCholoFactLikeUI?.(false);
+    window.showCholoToast?.("Like failed: " + err.message);
+  } finally {
+    likeInFlight.delete(factId);
+  }
+}
+
+// ==========================================
+// 3. USER TRACKING + LEADERBOARD SYNC
 // ==========================================
 async function recordUserProfile(user, correctCount, solvedCount, badges = []) {
   if (!user || !db) return;
@@ -323,7 +458,7 @@ async function loadLeaderboard() {
 }
 
 // ==========================================
-// 3. PROJECTS, SWIPE CAROUSEL & YOUTUBE VIDEOS
+// 4. PROJECTS, SWIPE CAROUSEL & YOUTUBE VIDEOS
 // ==========================================
 function closeProjectModal() {
   const modal = document.getElementById("projectDetailModal");
@@ -657,7 +792,7 @@ async function loadProjects() {
 }
 
 // ==========================================
-// 4. NOTICES & STUDY NOTES
+// 5. NOTICES & STUDY NOTES
 // ==========================================
 function renderNoticesUI() {
   const listEl = document.getElementById("noticesList");
@@ -743,7 +878,7 @@ async function loadNotices() {
 }
 
 // ==========================================
-// 5. LOAD DYNAMIC CLOUD QUESTIONS & CALCULATORS
+// 6. LOAD DYNAMIC CLOUD QUESTIONS & CALCULATORS
 // ==========================================
 async function loadAllCloudContent() {
   if (!db) return;
@@ -765,7 +900,7 @@ async function loadAllCloudContent() {
 }
 
 // ==========================================
-// 6. COMMUNITY USER QUESTION SUBMISSION
+// 7. COMMUNITY USER QUESTION SUBMISSION
 // ==========================================
 function initUserSubmissionForm() {
   const form = document.getElementById("userSubmitQForm");
@@ -822,7 +957,7 @@ function initUserSubmissionForm() {
 }
 
 // ==========================================
-// 7. AUTH UI (DESKTOP + MOBILE DRAWER + ACCOUNT SHEET)
+// 8. AUTH UI (DESKTOP + MOBILE DRAWER + ACCOUNT SHEET)
 // ==========================================
 function renderAccountSheet(user) {
   const sheetBody = document.getElementById("accountSheetBody");
@@ -1008,17 +1143,21 @@ function renderAuthUI(user) {
 }
 
 // ==========================================
-// 8. SAFE INITIALIZATION & GLOBAL BRIDGE
+// 9. SAFE INITIALIZATION & GLOBAL BRIDGE
 // ==========================================
 window.CholoBackend = {
   syncScoreToCloud,
   loadLeaderboard,
   loadNotices,
   loadProjects,
+  loadCloudFactsAndLikes,
+  getFactLikeState,
+  toggleFactLike,
   refreshAuthUI: () => {
     renderAuthUI(currentUser);
     renderNoticesUI();
     renderProjectsUI();
+    window.updateCholoFactLikeUI?.(false);
   }
 };
 
@@ -1026,7 +1165,6 @@ function initBackend() {
   if (backendInitialized) return;
   backendInitialized = true;
 
-  // Render Login button & Account sheet immediately (never blank!)
   renderAuthUI(currentUser);
 
   document.getElementById("refreshLbBtn")?.addEventListener("click", loadLeaderboard);
@@ -1041,7 +1179,6 @@ function initBackend() {
     banner?.classList.add("hidden");
   });
 
-  // Project Filter Pills
   document.querySelectorAll("#projectFilters .proj-filter").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#projectFilters .proj-filter").forEach(b => b.classList.remove("active"));
@@ -1051,13 +1188,11 @@ function initBackend() {
     });
   });
 
-  // Carousel View Toggle (Swipe ↔ Compact List)
   document.getElementById("projViewToggleBtn")?.addEventListener("click", () => {
     projectViewMode = projectViewMode === "carousel" ? "list" : "carousel";
     renderProjectsUI();
   });
 
-  // Carousel Prev / Next Arrows
   const pGridEl = document.getElementById("projectsGrid");
   const slideProjBy = dir => {
     if (!pGridEl) return;
@@ -1068,7 +1203,6 @@ function initBackend() {
   document.getElementById("projPrevBtn")?.addEventListener("click", () => slideProjBy(-1));
   document.getElementById("projNextBtn")?.addEventListener("click", () => slideProjBy(1));
 
-  // Sync Dots & Counter during swipe
   if (pGridEl) {
     let projRaf = false;
     pGridEl.addEventListener("scroll", () => {
@@ -1081,7 +1215,6 @@ function initBackend() {
     }, { passive: true });
   }
 
-  // Project Detail Modal Close
   document.getElementById("closeProjectModalBtn")?.addEventListener("click", closeProjectModal);
   document.getElementById("projectDetailModal")?.addEventListener("click", e => {
     if (e.target.id === "projectDetailModal") closeProjectModal();
@@ -1096,12 +1229,14 @@ function initBackend() {
   loadLeaderboard();
   loadProjects();
   loadNotices();
+  loadCloudFactsAndLikes();
   loadAllCloudContent();
 
   if (auth) {
     onAuthStateChanged(auth, async user => {
       currentUser = user;
       renderAuthUI(user);
+      await loadUserFactLikes(user);
       if (user) {
         await mergeCloudAndLocalScore(user);
       }
