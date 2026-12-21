@@ -2185,7 +2185,7 @@ if (document.readyState === "loading") {
 
 
 // ==========================================
-// 13. TERMINAL FACT & MYTH ENGINE (20 Bilingual Entries)
+// 13. TERMINAL FACT & MYTH ENGINE (Built-in + Cloud + Likes)
 // ==========================================
 const TERMINAL_FACTS = [
   {
@@ -2430,41 +2430,89 @@ const TERMINAL_FACTS = [
   }
 ];
 
-const TF_QUEUE_KEY = "cholo_biddut_fact_queue_v1";
-const tfState = { currentIdx: 0 };
+const BUILTIN_TERMINAL_FACTS = TERMINAL_FACTS.map((item, idx) => ({
+  id: `builtin_${idx}`,
+  isCloud: false,
+  ...item
+}));
 
-function tfBuildShuffledQueue(excludeLastIdx = -1) {
-  const arr = TERMINAL_FACTS.map((_, i) => i);
+const TF_QUEUE_KEY = "cholo_biddut_fact_queue_v2";
+let terminalFactsList = [...BUILTIN_TERMINAL_FACTS];
+const tfState = { currentId: BUILTIN_TERMINAL_FACTS[0].id };
+let tfMemoryQueue = [];
+
+function tfShuffleIds(ids, excludeId = "") {
+  const arr = [...ids];
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
-  if (arr.length > 1 && arr[0] === excludeLastIdx) {
+  if (arr.length > 1 && arr[0] === excludeId) {
     [arr[0], arr[arr.length - 1]] = [arr[arr.length - 1], arr[0]];
   }
   return arr;
 }
 
-function tfPickNextIndex() {
-  let queue = [];
-  let lastIdx = -1;
+function tfLoadQueueState() {
   try {
     const saved = JSON.parse(localStorage.getItem(TF_QUEUE_KEY));
     if (saved && Array.isArray(saved.queue)) {
-      queue = saved.queue.filter(i => Number.isInteger(i) && i >= 0 && i < TERMINAL_FACTS.length);
-      lastIdx = Number.isInteger(saved.lastIdx) ? saved.lastIdx : -1;
+      return {
+        queue: saved.queue.filter(id => typeof id === "string"),
+        lastId: typeof saved.lastId === "string" ? saved.lastId : "",
+        seenCloudIds: Array.isArray(saved.seenCloudIds) ? saved.seenCloudIds : []
+      };
     }
   } catch (e) {}
+  return { queue: [...tfMemoryQueue], lastId: tfState.currentId || "", seenCloudIds: [] };
+}
+
+function tfSaveQueueState(obj) {
+  tfMemoryQueue = [...obj.queue];
+  try {
+    localStorage.setItem(TF_QUEUE_KEY, JSON.stringify(obj));
+  } catch (e) {}
+}
+
+function tfPickNextId() {
+  const validIds = new Set(terminalFactsList.map(f => f.id));
+  const saved = tfLoadQueueState();
+  let queue = saved.queue.filter(id => validIds.has(id));
 
   if (queue.length === 0) {
-    queue = tfBuildShuffledQueue(lastIdx);
+    queue = tfShuffleIds(terminalFactsList.map(f => f.id), saved.lastId);
   }
 
-  const nextIdx = queue.shift();
-  try {
-    localStorage.setItem(TF_QUEUE_KEY, JSON.stringify({ queue, lastIdx: nextIdx }));
-  } catch (e) {}
-  return nextIdx;
+  const nextId = queue.shift() || terminalFactsList[0].id;
+  tfSaveQueueState({ queue, lastId: nextId, seenCloudIds: saved.seenCloudIds });
+  return nextId;
+}
+
+function getCurrentTerminalFact() {
+  return terminalFactsList.find(f => f.id === tfState.currentId) || terminalFactsList[0];
+}
+
+function updateFactLikeUI(animatePop = false) {
+  const likeBtn = document.getElementById("tfLikeBtn");
+  const likeCountEl = document.getElementById("tfLikeCount");
+  if (!likeBtn || !likeCountEl) return;
+
+  const item = getCurrentTerminalFact();
+  if (!item) return;
+
+  const likeInfo = window.CholoBackend?.getFactLikeState
+    ? window.CholoBackend.getFactLikeState(item.id)
+    : { count: 0, liked: false };
+
+  likeCountEl.textContent = String(likeInfo.count || 0);
+  likeBtn.classList.toggle("liked", Boolean(likeInfo.liked));
+  likeBtn.setAttribute("aria-pressed", String(Boolean(likeInfo.liked)));
+
+  if (animatePop && likeInfo.liked) {
+    likeBtn.classList.remove("just-liked");
+    void likeBtn.offsetWidth;
+    likeBtn.classList.add("just-liked");
+  }
 }
 
 function renderTerminalFact() {
@@ -2476,7 +2524,10 @@ function renderTerminalFact() {
   const countEl = document.getElementById("tfCounter");
   if (!titleEl || !expEl) return;
 
-  const item = TERMINAL_FACTS[tfState.currentIdx] || TERMINAL_FACTS[0];
+  const idx = Math.max(0, terminalFactsList.findIndex(f => f.id === tfState.currentId));
+  const item = terminalFactsList[idx] || terminalFactsList[0];
+  tfState.currentId = item.id;
+
   const lang = typeof state !== "undefined" && state.lang === "bn" ? "bn" : "en";
   const content = item[lang] || item.en;
   const isMyth = item.type === "MYTH";
@@ -2488,30 +2539,96 @@ function renderTerminalFact() {
       : (lang === "bn" ? "জেনে রাখুন" : "FACT");
     badgeEl.className = `tf-badge ${isMyth ? "is-myth" : "is-fact"}`;
   }
-  if (catEl) catEl.textContent = item.category;
+  if (catEl) catEl.textContent = String(item.category || "ELECTRONICS").toUpperCase();
   titleEl.textContent = content.title;
   expEl.textContent = content.explain;
   if (countEl) {
-    countEl.textContent = `${String(tfState.currentIdx + 1).padStart(2, "0")} / ${String(TERMINAL_FACTS.length).padStart(2, "0")}`;
+    countEl.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(terminalFactsList.length).padStart(2, "0")}`;
   }
+
+  updateFactLikeUI(false);
 }
+
+window.registerCloudFacts = cloudFacts => {
+  if (!Array.isArray(cloudFacts)) return;
+  const normalized = cloudFacts
+    .filter(f => f && f.id && f.isActive !== false)
+    .map(f => ({
+      id: `fact_${f.id}`,
+      isCloud: true,
+      type: String(f.type || "FACT").toUpperCase() === "MYTH" ? "MYTH" : "FACT",
+      category: String(f.category || "ELECTRONICS").toUpperCase(),
+      en: {
+        title: f.titleEn || f.titleBn || "",
+        explain: f.explainEn || f.explainBn || ""
+      },
+      bn: {
+        title: f.titleBn || f.titleEn || "",
+        explain: f.explainBn || f.explainEn || ""
+      }
+    }))
+    .filter(f => f.en.title.trim() !== "");
+
+  // Combine Admin-published cloud facts + built-in 20 facts
+  terminalFactsList = [...normalized, ...BUILTIN_TERMINAL_FACTS];
+
+  // Prioritize newly added Admin facts in the user's queue so they appear next
+  const saved = tfLoadQueueState();
+  const seenSet = new Set(saved.seenCloudIds);
+  const brandNewIds = normalized.map(f => f.id).filter(id => !seenSet.has(id));
+  if (brandNewIds.length > 0) {
+    const validIds = new Set(terminalFactsList.map(f => f.id));
+    const mergedQueue = [
+      ...brandNewIds.filter(id => id !== tfState.currentId && !saved.queue.includes(id)),
+      ...saved.queue.filter(id => validIds.has(id))
+    ];
+    tfSaveQueueState({
+      queue: mergedQueue,
+      lastId: saved.lastId,
+      seenCloudIds: [...seenSet, ...brandNewIds]
+    });
+  }
+
+  // Keep currently visible fact undisturbed; just update total counter & likes
+  if (!terminalFactsList.some(f => f.id === tfState.currentId)) {
+    tfState.currentId = tfPickNextId();
+  }
+  renderTerminalFact();
+};
 
 function initTerminalFacts() {
   if (!document.getElementById("tfTitle")) return;
-  tfState.currentIdx = tfPickNextIndex();
+  tfState.currentId = tfPickNextId();
   renderTerminalFact();
 
   const nextBtn = document.getElementById("tfNextBtn");
   if (nextBtn && !nextBtn.dataset.bound) {
     nextBtn.dataset.bound = "1";
     nextBtn.addEventListener("click", () => {
-      tfState.currentIdx = tfPickNextIndex();
+      tfState.currentId = tfPickNextId();
       renderTerminalFact();
+    });
+  }
+
+  const likeBtn = document.getElementById("tfLikeBtn");
+  if (likeBtn && !likeBtn.dataset.bound) {
+    likeBtn.dataset.bound = "1";
+    likeBtn.addEventListener("click", async () => {
+      const item = getCurrentTerminalFact();
+      if (!item) return;
+      if (!window.CholoBackend?.toggleFactLike) {
+        showToast(state.lang === "bn" ? "লাইক সেবা এখনো লোড হচ্ছে..." : "Like service is still loading...");
+        return;
+      }
+      likeBtn.classList.add("is-busy");
+      await window.CholoBackend.toggleFactLike(item.id);
+      likeBtn.classList.remove("is-busy");
     });
   }
 }
 
 window.renderCholoTerminalFact = renderTerminalFact;
+window.updateCholoFactLikeUI = updateFactLikeUI;
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initTerminalFacts);
