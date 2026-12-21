@@ -5462,3 +5462,145 @@ body {
 [data-theme="dark"] .submit-callout-card {
   box-shadow: none !important;
 }
+
+
+
+
+
+/* =========================================================
+   INTERACTIVE FACT & MYTH TERMINAL CARD (FLAT SOLID COLORS)
+   ========================================================= */
+.fact-terminal {
+  background: #0f172a !important;
+  border: 1px solid #263654 !important;
+}
+
+.fact-terminal .terminal-header {
+  background: #17233b !important;
+  border-bottom: 1px solid #263654 !important;
+}
+
+.fact-terminal-body {
+  font-family: var(--font-sans) !important;
+  padding: 16px 18px 14px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 204px;
+  line-height: 1.5;
+  overflow-x: visible;
+}
+
+.tf-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.74rem;
+}
+
+.tf-meta-row .cmd {
+  color: #4db0ff !important;
+  margin-top: 0;
+  font-weight: 600;
+}
+
+.tf-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tf-badge {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.tf-badge.is-fact {
+  background: #0f2e22;
+  color: #4ade80;
+  border: 1px solid #16a34a;
+}
+
+.tf-badge.is-myth {
+  background: #331919;
+  color: #f87171;
+  border: 1px solid #dc2626;
+}
+
+.tf-cat {
+  color: #ffb32e;
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: #2b1f0b;
+  border: 1px solid #d97706;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.tf-title {
+  color: #f8fafc;
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.42;
+  margin: 0;
+}
+
+.tf-explain {
+  color: #cbd5e1;
+  font-size: 0.88rem;
+  line-height: 1.58;
+  margin: 0;
+  flex: 1;
+}
+
+.tf-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #1e2d48;
+}
+
+.tf-counter {
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.tf-next-btn {
+  background: #0b74de;
+  color: #ffffff;
+  border: 1px solid #2196f3;
+  border-radius: 7px;
+  padding: 5px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+
+.tf-next-btn:hover {
+  background: #0961ba;
+}
+
+@media (max-width: 768px) {
+  .fact-terminal-body {
+    padding: 13px 14px 12px !important;
+    min-height: 184px;
+    gap: 8px;
+  }
+  .tf-title {
+    font-size: 0.96rem;
+  }
+  .tf-explain {
+    font-size: 0.83rem;
+    line-height: 1.5;
+  }
+}
