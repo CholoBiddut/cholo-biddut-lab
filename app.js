@@ -527,12 +527,11 @@ function drawProScorecard() {
   const timeText = timeTakenSec >= 0 ? `${mins}:${secs}` : `${state.maxStreak}x`;
   const thirdLabel = timeTakenSec >= 0 ? "TIME TAKEN" : "BEST STREAK";
 
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, t.bg1);
-  bg.addColorStop(1, t.bg2);
-  ctx.fillStyle = bg;
+  // Solid flat background (no gradients)
+  ctx.fillStyle = t.bg1;
   ctx.fillRect(0, 0, W, H);
 
+  // Subtle single-color dot matrix
   ctx.fillStyle = t.dot;
   for (let x = 28; x < W; x += 32) {
     for (let y = 28; y < H; y += 32) {
@@ -541,12 +540,6 @@ function drawProScorecard() {
       ctx.fill();
     }
   }
-
-  const orb = ctx.createRadialGradient(W * 0.82, H * 0.25, 20, W * 0.82, H * 0.25, 360);
-  orb.addColorStop(0, t.isLight ? "rgba(234, 88, 12, 0.14)" : "rgba(255, 255, 255, 0.08)");
-  orb.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = orb;
-  ctx.fillRect(0, 0, W, H);
 
   if (scState.layout === "certificate") {
     scDrawCircuitTraces(ctx, W, H, t);
@@ -636,10 +629,7 @@ function drawProScorecard() {
   }
 
   if (scState.layout === "social") {
-    const band = ctx.createLinearGradient(0, 0, 420, H);
-    band.addColorStop(0, t.accent);
-    band.addColorStop(1, t.accent2);
-    ctx.fillStyle = band;
+    ctx.fillStyle = t.accent;
     ctx.fillRect(0, 0, 22, H);
 
     scDrawCircuitTraces(ctx, W, H, t);
@@ -658,11 +648,8 @@ function drawProScorecard() {
     ctx.fillStyle = t.track;
     ctx.fill();
     if (pct > 0) {
-      const barGrad = ctx.createLinearGradient(68, 0, 68 + 540, 0);
-      barGrad.addColorStop(0, t.accent);
-      barGrad.addColorStop(1, t.accent2);
       scRoundRect(ctx, 68, 344, Math.max(22, (540 * pct) / 100), 22, 11);
-      ctx.fillStyle = barGrad;
+      ctx.fillStyle = t.accent;
       ctx.fill();
     }
 
@@ -728,10 +715,7 @@ function drawProScorecard() {
   ctx.font = `700 ${modernNameSize}px 'Space Grotesk', sans-serif`;
   ctx.fillText(userName, 64, 244);
 
-  const uGrad = ctx.createLinearGradient(64, 0, 320, 0);
-  uGrad.addColorStop(0, t.accent);
-  uGrad.addColorStop(1, t.accent2);
-  ctx.fillStyle = uGrad;
+  ctx.fillStyle = t.accent;
   ctx.fillRect(64, 264, 190, 5);
   ctx.fillStyle = t.muted;
   ctx.font = "600 24px sans-serif";
@@ -766,10 +750,7 @@ function drawProScorecard() {
   ctx.stroke();
 
   if (pct > 0) {
-    const ringGrad = ctx.createLinearGradient(gx - gr, gy - gr, gx + gr, gy + gr);
-    ringGrad.addColorStop(0, t.accent);
-    ringGrad.addColorStop(1, t.accent2);
-    ctx.strokeStyle = ringGrad;
+    ctx.strokeStyle = t.accent;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.arc(gx, gy, gr, -Math.PI / 2, -Math.PI / 2 + (pct / 100) * Math.PI * 2);
@@ -1950,13 +1931,29 @@ function initApp() {
     setCholoLanguage(state.lang === "en" ? "bn" : "en");
   });
 
+  const THEME_KEY = "cholo_biddut_theme_v2";
   const themeToggle = document.getElementById("themeToggle");
   const themeIcon = document.getElementById("themeIcon");
+  const applyTheme = mode => {
+    const safeMode = mode === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", safeMode);
+    if (themeIcon) themeIcon.textContent = safeMode === "dark" ? "☀" : "☾";
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute("content", safeMode === "dark" ? "#060a16" : "#f4f7fb");
+  };
+
+  let savedTheme = "light";
+  try {
+    savedTheme = localStorage.getItem(THEME_KEY) || "light";
+  } catch (e) {}
+  applyTheme(savedTheme);
+
   themeToggle?.addEventListener("click", () => {
-    const html = document.documentElement;
-    const isDark = html.getAttribute("data-theme") === "dark";
-    html.setAttribute("data-theme", isDark ? "light" : "dark");
-    if (themeIcon) themeIcon.textContent = isDark ? "☾" : "☀";
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch (e) {}
   });
 
   const mobileMenuBtn = document.getElementById("mobileMenuBtn");
