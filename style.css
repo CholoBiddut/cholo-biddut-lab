@@ -5604,3 +5604,76 @@ body {
     line-height: 1.5;
   }
 }
+
+
+/* =========================================================
+   FACT TERMINAL LIKE BUTTON (SOLID FLAT COLORS)
+   ========================================================= */
+.tf-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tf-like-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #17233b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: 7px;
+  padding: 5px 11px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.tf-like-btn:hover {
+  border-color: #f87171;
+  color: #fca5a5;
+}
+
+.tf-like-btn:active {
+  transform: scale(0.95);
+}
+
+.tf-like-btn.liked {
+  background: #dc2626;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+.tf-like-btn.liked .tf-heart-icon {
+  fill: #ffffff;
+  stroke: #ffffff;
+}
+
+.tf-like-btn.just-liked .tf-heart-icon {
+  animation: tfHeartPop 0.28s ease;
+}
+
+@keyframes tfHeartPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+
+.tf-like-btn.is-busy {
+  opacity: 0.75;
+}
+
+@media (max-width: 768px) {
+  .tf-actions {
+    gap: 6px;
+  }
+  .tf-like-btn,
+  .tf-next-btn {
+    padding: 5px 10px;
+    font-size: 0.73rem;
+  }
+}
