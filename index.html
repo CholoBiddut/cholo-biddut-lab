@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
@@ -10,7 +10,7 @@
   <meta name="keywords" content="Cholo Biddut, Cholo Biddut Lab, চলো বিদ্যুৎ, চলো বিদ্যুৎ ল্যাব, Electronics Bangla, C Programming Bangla, C++, Python Bangla, Arduino Pinout, ESP32 Pinout, Resistor Color Code Calculator, Ohm Law Calculator, Electrical Engineering Lab Bangladesh" />
   <meta name="author" content="Cholo Biddut" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
-  <meta name="theme-color" content="#ff9900" />
+  <meta name="theme-color" content="#f4f7fb" />
   <link rel="canonical" href="https://cholobiddut.github.io/cholo-biddut-lab/" />
 
   <!-- Google Search Console Verification (ভেরিফাই করার সময় এখানে কোড বসাবে) -->
@@ -119,7 +119,7 @@
         <button id="installAppBtn" class="pill-btn install-btn desktop-only-install hidden" title="Install App">📲 App</button>
         <button id="langToggle" class="pill-btn" title="Switch Language (English / বাংলা)">🌐 বাংলা</button>
         <button id="themeToggle" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">
-          <span id="themeIcon">☀</span>
+          <span id="themeIcon">☾</span>
         </button>
         <div id="authSlot"></div>
         <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" aria-label="Open Navigation Menu" aria-expanded="false">
@@ -308,21 +308,29 @@
         </div>
       </div>
     </div>
-    <!-- Highlighted Community Question Submission Banner -->
+
+    
+    <!-- Compact Community Question Submission Strip -->
       <div class="submit-callout-card">
         <div class="submit-callout-info">
-          <span class="submit-callout-icon" aria-hidden="true">🧠</span>
-          <div>
-            <h3 data-en="Have a great Electronics or Coding question?" data-bn="আপনার কাছে কি দারুণ কোনো ইলেকট্রনিক্স বা প্রোগ্রামিং প্রশ্ন আছে?">Have a great Electronics or Coding question?</h3>
-            <p data-en="Submit it to Cholo Biddut Lab — once approved, it goes live with your name!" data-bn="প্রশ্নটি পাঠিয়ে দিন — অ্যাডমিন অ্যাপ্রুভ করলেই আপনার নামসহ লাইভ প্রশ্নব্যাংকে যুক্ত হবে!">Submit it to Cholo Biddut Lab — once approved, it goes live with your name!</p>
+          <span class="submit-callout-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+          </span>
+          <div class="submit-callout-copy">
+            <h3 data-en="Got a question?" data-bn="আপনার প্রশ্ন আছে?">Got a question?</h3>
+            <p data-en="Share &amp; get featured with your name" data-bn="অ্যাপ্রুভ হলে আপনার নামসহ লাইভ হবে">Share &amp; get featured with your name</p>
           </div>
         </div>
         <button type="button" class="submit-q-highlight-btn callout-cta-btn" data-open-submit-q>
-          <span class="sq-pulse" aria-hidden="true"></span>
-          <span data-en="Submit Question →" data-bn="প্রশ্ন সাবমিট করুন →">Submit Question →</span>
+          <span data-en="+ Submit" data-bn="+ পাঠান">+ Submit</span>
         </button>
       </div>
   </section>
+
+  
 
   <!-- Section 02: Dropdown-Based Smart Calculators Suite -->
   <section id="calculators" class="section reveal">
