@@ -192,23 +192,33 @@
 
       <!-- Terminal Status Box -->
       <div class="hero-right">
-        <div class="terminal-card">
-          <div class="terminal-header">
-            <div class="dots">
-              <span class="dot red"></span>
-              <span class="dot yellow"></span>
-              <span class="dot green"></span>
-            </div>
-            <span class="mono terminal-title">cholo_biddut://lab_pro</span>
+        <div class="terminal-card fact-terminal" aria-live="polite">
+        <div class="terminal-header">
+          <div class="dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
           </div>
-          <div class="terminal-body mono">
-            <p class="cmd">&gt; system.boot()</p>
-            <p class="ok">[✓] Bilingual Q&amp;A + Timed Scorecard Engine</p>
-            <p class="ok">[✓] Achievement Badges &amp; Leaderboard Sync</p>
-            <p class="ok">[✓] Smart Calculator Suite (Dynamic + Custom)</p>
-            <p class="ok">[✓] Projects, Experiments &amp; Video Lab</p>
-            <p class="cmd">&gt; status</p>
-            <p class="status-ready">ONLINE // READY FOR EXPERIMENT<span class="cursor">_</span></p>
+          <span class="mono terminal-title">cholo_biddut://fact_or_myth</span>
+        </div>
+
+        <div class="terminal-body fact-terminal-body">
+          <div class="tf-meta-row mono">
+            <span id="tfCommand" class="cmd">&gt; fact.random()</span>
+            <div class="tf-badges">
+              <span id="tfTypeBadge" class="tf-badge is-fact">FACT</span>
+              <span id="tfCategory" class="tf-cat">ELECTRONICS</span>
+            </div>
+          </div>
+
+          <h3 id="tfTitle" class="tf-title">Loading fact...</h3>
+          <p id="tfExplain" class="tf-explain"></p>
+
+          <div class="tf-footer mono">
+            <span id="tfCounter" class="tf-counter">01 / 20</span>
+            <button type="button" id="tfNextBtn" class="tf-next-btn" title="Show another Fact or Myth">
+              <span data-en="↻ Next" data-bn="↻ আরেকটি">↻ Next</span>
+            </button>
           </div>
         </div>
       </div>
