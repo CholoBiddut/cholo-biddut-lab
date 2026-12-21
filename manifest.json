@@ -4,8 +4,8 @@
   "description": "Interactive Electronics, C/C++, Python Q&A, Circuit Calculators, Pinouts & Code Templates.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#060913",
-  "theme_color": "#ff9900",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0b74de",
   "icons": [
     {
       "src": "CholoBiddut.png",
