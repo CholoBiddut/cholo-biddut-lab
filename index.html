@@ -216,9 +216,17 @@
 
           <div class="tf-footer mono">
             <span id="tfCounter" class="tf-counter">01 / 20</span>
-            <button type="button" id="tfNextBtn" class="tf-next-btn" title="Show another Fact or Myth">
-              <span data-en="↻ Next" data-bn="↻ আরেকটি">↻ Next</span>
-            </button>
+            <div class="tf-actions">
+              <button type="button" id="tfLikeBtn" class="tf-like-btn" aria-pressed="false" title="Like this Fact or Myth">
+                <svg class="tf-heart-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <span id="tfLikeCount">0</span>
+              </button>
+              <button type="button" id="tfNextBtn" class="tf-next-btn" title="Show another Fact or Myth">
+                <span data-en="↻ Next" data-bn="↻ আরেকটি">↻ Next</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
