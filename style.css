@@ -6303,3 +6303,257 @@ body {
     font-size: 16px;
   }
 }
+
+
+/* =========================================================
+   DESKTOP NAVBAR POLISH (ONLY >= 1025px — MOBILE UNTOUCHED)
+   Flat Single Colors • Zero Gradients • Logo Shifted Left
+   ========================================================= */
+@media (min-width: 1025px) {
+  /* Full-width desktop header so logo moves left and links breathe */
+  .navbar .container.nav-inner {
+    max-width: 100%;
+    width: 100%;
+    min-height: 74px;
+    padding: 0 22px 0 14px;
+    gap: 14px;
+  }
+
+  /* Same logo size, tucked closer to the left edge */
+  .navbar .brand-logo {
+    margin-left: -4px;
+    flex-shrink: 0;
+  }
+
+  /* Clean centered navigation links with flat pill hover/active */
+  .navbar .nav-links {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 0 6px;
+  }
+
+  .navbar .nav-links a {
+    font-size: 0.87rem;
+    font-weight: 600;
+    padding: 7px 10px;
+    border-radius: 8px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .navbar .nav-links a:hover {
+    background: var(--bg-card-hover);
+    color: var(--text-main);
+  }
+
+  .navbar .nav-links a.active {
+    background: var(--brand-blue-soft);
+    color: var(--brand-blue-bright);
+  }
+
+  /* Right utility & account cluster separated cleanly by a hairline divider */
+  .navbar .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-left: 14px;
+    border-left: 1px solid var(--border-color);
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Single-line, equal-height utility buttons */
+  .navbar #installAppBtn,
+  .navbar #langToggle,
+  .navbar #themeToggle {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 11px;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .navbar #themeToggle {
+    width: 36px;
+    padding: 0;
+    font-size: 0.96rem;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+  }
+
+  .navbar #themeToggle:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--brand-blue);
+    color: var(--brand-blue-bright);
+  }
+
+  .navbar #installAppBtn {
+    background: var(--accent-soft) !important;
+    color: var(--accent-text) !important;
+    border: 1px solid #f0b04d !important;
+  }
+
+  [data-theme="dark"] .navbar #installAppBtn {
+    border-color: #b45309 !important;
+  }
+
+  .navbar #installAppBtn:hover {
+    background: var(--accent) !important;
+    color: #0b1220 !important;
+    border-color: var(--accent) !important;
+  }
+
+  .navbar #langToggle {
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+  }
+
+  .navbar #langToggle:hover {
+    background: var(--brand-blue-soft);
+    color: var(--brand-blue-bright);
+    border-color: var(--brand-blue);
+  }
+
+  /* Sleek unified Login / Account control (no cluttered nested boxes) */
+  .navbar #authSlot {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .navbar #authSlot .google-login-btn {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: none;
+  }
+
+  .navbar #authSlot .user-chip {
+    height: 36px;
+    min-height: 36px;
+    padding: 3px 3px 3px 5px;
+    gap: 6px;
+    border-radius: 10px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .navbar #authSlot .nav-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid var(--brand-blue);
+    flex-shrink: 0;
+  }
+
+  .navbar #authSlot .user-name {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-main);
+    max-width: 88px;
+    white-space: nowrap;
+  }
+
+  .navbar #authSlot .admin-pill {
+    border: none !important;
+    background: var(--accent-soft) !important;
+    color: var(--accent-text) !important;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .navbar #authSlot .admin-pill:hover {
+    background: var(--accent) !important;
+    color: #0b1220 !important;
+  }
+
+  .navbar #authSlot .logout-mini {
+    border: none !important;
+    border-left: 1px solid var(--border-color) !important;
+    border-radius: 0 7px 7px 0 !important;
+    padding: 0 10px !important;
+    margin-left: 1px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.77rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: transparent !important;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .navbar #authSlot .logout-mini:hover {
+    background: #fee2e2 !important;
+    color: #dc2626 !important;
+  }
+
+  [data-theme="dark"] .navbar #authSlot .logout-mini:hover {
+    background: #331919 !important;
+    color: #f87171 !important;
+  }
+}
+
+/* Keep smaller laptop windows (1025px–1279px) crisp with zero wrapping */
+@media (min-width: 1025px) and (max-width: 1279px) {
+  .navbar .container.nav-inner {
+    padding: 0 14px 0 10px;
+    gap: 8px;
+  }
+
+  .navbar .nav-links {
+    gap: 2px;
+    margin: 0 2px;
+  }
+
+  .navbar .nav-links a {
+    font-size: 0.79rem;
+    padding: 6px 7px;
+  }
+
+  .navbar .nav-actions {
+    gap: 5px;
+    padding-left: 10px;
+  }
+
+  .navbar #installAppBtn,
+  .navbar #langToggle {
+    padding: 0 8px;
+    font-size: 0.76rem;
+  }
+
+  .navbar #authSlot .user-name {
+    max-width: 62px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1120px) {
+  .navbar #authSlot .user-name {
+    display: none;
+  }
+}
