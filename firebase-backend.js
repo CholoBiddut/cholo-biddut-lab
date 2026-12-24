@@ -11,6 +11,7 @@ import {
   collection,
   addDoc,
   getDocs,
+  deleteDoc,
   doc,
   getDoc,
   setDoc,
@@ -74,6 +75,17 @@ let backendInitialized = false;
 const factLikeCounts = new Map();
 const userLikedFacts = new Set();
 const likeInFlight = new Set();
+
+// Opinions & Likes state
+let cachedOpinions = [];
+let opinionRequireApproval = false;
+const opinionLikeCounts = new Map();
+const userLikedOpinions = new Set();
+const opLikeInFlight = new Set();
+let activeOpFilter = "all"; // "all" | "latest" | "REVIEW" | "SUGGESTION" | "BUG"
+let selectedOpRating = 0;
+let allOpVisibleLimit = 10;
+const CAROUSEL_MAX_OPINIONS = 12;
 
 window.getCholoCurrentUserName = () => (currentUser ? currentUser.displayName : null);
 
@@ -227,10 +239,9 @@ async function toggleFactLike(factId) {
 
   const prevLiked = userLikedFacts.has(factId);
   const prevCount = Math.max(0, Number(factLikeCounts.get(factId)) || 0);
-
-  // Optimistic instant UI feedback
   const nextOptLiked = !prevLiked;
   const nextOptCount = Math.max(0, prevCount + (nextOptLiked ? 1 : -1));
+
   if (nextOptLiked) userLikedFacts.add(factId);
   else userLikedFacts.delete(factId);
   factLikeCounts.set(factId, nextOptCount);
@@ -253,17 +264,10 @@ async function toggleFactLike(factId) {
         }
         return { liked: false, count: newCount };
       } else {
-        tx.set(likeRef, {
-          factId,
-          uid,
-          createdAt: new Date().toISOString()
-        });
+        tx.set(likeRef, { factId, uid, createdAt: new Date().toISOString() });
         const newCount = currentCount + 1;
-        if (statsSnap.exists()) {
-          tx.update(statsRef, { count: newCount });
-        } else {
-          tx.set(statsRef, { count: 1 });
-        }
+        if (statsSnap.exists()) tx.update(statsRef, { count: newCount });
+        else tx.set(statsRef, { count: 1 });
         return { liked: true, count: newCount };
       }
     });
@@ -273,7 +277,6 @@ async function toggleFactLike(factId) {
     factLikeCounts.set(factId, serverState.count);
     window.updateCholoFactLikeUI?.(false);
   } catch (err) {
-    // Roll back optimistic state on error
     if (prevLiked) userLikedFacts.add(factId);
     else userLikedFacts.delete(factId);
     factLikeCounts.set(factId, prevCount);
@@ -285,7 +288,676 @@ async function toggleFactLike(factId) {
 }
 
 // ==========================================
-// 3. USER TRACKING + LEADERBOARD SYNC
+// 3. OPINIONS / COMMENTS (SWIPE CAROUSEL + BROWSER MODAL + LIKES)
+// ==========================================
+function opCategoryLabel(cat) {
+  const isBn = getLang() === "bn";
+  const map = {
+    REVIEW: isBn ? "রিভিউ" : "REVIEW",
+    SUGGESTION: isBn ? "পরামর্শ" : "IDEA",
+    PRAISE: isBn ? "প্রশংসা" : "PRAISE",
+    BUG: isBn ? "সমস্যা" : "BUG"
+  };
+  return map[String(cat || "REVIEW").toUpperCase()] || (isBn ? "মতামত" : "REVIEW");
+}
+
+function updateOpinionModeNote() {
+  const noteEl = document.getElementById("opModeNote");
+  if (!noteEl) return;
+  const isBn = getLang() === "bn";
+  if (!currentUser) {
+    noteEl.textContent = isBn
+      ? "🔒 মতামত পোস্ট করতে সাবমিটের সময় Google দিয়ে সাইন ইন করতে হবে।"
+      : "🔒 You will be asked to sign in with Google when posting.";
+  } else if (opinionRequireApproval) {
+    noteEl.textContent = isBn
+      ? "🛡️ অ্যাডমিন অনুমোদনের পর আপনার মতামতটি সবার জন্য লাইভ হবে।"
+      : "🛡️ New opinions appear publicly after Admin approval.";
+  } else {
+    noteEl.textContent = isBn
+      ? "✅ পোস্ট করার সাথে সাথেই আপনার মতামতটি লাইভ দেখাবে।"
+      : "✅ Your opinion will go live immediately after posting.";
+  }
+}
+
+function setStarRatingUI(val) {
+  selectedOpRating = Number(val) || 0;
+  document.querySelectorAll("#opStarPicker .op-star-btn").forEach(btn => {
+    const s = Number(btn.dataset.star);
+    btn.classList.toggle("active", s <= selectedOpRating);
+  });
+  const lbl = document.getElementById("opRatingLabel");
+  const clearBtn = document.getElementById("opStarClearBtn");
+  const isBn = getLang() === "bn";
+  if (lbl) {
+    lbl.textContent = selectedOpRating > 0
+      ? `${selectedOpRating} / 5`
+      : (isBn ? "রেটিং দেওয়া হয়নি" : "No rating");
+  }
+  clearBtn?.classList.toggle("hidden", selectedOpRating === 0);
+}
+
+function openWriteOpinionModal() {
+  updateOpinionModeNote();
+  document.getElementById("writeOpinionModal")?.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function closeWriteOpinionModal() {
+  document.getElementById("writeOpinionModal")?.classList.add("hidden");
+  const allOpen = !document.getElementById("allOpinionsModal")?.classList.contains("hidden");
+  if (!allOpen) document.body.style.overflow = "";
+}
+
+function openAllOpinionsModal() {
+  allOpVisibleLimit = 10;
+  renderAllOpinionsModalList();
+  document.getElementById("allOpinionsModal")?.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function closeAllOpinionsModal() {
+  document.getElementById("allOpinionsModal")?.classList.add("hidden");
+  const writeOpen = !document.getElementById("writeOpinionModal")?.classList.contains("hidden");
+  if (!writeOpen) document.body.style.overflow = "";
+}
+
+function getVisibleOpinionsSorted(filterMode) {
+  const arr = [...cachedOpinions].filter(o =>
+    o.status === "approved" || (currentUser && o.uid === currentUser.uid && o.status === "pending")
+  );
+
+  const byCategory = (filterMode === "REVIEW" || filterMode === "SUGGESTION" || filterMode === "PRAISE" || filterMode === "BUG")
+    ? arr.filter(o => String(o.category || "REVIEW").toUpperCase() === filterMode)
+    : arr;
+
+  byCategory.sort((a, b) => {
+    // Pinned always first
+    if (Boolean(b.isPinned) !== Boolean(a.isPinned)) return b.isPinned ? 1 : -1;
+    // Own pending stays visible early for author
+    const aMinePending = currentUser && a.uid === currentUser.uid && a.status === "pending";
+    const bMinePending = currentUser && b.uid === currentUser.uid && b.status === "pending";
+    if (aMinePending !== bMinePending) return aMinePending ? -1 : 1;
+
+    if (filterMode === "latest") {
+      return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+    }
+    const diffLikes = (Number(opinionLikeCounts.get(b.id)) || 0) - (Number(opinionLikeCounts.get(a.id)) || 0);
+    if (diffLikes !== 0) return diffLikes;
+    return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+  });
+
+  return byCategory;
+}
+
+function updateOpinionSummaryStats() {
+  const approved = cachedOpinions.filter(o => o.status === "approved");
+  const totalCount = approved.length;
+  const rated = approved.filter(o => Number(o.rating) >= 1 && Number(o.rating) <= 5);
+  const avg = rated.length > 0
+    ? (rated.reduce((sum, o) => sum + Number(o.rating), 0) / rated.length).toFixed(1)
+    : "—";
+  const totalLikes = approved.reduce((sum, o) => sum + Math.max(0, Number(opinionLikeCounts.get(o.id)) || 0), 0);
+
+  const avgEl = document.getElementById("opAvgRating");
+  const cntEl = document.getElementById("opTotalCount");
+  const likeEl = document.getElementById("opTotalLikes");
+  const btnCntEl = document.getElementById("allOpBtnCount");
+  if (avgEl) avgEl.textContent = avg;
+  if (cntEl) cntEl.textContent = String(totalCount);
+  if (likeEl) likeEl.textContent = String(totalLikes);
+  if (btnCntEl) btnCntEl.textContent = String(totalCount);
+}
+
+function updateOpinionLikeButtonsInDOM(opinionId) {
+  const count = Math.max(0, Number(opinionLikeCounts.get(opinionId)) || 0);
+  const liked = userLikedOpinions.has(opinionId);
+  document.querySelectorAll(`.op-like-btn[data-op-id="${opinionId}"]`).forEach(btn => {
+    btn.classList.toggle("liked", liked);
+    btn.setAttribute("aria-pressed", String(liked));
+    const span = btn.querySelector(".op-like-num");
+    if (span) span.textContent = String(count);
+  });
+  updateOpinionSummaryStats();
+}
+
+function buildOpinionCardElement(op, isCompactCarousel) {
+  const isBn = getLang() === "bn";
+  const card = document.createElement("article");
+  const isPendingMine = op.status === "pending";
+  card.className = `op-card ${op.isPinned ? "is-pinned" : ""} ${isPendingMine ? "is-pending" : ""}`;
+
+  const name = op.authorName || "Learner";
+  const safeName = escapeHTML(name);
+  const initial = escapeHTML(name.charAt(0).toUpperCase() || "U");
+  const photo = safeUrl(op.authorPhoto);
+  const cat = String(op.category || "REVIEW").toUpperCase();
+  const catClass = `cat-${cat.toLowerCase()}`;
+  const rating = Math.max(0, Math.min(5, Math.floor(Number(op.rating) || 0)));
+  const starsHtml = rating > 0
+    ? `<div class="op-stars-display" aria-label="${rating} out of 5 stars">${"★".repeat(rating)}<span class="op-stars-empty">${"★".repeat(5 - rating)}</span></div>`
+    : "";
+
+  const likeCount = Math.max(0, Number(opinionLikeCounts.get(op.id)) || 0);
+  const liked = userLikedOpinions.has(op.id);
+  const isOwner = Boolean(currentUser && op.uid === currentUser.uid);
+
+  const avatarHtml = photo
+    ? `<img src="${escapeHTML(photo)}" alt="${safeName}" class="op-avatar" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="op-avatar-fallback" style="display:none;">${initial}</span>`
+    : `<span class="op-avatar-fallback">${initial}</span>`;
+
+  const replyText = String(op.adminReply || "").trim();
+  const replyHtml = replyText
+    ? `<div class="op-admin-reply">
+         <div class="op-admin-reply-head">✓ Cholo Biddut Lab</div>
+         <div class="op-admin-reply-body">${escapeHTML(replyText).replace(/\n/g, "<br />")}</div>
+       </div>`
+    : "";
+
+  const statusTag = op.isPinned
+    ? `<span class="op-status-mini">★ ${isBn ? "পিন করা" : "PINNED"}</span>`
+    : (isPendingMine ? `<span class="op-status-mini">⏳ ${isBn ? "রিভিউতে আছে" : "PENDING"}</span>` : "");
+
+  const isLongText = String(op.text || "").length > 140 || String(op.text || "").includes("\n");
+
+  card.innerHTML = `
+    <div class="op-card-top">
+      <div class="op-author-wrap">
+        ${avatarHtml}
+        <div class="op-author-info">
+          <span class="op-author-name">${safeName}</span>
+          <span class="op-date">${escapeHTML(formatDateLabel(op.createdAt))}</span>
+        </div>
+      </div>
+      <div class="op-card-tags">
+        <span class="op-type-pill ${escapeHTML(catClass)}">${escapeHTML(opCategoryLabel(cat))}</span>
+        ${statusTag}
+      </div>
+    </div>
+    ${starsHtml}
+    <p class="op-text">${escapeHTML(op.text || "").replace(/\n/g, "<br />")}</p>
+    ${isCompactCarousel && isLongText ? `<button type="button" class="op-read-more-link">${isBn ? "পুরোটা পড়ুন →" : "Read full →"}</button>` : ""}
+    ${replyHtml}
+    <div class="op-card-footer">
+      <button type="button" class="op-like-btn ${liked ? "liked" : ""}" data-op-id="${escapeHTML(op.id)}" aria-pressed="${String(liked)}" ${isPendingMine ? "disabled" : ""}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        <span class="op-like-num">${likeCount}</span>
+      </button>
+      ${isOwner ? `<button type="button" class="op-owner-del-btn">${isBn ? "মুছুন" : "Delete"}</button>` : ""}
+    </div>
+  `;
+
+  card.querySelector(".op-read-more-link")?.addEventListener("click", openAllOpinionsModal);
+  card.querySelector(".op-like-btn")?.addEventListener("click", async e => {
+    const btn = e.currentTarget;
+    btn.classList.add("is-busy");
+    await toggleOpinionLike(op.id);
+    btn.classList.remove("is-busy");
+  });
+  card.querySelector(".op-owner-del-btn")?.addEventListener("click", () => deleteOwnOpinion(op.id));
+
+  return card;
+}
+
+function updateOpCarouselState() {
+  const track = document.getElementById("opinionsTrack");
+  const controls = document.getElementById("opCarouselControls");
+  const prevBtn = document.getElementById("opPrevBtn");
+  const nextBtn = document.getElementById("opNextBtn");
+  const counterEl = document.getElementById("opCounter");
+  const dotsEl = document.getElementById("opDots");
+  if (!track || !controls) return;
+
+  const slides = [...track.querySelectorAll(".op-card, .op-more-slide-card")];
+  const total = slides.length;
+  const showUI = total > 1;
+
+  controls.classList.toggle("hidden", !showUI);
+  prevBtn?.classList.toggle("hidden", !showUI);
+  nextBtn?.classList.toggle("hidden", !showUI);
+  if (!showUI) return;
+
+  const step = slides.length > 1 ? Math.max(120, slides[1].offsetLeft - slides[0].offsetLeft) : track.clientWidth;
+  let activeIdx = Math.round(track.scrollLeft / step);
+  if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 8) activeIdx = total - 1;
+  activeIdx = Math.max(0, Math.min(total - 1, activeIdx));
+
+  if (counterEl) counterEl.textContent = `${activeIdx + 1} / ${total}`;
+  if (prevBtn) prevBtn.disabled = track.scrollLeft <= 4;
+  if (nextBtn) nextBtn.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+
+  if (dotsEl) {
+    dotsEl.querySelectorAll(".proj-dot").forEach((dot, i) => {
+      dot.classList.toggle("active", i === activeIdx);
+    });
+  }
+}
+
+function buildOpCarouselDots(total) {
+  const dotsEl = document.getElementById("opDots");
+  const track = document.getElementById("opinionsTrack");
+  if (!dotsEl || !track) return;
+  dotsEl.innerHTML = "";
+  if (total > 13) return;
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = `proj-dot ${i === 0 ? "active" : ""}`;
+    dot.setAttribute("aria-label", `Go to opinion ${i + 1}`);
+    dot.addEventListener("click", () => {
+      const slides = track.querySelectorAll(".op-card, .op-more-slide-card");
+      if (!slides[i] || !slides[0]) return;
+      track.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: "smooth" });
+    });
+    dotsEl.appendChild(dot);
+  }
+}
+
+function renderOpinionsUI() {
+  const track = document.getElementById("opinionsTrack");
+  updateOpinionSummaryStats();
+  updateOpinionModeNote();
+  if (!track) return;
+
+  const isBn = getLang() === "bn";
+  const allVisible = getVisibleOpinionsSorted(activeOpFilter);
+
+  if (allVisible.length === 0) {
+    track.dataset.count = "0";
+    track.innerHTML = `
+      <div class="op-empty-card">
+        <p style="color:var(--text-muted); margin-bottom:10px;">
+          ${isBn ? "এখনো কোনো মতামত শেয়ার করা হয়নি। প্রথম মতামতটি আপনিই লিখুন!" : "No opinions shared yet. Be the first to share your thoughts!"}
+        </p>
+        <button type="button" id="emptyWriteOpBtn" class="btn-primary op-write-btn">
+          ${isBn ? "+ প্রথম মতামত লিখুন" : "+ Write First Opinion"}
+        </button>
+      </div>
+    `;
+    document.getElementById("emptyWriteOpBtn")?.addEventListener("click", openWriteOpinionModal);
+    updateOpCarouselState();
+    return;
+  }
+
+  const slice = allVisible.slice(0, CAROUSEL_MAX_OPINIONS);
+  const hasMore = allVisible.length > CAROUSEL_MAX_OPINIONS;
+  track.dataset.count = String(slice.length + (hasMore ? 1 : 0));
+  track.innerHTML = "";
+
+  slice.forEach(op => track.appendChild(buildOpinionCardElement(op, true)));
+
+  if (hasMore) {
+    const moreCard = document.createElement("button");
+    moreCard.type = "button";
+    moreCard.className = "op-more-slide-card";
+    moreCard.innerHTML = `
+      <span style="font-size:1.8rem;">⊞</span>
+      <span>${isBn ? `আরও ${allVisible.length - slice.length}টি মতামত দেখুন` : `View All ${allVisible.length} Opinions`}</span>
+      <span class="mono" style="font-size:0.76rem; color:var(--text-muted);">${isBn ? "সার্চ ও ফিল্টারসহ →" : "With search & filters →"}</span>
+    `;
+    moreCard.addEventListener("click", openAllOpinionsModal);
+    track.appendChild(moreCard);
+  }
+
+  track.scrollLeft = 0;
+  buildOpCarouselDots(slice.length + (hasMore ? 1 : 0));
+  requestAnimationFrame(updateOpCarouselState);
+
+  if (!document.getElementById("allOpinionsModal")?.classList.contains("hidden")) {
+    renderAllOpinionsModalList();
+  }
+}
+
+function renderAllOpinionsModalList() {
+  const listEl = document.getElementById("allOpinionsList");
+  const loadWrap = document.getElementById("allOpLoadMoreWrap");
+  const loadBtn = document.getElementById("allOpLoadMoreBtn");
+  if (!listEl) return;
+
+  const isBn = getLang() === "bn";
+  const qText = (document.getElementById("allOpSearchInput")?.value || "").trim().toLowerCase();
+  const catFilter = document.getElementById("allOpCategoryFilter")?.value || "all";
+  const sortMode = document.getElementById("allOpSortSelect")?.value || "likes";
+
+  let items = [...cachedOpinions].filter(o =>
+    o.status === "approved" || (currentUser && o.uid === currentUser.uid && o.status === "pending")
+  );
+  if (catFilter !== "all") {
+    items = items.filter(o => String(o.category || "REVIEW").toUpperCase() === catFilter);
+  }
+  if (qText) {
+    items = items.filter(o =>
+      `${o.authorName || ""} ${o.text || ""} ${o.adminReply || ""}`.toLowerCase().includes(qText)
+    );
+  }
+
+  items.sort((a, b) => {
+    if (Boolean(b.isPinned) !== Boolean(a.isPinned)) return b.isPinned ? 1 : -1;
+    if (sortMode === "newest") return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+    if (sortMode === "oldest") return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+    const dLikes = (Number(opinionLikeCounts.get(b.id)) || 0) - (Number(opinionLikeCounts.get(a.id)) || 0);
+    if (dLikes !== 0) return dLikes;
+    return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+  });
+
+  if (!items.length) {
+    listEl.innerHTML = `<div class="op-empty-card"><p style="color:var(--text-muted);">${isBn ? "কোনো মতামত পাওয়া যায়নি।" : "No matching opinions found."}</p></div>`;
+    loadWrap?.classList.add("hidden");
+    return;
+  }
+
+  listEl.innerHTML = "";
+  const shown = items.slice(0, allOpVisibleLimit);
+  shown.forEach(op => listEl.appendChild(buildOpinionCardElement(op, false)));
+
+  const remaining = items.length - shown.length;
+  if (remaining > 0 && loadWrap && loadBtn) {
+    loadBtn.textContent = isBn ? `আরও দেখুন (${remaining}টি বাকি)` : `Load More (${remaining} left)`;
+    loadWrap.classList.remove("hidden");
+  } else {
+    loadWrap?.classList.add("hidden");
+  }
+}
+
+async function loadOpinionSettings() {
+  if (!db) return;
+  try {
+    const snap = await getDoc(doc(db, "site_settings", "opinions"));
+    opinionRequireApproval = snap.exists() && snap.data()?.requireApproval === true;
+    updateOpinionModeNote();
+  } catch (err) {
+    console.warn("Opinion settings read warning:", err.message);
+  }
+}
+
+async function loadOpinions() {
+  const track = document.getElementById("opinionsTrack");
+  if (!db) {
+    if (track) track.innerHTML = `<div class="op-empty-card"><p style="color:var(--text-muted);">firebase-backend.js-এ তোমার আসল apiKey, messagingSenderId ও appId বসাও।</p></div>`;
+    return;
+  }
+
+  try {
+    const jobs = [
+      getDocs(query(collection(db, "opinions"), where("status", "==", "approved"))),
+      getDocs(collection(db, "opinion_stats"))
+    ];
+    if (currentUser) {
+      jobs.push(getDocs(query(collection(db, "opinions"), where("uid", "==", currentUser.uid))));
+    }
+
+    const results = await Promise.allSettled(jobs);
+    const mergedMap = new Map();
+
+    if (results[0].status === "fulfilled") {
+      results[0].value.forEach(d => mergedMap.set(d.id, { id: d.id, ...d.data() }));
+    }
+    if (results[1].status === "fulfilled") {
+      opinionLikeCounts.clear();
+      results[1].value.forEach(d => {
+        opinionLikeCounts.set(d.id, Math.max(0, Number(d.data()?.count) || 0));
+      });
+    }
+    if (results[2] && results[2].status === "fulfilled") {
+      results[2].value.forEach(d => mergedMap.set(d.id, { id: d.id, ...d.data() }));
+    }
+
+    cachedOpinions = [...mergedMap.values()];
+    renderOpinionsUI();
+  } catch (err) {
+    console.warn("Opinions load warning:", err.message);
+    if (track) track.innerHTML = `<div class="op-empty-card"><p style="color:var(--text-muted);">Opinions load failed: ${escapeHTML(err.message)}</p></div>`;
+  }
+}
+
+async function loadUserOpinionLikes(user) {
+  userLikedOpinions.clear();
+  if (!user || !db) {
+    renderOpinionsUI();
+    return;
+  }
+  try {
+    const q = query(collection(db, "opinion_likes"), where("uid", "==", user.uid));
+    const snap = await getDocs(q);
+    snap.forEach(d => {
+      const oid = d.data()?.opinionId;
+      if (oid) userLikedOpinions.add(oid);
+    });
+  } catch (err) {
+    console.warn("User opinion likes warning:", err.message);
+  }
+  cachedOpinions.forEach(o => updateOpinionLikeButtonsInDOM(o.id));
+}
+
+async function toggleOpinionLike(opinionId) {
+  if (!db || !opinionId) return;
+
+  if (!currentUser) {
+    window.showCholoToast?.(getLang() === "bn" ? "লাইক করতে Google দিয়ে লগইন করুন।" : "Sign in with Google to like opinions.");
+    await handleGoogleLogin();
+    return;
+  }
+
+  if (opLikeInFlight.has(opinionId)) return;
+  opLikeInFlight.add(opinionId);
+
+  const prevLiked = userLikedOpinions.has(opinionId);
+  const prevCount = Math.max(0, Number(opinionLikeCounts.get(opinionId)) || 0);
+  const nextLiked = !prevLiked;
+  const nextCount = Math.max(0, prevCount + (nextLiked ? 1 : -1));
+
+  if (nextLiked) userLikedOpinions.add(opinionId);
+  else userLikedOpinions.delete(opinionId);
+  opinionLikeCounts.set(opinionId, nextCount);
+  updateOpinionLikeButtonsInDOM(opinionId);
+
+  const uid = currentUser.uid;
+  const likeRef = doc(db, "opinion_likes", `${opinionId}__${uid}`);
+  const statsRef = doc(db, "opinion_stats", opinionId);
+
+  try {
+    const serverState = await runTransaction(db, async tx => {
+      const [likeSnap, statsSnap] = await Promise.all([tx.get(likeRef), tx.get(statsRef)]);
+      const currentCount = statsSnap.exists() ? Math.floor(Math.max(0, Number(statsSnap.data()?.count) || 0)) : 0;
+
+      if (likeSnap.exists()) {
+        tx.delete(likeRef);
+        const newCount = Math.max(0, currentCount - 1);
+        if (statsSnap.exists() && currentCount > 0) tx.update(statsRef, { count: newCount });
+        return { liked: false, count: newCount };
+      } else {
+        tx.set(likeRef, { opinionId, uid, createdAt: new Date().toISOString() });
+        const newCount = currentCount + 1;
+        if (statsSnap.exists()) tx.update(statsRef, { count: newCount });
+        else tx.set(statsRef, { count: 1 });
+        return { liked: true, count: newCount };
+      }
+    });
+
+    if (serverState.liked) userLikedOpinions.add(opinionId);
+    else userLikedOpinions.delete(opinionId);
+    opinionLikeCounts.set(opinionId, serverState.count);
+    updateOpinionLikeButtonsInDOM(opinionId);
+  } catch (err) {
+    if (prevLiked) userLikedOpinions.add(opinionId);
+    else userLikedOpinions.delete(opinionId);
+    opinionLikeCounts.set(opinionId, prevCount);
+    updateOpinionLikeButtonsInDOM(opinionId);
+    window.showCholoToast?.("Like failed: " + err.message);
+  } finally {
+    opLikeInFlight.delete(opinionId);
+  }
+}
+
+async function deleteOwnOpinion(opinionId) {
+  if (!db || !currentUser) return;
+  const msg = getLang() === "bn" ? "আপনার এই মতামতটি মুছে ফেলবেন?" : "Delete your opinion?";
+  if (!confirm(msg)) return;
+  try {
+    await deleteDoc(doc(db, "opinions", opinionId));
+    cachedOpinions = cachedOpinions.filter(o => o.id !== opinionId);
+    renderOpinionsUI();
+    window.showCholoToast?.(getLang() === "bn" ? "মতামত মুছে ফেলা হয়েছে।" : "Opinion deleted.");
+  } catch (err) {
+    window.showCholoToast?.("Delete failed: " + err.message);
+  }
+}
+
+function initOpinionsUI() {
+  document.getElementById("openWriteOpinionBtn")?.addEventListener("click", openWriteOpinionModal);
+  document.getElementById("modalWriteOpBtn")?.addEventListener("click", openWriteOpinionModal);
+  document.getElementById("closeWriteOpinionBtn")?.addEventListener("click", closeWriteOpinionModal);
+  document.getElementById("writeOpinionModal")?.addEventListener("click", e => {
+    if (e.target.id === "writeOpinionModal") closeWriteOpinionModal();
+  });
+
+  document.getElementById("openAllOpinionsBtn")?.addEventListener("click", openAllOpinionsModal);
+  document.getElementById("closeAllOpinionsBtn")?.addEventListener("click", closeAllOpinionsModal);
+  document.getElementById("allOpinionsModal")?.addEventListener("click", e => {
+    if (e.target.id === "allOpinionsModal") closeAllOpinionsModal();
+  });
+
+  document.querySelectorAll("#opStarPicker .op-star-btn").forEach(btn => {
+    btn.addEventListener("click", () => setStarRatingUI(Number(btn.dataset.star)));
+  });
+  document.getElementById("opStarClearBtn")?.addEventListener("click", () => setStarRatingUI(0));
+
+  const textInput = document.getElementById("opTextInput");
+  const charCount = document.getElementById("opCharCount");
+  textInput?.addEventListener("input", () => {
+    if (charCount) charCount.textContent = `${textInput.value.length} / 400`;
+  });
+
+  document.querySelectorAll("#opinionFilters .op-filter").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#opinionFilters .op-filter").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeOpFilter = btn.dataset.opFilter || "all";
+      renderOpinionsUI();
+    });
+  });
+
+  const track = document.getElementById("opinionsTrack");
+  const slideOpBy = dir => {
+    if (!track) return;
+    const slides = track.querySelectorAll(".op-card, .op-more-slide-card");
+    const step = slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth * 0.85;
+    track.scrollBy({ left: dir * step, behavior: "smooth" });
+  };
+  document.getElementById("opPrevBtn")?.addEventListener("click", () => slideOpBy(-1));
+  document.getElementById("opNextBtn")?.addEventListener("click", () => slideOpBy(1));
+
+  if (track) {
+    let opRaf = false;
+    track.addEventListener("scroll", () => {
+      if (opRaf) return;
+      opRaf = true;
+      requestAnimationFrame(() => {
+        updateOpCarouselState();
+        opRaf = false;
+      });
+    }, { passive: true });
+  }
+
+  document.getElementById("allOpSearchInput")?.addEventListener("input", () => {
+    allOpVisibleLimit = 10;
+    renderAllOpinionsModalList();
+  });
+  document.getElementById("allOpCategoryFilter")?.addEventListener("change", () => {
+    allOpVisibleLimit = 10;
+    renderAllOpinionsModalList();
+  });
+  document.getElementById("allOpSortSelect")?.addEventListener("change", () => {
+    allOpVisibleLimit = 10;
+    renderAllOpinionsModalList();
+  });
+  document.getElementById("allOpLoadMoreBtn")?.addEventListener("click", () => {
+    allOpVisibleLimit += 10;
+    renderAllOpinionsModalList();
+  });
+
+  document.getElementById("writeOpinionForm")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!db) {
+      window.showCholoToast?.("Firebase config missing!");
+      return;
+    }
+    if (!currentUser) {
+      window.showCholoToast?.(getLang() === "bn" ? "মতামত দিতে Google দিয়ে লগইন করুন।" : "Please sign in with Google to post your opinion.");
+      await handleGoogleLogin();
+      if (!currentUser) return;
+    }
+
+    const txt = (document.getElementById("opTextInput")?.value || "").trim();
+    if (txt.length < 3) {
+      window.showCholoToast?.(getLang() === "bn" ? "অন্তত ৩ অক্ষরের মতামত লিখুন।" : "Please write at least 3 characters.");
+      return;
+    }
+
+    const btn = document.getElementById("submitOpinionBtn");
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = getLang() === "bn" ? "পোস্ট হচ্ছে..." : "Posting...";
+
+    try {
+      // Check latest Admin moderation setting before writing
+      await loadOpinionSettings();
+      const statusVal = opinionRequireApproval ? "pending" : "approved";
+      const nowIso = new Date().toISOString();
+
+      const newDoc = {
+        uid: currentUser.uid,
+        authorName: currentUser.displayName || "Cholo Biddut Learner",
+        authorPhoto: currentUser.photoURL || "",
+        category: document.getElementById("opCategorySelect")?.value || "REVIEW",
+        rating: Math.max(0, Math.min(5, Math.floor(selectedOpRating))),
+        text: txt,
+        status: statusVal,
+        isPinned: false,
+        adminReply: "",
+        adminReplyAt: "",
+        createdAt: nowIso,
+        updatedAt: nowIso
+      };
+
+      const ref = await addDoc(collection(db, "opinions"), newDoc);
+      cachedOpinions.unshift({ id: ref.id, ...newDoc });
+
+      e.target.reset();
+      setStarRatingUI(0);
+      if (charCount) charCount.textContent = "0 / 400";
+      closeWriteOpinionModal();
+      renderOpinionsUI();
+
+      window.showCholoToast?.(
+        statusVal === "pending"
+          ? (getLang() === "bn" ? "✅ ধন্যবাদ! অ্যাডমিন অনুমোদনের পর এটি সবার জন্য দেখাবে।" : "✅ Submitted! It will appear publicly after Admin approval.")
+          : (getLang() === "bn" ? "✅ আপনার মতামত প্রকাশিত হয়েছে!" : "✅ Your opinion is now live!"),
+        "success"
+      );
+    } catch (err) {
+      window.showCholoToast?.("Failed to post: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      if (!document.getElementById("writeOpinionModal")?.classList.contains("hidden")) {
+        closeWriteOpinionModal();
+      } else if (!document.getElementById("allOpinionsModal")?.classList.contains("hidden")) {
+        closeAllOpinionsModal();
+      }
+    }
+  });
+}
+
+// ==========================================
+// 4. USER TRACKING + LEADERBOARD SYNC
 // ==========================================
 async function recordUserProfile(user, correctCount, solvedCount, badges = []) {
   if (!user || !db) return;
@@ -458,7 +1130,7 @@ async function loadLeaderboard() {
 }
 
 // ==========================================
-// 4. PROJECTS, SWIPE CAROUSEL & YOUTUBE VIDEOS
+// 5. PROJECTS, SWIPE CAROUSEL & YOUTUBE VIDEOS
 // ==========================================
 function closeProjectModal() {
   const modal = document.getElementById("projectDetailModal");
@@ -566,9 +1238,7 @@ function updateProjCarouselState() {
 
   const step = cards.length > 1 ? Math.max(120, cards[1].offsetLeft - cards[0].offsetLeft) : grid.clientWidth;
   let activeIdx = Math.round(grid.scrollLeft / step);
-  if (grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 8) {
-    activeIdx = total - 1;
-  }
+  if (grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 8) activeIdx = total - 1;
   activeIdx = Math.max(0, Math.min(total - 1, activeIdx));
 
   if (counterEl) counterEl.textContent = `${activeIdx + 1} / ${total}`;
@@ -647,9 +1317,7 @@ function renderProjectsUI() {
     const ytId = extractYouTubeId(ytUrl);
     const customThumb = safeUrl(p.thumbnailUrl);
     const primaryThumb = customThumb || (
-      ytId
-        ? `https://img.youtube.com/vi/${ytId}/${useLightThumb ? "mqdefault" : "maxresdefault"}.jpg`
-        : ""
+      ytId ? `https://img.youtube.com/vi/${ytId}/${useLightThumb ? "mqdefault" : "maxresdefault"}.jpg` : ""
     );
     const fallbackThumb = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "";
 
@@ -676,9 +1344,7 @@ function renderProjectsUI() {
       img.alt = p.title || "Project thumbnail";
       img.loading = "lazy";
       img.decoding = "async";
-      if (fallbackThumb && primaryThumb !== fallbackThumb) {
-        img.dataset.fallback = fallbackThumb;
-      }
+      if (fallbackThumb && primaryThumb !== fallbackThumb) img.dataset.fallback = fallbackThumb;
       img.addEventListener("error", () => {
         if (img.dataset.fallback && !img.dataset.fbUsed) {
           img.dataset.fbUsed = "1";
@@ -774,9 +1440,7 @@ function renderProjectsUI() {
 async function loadProjects() {
   const grid = document.getElementById("projectsGrid");
   if (!db) {
-    if (grid) {
-      grid.innerHTML = `<div class="project-empty-card"><p style="color:var(--text-muted);">firebase-backend.js-এ তোমার আসল apiKey, messagingSenderId ও appId বসাও।</p></div>`;
-    }
+    if (grid) grid.innerHTML = `<div class="project-empty-card"><p style="color:var(--text-muted);">firebase-backend.js-এ তোমার আসল apiKey, messagingSenderId ও appId বসাও।</p></div>`;
     return;
   }
   try {
@@ -785,14 +1449,12 @@ async function loadProjects() {
     renderProjectsUI();
   } catch (err) {
     console.warn("Projects load info:", err.message);
-    if (grid) {
-      grid.innerHTML = `<div class="project-empty-card"><p style="color:var(--text-muted);">Projects load failed: ${escapeHTML(err.message)}</p></div>`;
-    }
+    if (grid) grid.innerHTML = `<div class="project-empty-card"><p style="color:var(--text-muted);">Projects load failed: ${escapeHTML(err.message)}</p></div>`;
   }
 }
 
 // ==========================================
-// 5. NOTICES & STUDY NOTES
+// 6. NOTICES & STUDY NOTES
 // ==========================================
 function renderNoticesUI() {
   const listEl = document.getElementById("noticesList");
@@ -860,9 +1522,7 @@ function renderNoticesUI() {
 async function loadNotices() {
   const listEl = document.getElementById("noticesList");
   if (!db) {
-    if (listEl) {
-      listEl.innerHTML = `<div class="notice-card"><p style="color:var(--text-muted);">firebase-backend.js-এ তোমার আসল apiKey, messagingSenderId ও appId বসাও।</p></div>`;
-    }
+    if (listEl) listEl.innerHTML = `<div class="notice-card"><p style="color:var(--text-muted);">firebase-backend.js-এ তোমার আসল apiKey, messagingSenderId ও appId বসাও।</p></div>`;
     return;
   }
   try {
@@ -871,14 +1531,12 @@ async function loadNotices() {
     renderNoticesUI();
   } catch (err) {
     console.warn("Notices load info:", err.message);
-    if (listEl) {
-      listEl.innerHTML = `<div class="notice-card"><p style="color:var(--text-muted);">Notices load failed: ${escapeHTML(err.message)}</p></div>`;
-    }
+    if (listEl) listEl.innerHTML = `<div class="notice-card"><p style="color:var(--text-muted);">Notices load failed: ${escapeHTML(err.message)}</p></div>`;
   }
 }
 
 // ==========================================
-// 6. LOAD DYNAMIC CLOUD QUESTIONS & CALCULATORS
+// 7. LOAD DYNAMIC CLOUD QUESTIONS & CALCULATORS
 // ==========================================
 async function loadAllCloudContent() {
   if (!db) return;
@@ -900,7 +1558,7 @@ async function loadAllCloudContent() {
 }
 
 // ==========================================
-// 7. COMMUNITY USER QUESTION SUBMISSION
+// 8. COMMUNITY USER QUESTION SUBMISSION
 // ==========================================
 function initUserSubmissionForm() {
   const form = document.getElementById("userSubmitQForm");
@@ -957,7 +1615,7 @@ function initUserSubmissionForm() {
 }
 
 // ==========================================
-// 8. AUTH UI (DESKTOP + MOBILE DRAWER + ACCOUNT SHEET)
+// 9. AUTH UI (DESKTOP + MOBILE DRAWER + ACCOUNT SHEET)
 // ==========================================
 function renderAccountSheet(user) {
   const sheetBody = document.getElementById("accountSheetBody");
@@ -1010,6 +1668,7 @@ function renderAccountSheet(user) {
         ${isAdmin ? `<a href="admin.html" class="sheet-link-btn sheet-admin-btn"><span>🛠 ${lang === "bn" ? "অ্যাডমিন প্যানেল" : "Admin Control Center"}</span><span>→</span></a>` : ""}
         <a href="#projects" id="sheetProjectsLink" class="sheet-link-btn"><span>🚀 ${lang === "bn" ? "প্রজেক্ট ও ভিডিও" : "Projects & Videos"}</span><span>→</span></a>
         <a href="#notices" id="sheetNoticesLink" class="sheet-link-btn"><span>📢 ${lang === "bn" ? "নোটিশ ও স্টাডি নোট" : "Notices & Study Notes"}</span><span>→</span></a>
+        <a href="#opinions" id="sheetOpinionsLink" class="sheet-link-btn"><span>💬 ${lang === "bn" ? "সবার মতামত ও রিভিউ" : "User Opinions"}</span><span>→</span></a>
         <a href="#leaderboard" id="sheetLbLink" class="sheet-link-btn"><span>🏆 ${lang === "bn" ? "গ্লোবাল লিডারবোর্ড" : "Global Leaderboard"}</span><span>→</span></a>
         <button type="button" id="sheetSubmitBtn" class="sheet-link-btn"><span>➕ ${lang === "bn" ? "নতুন প্রশ্ন পাঠান" : "Submit a Question"}</span><span>→</span></button>
         <button type="button" id="sheetLogoutBtn" class="sheet-logout-btn">
@@ -1029,7 +1688,7 @@ function renderAccountSheet(user) {
 
     sheetBody.innerHTML = `
       <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:14px;">
-        ${lang === "bn" ? "স্কোর সেভ করতে, ব্যাজ আনলক করতে এবং লিডারবোর্ডে নাম দেখতে Google দিয়ে লগইন করুন।" : "Sign in with Google to save your progress, unlock badges, and join the Global Leaderboard."}
+        ${lang === "bn" ? "স্কোর সেভ করতে, ব্যাজ আনলক করতে, লাইক ও মতামত দিতে Google দিয়ে লগইন করুন।" : "Sign in with Google to save your progress, like facts, share opinions, and join the Leaderboard."}
       </p>
 
       ${statsHTML}
@@ -1041,6 +1700,7 @@ function renderAccountSheet(user) {
         </button>
         <a href="#projects" id="sheetProjectsLink" class="sheet-link-btn"><span>🚀 ${lang === "bn" ? "প্রজেক্ট ও ভিডিও" : "Projects & Videos"}</span><span>→</span></a>
         <a href="#notices" id="sheetNoticesLink" class="sheet-link-btn"><span>📢 ${lang === "bn" ? "নোটিশ ও স্টাডি নোট" : "Notices & Study Notes"}</span><span>→</span></a>
+        <a href="#opinions" id="sheetOpinionsLink" class="sheet-link-btn"><span>💬 ${lang === "bn" ? "সবার মতামত ও রিভিউ" : "User Opinions"}</span><span>→</span></a>
         <a href="#leaderboard" id="sheetLbLink" class="sheet-link-btn"><span>🏆 ${lang === "bn" ? "গ্লোবাল লিডারবোর্ড" : "Global Leaderboard"}</span><span>→</span></a>
         <button type="button" id="sheetSubmitBtn" class="sheet-link-btn"><span>➕ ${lang === "bn" ? "নতুন প্রশ্ন পাঠান" : "Submit a Question"}</span><span>→</span></button>
       </div>
@@ -1049,7 +1709,7 @@ function renderAccountSheet(user) {
     document.getElementById("sheetLoginBtn")?.addEventListener("click", handleGoogleLogin);
   }
 
-  ["sheetProjectsLink", "sheetNoticesLink", "sheetLbLink"].forEach(id => {
+  ["sheetProjectsLink", "sheetNoticesLink", "sheetOpinionsLink", "sheetLbLink"].forEach(id => {
     document.getElementById(id)?.addEventListener("click", () => {
       window.closeCholoAccountSheet?.();
     });
@@ -1067,9 +1727,7 @@ function renderAuthUI(user) {
   const bottomAuthDot = document.getElementById("bottomAuthDot");
   const lang = getLang();
 
-  if (bottomAuthDot) {
-    bottomAuthDot.classList.toggle("hidden", !user);
-  }
+  if (bottomAuthDot) bottomAuthDot.classList.toggle("hidden", !user);
 
   if (user) {
     const safeFullName = escapeHTML(user.displayName || "User");
@@ -1140,23 +1798,30 @@ function renderAuthUI(user) {
   }
 
   renderAccountSheet(user);
+  updateOpinionModeNote();
 }
 
 // ==========================================
-// 9. SAFE INITIALIZATION & GLOBAL BRIDGE
+// 10. SAFE INITIALIZATION & GLOBAL BRIDGE
 // ==========================================
 window.CholoBackend = {
   syncScoreToCloud,
   loadLeaderboard,
   loadNotices,
   loadProjects,
+  loadOpinions,
   loadCloudFactsAndLikes,
   getFactLikeState,
   toggleFactLike,
+  toggleOpinionLike,
+  openWriteOpinionModal,
+  openAllOpinionsModal,
   refreshAuthUI: () => {
     renderAuthUI(currentUser);
     renderNoticesUI();
     renderProjectsUI();
+    renderOpinionsUI();
+    setStarRatingUI(selectedOpRating);
     window.updateCholoFactLikeUI?.(false);
   }
 };
@@ -1166,6 +1831,7 @@ function initBackend() {
   backendInitialized = true;
 
   renderAuthUI(currentUser);
+  initOpinionsUI();
 
   document.getElementById("refreshLbBtn")?.addEventListener("click", loadLeaderboard);
   document.getElementById("refreshNoticesBtn")?.addEventListener("click", loadNotices);
@@ -1229,6 +1895,8 @@ function initBackend() {
   loadLeaderboard();
   loadProjects();
   loadNotices();
+  loadOpinionSettings();
+  loadOpinions();
   loadCloudFactsAndLikes();
   loadAllCloudContent();
 
@@ -1236,7 +1904,11 @@ function initBackend() {
     onAuthStateChanged(auth, async user => {
       currentUser = user;
       renderAuthUI(user);
-      await loadUserFactLikes(user);
+      await Promise.allSettled([
+        loadUserFactLikes(user),
+        loadUserOpinionLikes(user),
+        loadOpinions()
+      ]);
       if (user) {
         await mergeCloudAndLocalScore(user);
       }
