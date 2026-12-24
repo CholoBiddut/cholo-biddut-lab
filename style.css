@@ -6557,3 +6557,212 @@ body {
     display: none;
   }
 }
+
+
+/* =========================================================
+   MOBILE & TABLET NAVBAR POLISH (<= 1024px — DESKTOP UNTOUCHED)
+   Flat Single Colors • Uniform Control Height • Logo Shifted Left
+   ========================================================= */
+@media (max-width: 1024px) {
+  .navbar .container.nav-inner {
+    width: 100%;
+    max-width: 100%;
+    min-height: 62px;
+    padding: 0 12px 0 6px;
+    gap: 8px;
+  }
+
+  /* Same logo size, shifted closer to the left edge */
+  .navbar .brand-logo {
+    margin-left: -4px;
+    flex-shrink: 0;
+  }
+
+  /* Clean right-side action cluster */
+  .navbar .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Uniform 36px height & flat single-color border across all controls */
+  .navbar #langToggle,
+  .navbar #installAppBtn,
+  .navbar #authSlot .google-login-btn {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 9px;
+    font-size: 0.79rem;
+    font-weight: 600;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .navbar #langToggle {
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+  }
+
+  .navbar #langToggle:hover,
+  .navbar #langToggle:active {
+    background: var(--brand-blue-soft);
+    color: var(--brand-blue-bright);
+    border-color: var(--brand-blue);
+  }
+
+  .navbar #themeToggle,
+  .navbar #mobileMenuBtn {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 9px;
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    flex-shrink: 0;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .navbar #themeToggle {
+    font-size: 0.96rem;
+  }
+
+  .navbar #mobileMenuBtn {
+    font-size: 1.05rem;
+  }
+
+  .navbar #themeToggle:hover,
+  .navbar #themeToggle:active,
+  .navbar #mobileMenuBtn:hover,
+  .navbar #mobileMenuBtn[aria-expanded="true"] {
+    background: var(--brand-blue-soft);
+    color: var(--brand-blue-bright);
+    border-color: var(--brand-blue);
+  }
+
+  .navbar #authSlot {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .navbar #langToggle:active,
+  .navbar #themeToggle:active,
+  .navbar #mobileMenuBtn:active,
+  .navbar #authSlot .user-chip:active {
+    transform: scale(0.95);
+  }
+
+  /* Drawer polish */
+  .mobile-nav {
+    padding: 10px 0 14px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .mobile-link {
+    padding: 10px 12px;
+    font-size: 0.95rem;
+    border-radius: 9px;
+  }
+}
+
+/* Mobile phones: match circular avatar height (36px) to sibling buttons */
+@media (max-width: 768px) {
+  .navbar #authSlot .user-chip {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 2px;
+    gap: 0;
+    border-radius: 50%;
+    background: var(--bg-card);
+    border: 1.5px solid var(--brand-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: none;
+  }
+
+  .navbar #authSlot .user-name,
+  .navbar #authSlot .admin-pill,
+  .navbar #authSlot .logout-mini {
+    display: none !important;
+  }
+
+  .navbar #authSlot .nav-avatar,
+  .navbar #authSlot .lb-avatar-fallback {
+    width: 100% !important;
+    height: 100% !important;
+    border: none !important;
+    border-radius: 50%;
+    object-fit: cover;
+    font-size: 0.85rem !important;
+  }
+
+  /* Solid opaque bottom nav & sleeker active indicator */
+  .bottom-nav {
+    background: var(--bg-card) !important;
+    border-top: 1px solid var(--border-color) !important;
+  }
+
+  .bn-item::before {
+    height: 2px;
+    width: 26px;
+    top: -5px;
+  }
+}
+
+/* Compact phones (<= 400px) */
+@media (max-width: 400px) {
+  .navbar .container.nav-inner {
+    min-height: 58px;
+    padding: 0 10px 0 4px;
+    gap: 6px;
+  }
+
+  .navbar .brand-logo {
+    margin-left: -4px;
+  }
+
+  .navbar .nav-actions {
+    gap: 5px;
+  }
+
+  .navbar #langToggle,
+  .navbar #authSlot .google-login-btn {
+    height: 34px;
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 0.75rem;
+  }
+
+  .navbar #themeToggle,
+  .navbar #mobileMenuBtn,
+  .navbar #authSlot .user-chip {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+}
