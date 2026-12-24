@@ -1579,6 +1579,16 @@ function updateScrollSpyFallback() {
     }
   });
   setActiveBottomTab(current);
+  // Sync desktop active nav link while scrolling
+  const desktopSections = ["home", "qa-arena", "calculators", "projects", "leaderboard", "notices", "opinions", "about"];
+  let desktopCurrent = "home";
+  desktopSections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= 160) desktopCurrent = id;
+  });
+  document.querySelectorAll("#desktopNav a").forEach(a => {
+    a.classList.toggle("active", a.getAttribute("href") === `#${desktopCurrent}`);
+  });
 }
 
 // ==========================================
