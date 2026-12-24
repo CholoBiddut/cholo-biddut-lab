@@ -112,6 +112,7 @@
         <a href="#projects" data-en="Projects" data-bn="প্রজেক্ট">Projects</a>
         <a href="#leaderboard" data-en="Leaderboard" data-bn="লিডারবোর্ড">Leaderboard</a>
         <a href="#notices" data-en="Notices" data-bn="নোটিশ">Notices</a>
+        <a href="#opinions" data-en="Opinions" data-bn="মতামত">Opinions</a>
         <a href="#about" data-en="About" data-bn="সম্পর্কে">About</a>
       </nav>
 
@@ -138,6 +139,7 @@
         <a href="#projects" class="mobile-link" data-en="Projects & Videos" data-bn="প্রজেক্ট ও ভিডিও">Projects &amp; Videos</a>
         <a href="#leaderboard" class="mobile-link" data-en="Leaderboard" data-bn="লিডারবোর্ড">Leaderboard</a>
         <a href="#notices" class="mobile-link" data-en="Notices & Study Notes" data-bn="নোটিশ ও স্টাডি নোট">Notices &amp; Study Notes</a>
+        <a href="#opinions" class="mobile-link" data-en="Opinions &amp; Feedback" data-bn="মতামত ও ফিডব্যাক">Opinions &amp; Feedback</a>
         <a href="#about" class="mobile-link" data-en="About & Socials" data-bn="সম্পর্কে ও সোশ্যাল মিডিয়া">About &amp; Socials</a>
         <button type="button" id="mobileInstallAppBtn" class="pill-btn install-btn hidden" style="width:100%; margin-top:6px;" data-en="📲 Install App" data-bn="📲 অ্যাপ ইনস্টল করুন">📲 Install App</button>
         <div class="mobile-socials">
@@ -870,6 +872,67 @@
       <p>Interactive Electronics, Electrical Engineering, C, C++, and Python learning platform featuring bilingual Q&amp;A quizzes, Visual Resistor Color Code Decoder, Ohm's Law, LED Resistor, Voltage Divider, IC 555 Timer, Transformer, Battery Backup, LM317 Regulator calculators, and Arduino UNO/Nano &amp; ESP32 pinout guides.</p>
     </div>
   </noscript>
+
+
+  <!-- Community Opinions & Feedback (Fixed-Height Swipe Carousel + View All Modal) -->
+  <section id="opinions" class="section reveal">
+    <div class="container">
+      <div class="section-top-flex op-header-flex">
+        <div style="min-width:0;">
+          <span class="mono section-index" data-en="COMMUNITY VOICES" data-bn="ব্যবহারকারীদের মতামত">COMMUNITY VOICES</span>
+          <h2 class="section-title">
+            <span data-en="User" data-bn="সবার">User</span>
+            <span class="accent" data-en="Opinions." data-bn="মতামত।">Opinions.</span>
+          </h2>
+          <div class="op-stats-strip mono">
+            <span class="op-stat-chip rating-chip">★ <strong id="opAvgRating">—</strong></span>
+            <span class="op-stat-chip"><strong id="opTotalCount">0</strong> <span data-en="opinions" data-bn="মতামত">opinions</span></span>
+            <span class="op-stat-chip like-stat-chip">♥ <strong id="opTotalLikes">0</strong></span>
+          </div>
+        </div>
+
+        <div class="op-header-actions">
+          <button type="button" id="openWriteOpinionBtn" class="btn-primary op-write-btn">
+            <span data-en="+ Write Opinion" data-bn="+ মতামত লিখুন">+ Write Opinion</span>
+          </button>
+          <button type="button" id="openAllOpinionsBtn" class="proj-view-toggle mono">
+            <span data-en="⊞ All" data-bn="⊞ সবগুলো">⊞ All</span> (<span id="allOpBtnCount">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Filter Pills -->
+      <div class="toolbar op-toolbar">
+        <div class="filter-group" id="opinionFilters">
+          <button type="button" class="filter-pill op-filter active" data-op-filter="all" data-en="Top" data-bn="সেরা">Top</button>
+          <button type="button" class="filter-pill op-filter" data-op-filter="latest" data-en="Latest" data-bn="নতুন">Latest</button>
+          <button type="button" class="filter-pill op-filter" data-op-filter="REVIEW" data-en="Reviews" data-bn="রিভিউ">Reviews</button>
+          <button type="button" class="filter-pill op-filter" data-op-filter="SUGGESTION" data-en="Ideas" data-bn="পরামর্শ">Ideas</button>
+          <button type="button" class="filter-pill op-filter" data-op-filter="BUG" data-en="Bugs" data-bn="সমস্যা">Bugs</button>
+        </div>
+      </div>
+
+      <!-- Single-Row Fixed-Height Horizontal Swipe Carousel -->
+      <div class="op-carousel-shell">
+        <button type="button" id="opPrevBtn" class="proj-nav-arrow prev hidden" aria-label="Previous opinion">‹</button>
+
+        <div id="opinionsTrack" class="opinions-track" role="region" aria-label="User Opinions Carousel">
+          <div class="op-empty-card">
+            <p class="mono" style="color:var(--text-muted);">Loading opinions...</p>
+          </div>
+        </div>
+
+        <button type="button" id="opNextBtn" class="proj-nav-arrow next hidden" aria-label="Next opinion">›</button>
+      </div>
+
+      <div id="opCarouselControls" class="proj-carousel-controls hidden">
+        <span class="proj-swipe-hint mono" data-en="← Swipe →" data-bn="← সোয়াইপ →">← Swipe →</span>
+        <div id="opDots" class="proj-dots" aria-label="Opinion slide indicators"></div>
+        <span id="opCounter" class="proj-counter mono">1 / 1</span>
+      </div>
+    </div>
+  </section>
+  
   
   <!-- Section 05: About & Social Media Section -->
   <section id="about" class="section about-section reveal">
@@ -1099,6 +1162,103 @@
     </div>
   </div>
 
+
+
+  <!-- =========================================================
+       MODAL 4: WRITE AN OPINION
+       ========================================================= -->
+  <div id="writeOpinionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Write Opinion">
+    <div class="modal-box op-modal-box">
+      <div class="modal-top">
+        <div>
+          <span class="mono section-index" style="margin:0;" data-en="SHARE YOUR OPINION" data-bn="মতামত শেয়ার করুন">SHARE YOUR OPINION</span>
+          <h3 style="font-size:1.25rem; margin-top:2px;" data-en="Tell us what you think" data-bn="ওয়েবসাইটটি কেমন লাগলো জানান">Tell us what you think</h3>
+        </div>
+        <button type="button" id="closeWriteOpinionBtn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+
+      <form id="writeOpinionForm">
+        <div class="input-row">
+          <label for="opCategorySelect" data-en="Topic / Category" data-bn="মতামতের ধরন">Topic / Category</label>
+          <select id="opCategorySelect" required>
+            <option value="REVIEW">Review (রিভিউ)</option>
+            <option value="SUGGESTION">Suggestion / Idea (পরামর্শ)</option>
+            <option value="PRAISE">Appreciation (প্রশংসা)</option>
+            <option value="BUG">Bug / Issue (সমস্যা জানান)</option>
+          </select>
+        </div>
+
+        <div class="input-row">
+          <label data-en="Star Rating (Optional)" data-bn="রেটিং দিন (ঐচ্ছিক)">Star Rating (Optional)</label>
+          <div class="op-star-row">
+            <div class="op-star-picker" id="opStarPicker" role="group" aria-label="Star rating">
+              <button type="button" class="op-star-btn" data-star="1" aria-label="1 star">★</button>
+              <button type="button" class="op-star-btn" data-star="2" aria-label="2 stars">★</button>
+              <button type="button" class="op-star-btn" data-star="3" aria-label="3 stars">★</button>
+              <button type="button" class="op-star-btn" data-star="4" aria-label="4 stars">★</button>
+              <button type="button" class="op-star-btn" data-star="5" aria-label="5 stars">★</button>
+            </div>
+            <span id="opRatingLabel" class="mono op-rating-lbl">No rating</span>
+            <button type="button" id="opStarClearBtn" class="mini-reset hidden">Clear</button>
+          </div>
+        </div>
+
+        <div class="input-row">
+          <div class="op-label-split">
+            <label for="opTextInput" data-en="Your Opinion *" data-bn="আপনার মতামত *">Your Opinion *</label>
+            <span id="opCharCount" class="mono op-char-count">0 / 400</span>
+          </div>
+          <textarea id="opTextInput" class="modal-textarea op-textarea" maxlength="400" minlength="3" placeholder="ওয়েবসাইটের কোন ফিচারটি ভালো লেগেছে বা নতুন কী যুক্ত করলে ভালো হয় তা লিখুন..." required></textarea>
+        </div>
+
+        <p id="opModeNote" class="op-mode-note"></p>
+
+        <button type="submit" id="submitOpinionBtn" class="btn-primary" style="width:100%;">
+          <span data-en="Post Opinion" data-bn="মতামত পোস্ট করুন">Post Opinion</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: ALL OPINIONS BROWSER (Fixed Height, Never Stretches Page)
+       ========================================================= -->
+  <div id="allOpinionsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="All Opinions">
+    <div class="modal-box op-all-modal-box">
+      <div class="modal-top op-all-modal-top">
+        <div>
+          <span class="mono section-index" style="margin:0;" data-en="ALL COMMUNITY OPINIONS" data-bn="সকল মতামত">ALL COMMUNITY OPINIONS</span>
+          <h3 style="font-size:1.2rem; margin-top:2px;" data-en="Browse &amp; Like Opinions" data-bn="মতামত পড়ুন ও লাইক দিন">Browse &amp; Like Opinions</h3>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" id="modalWriteOpBtn" class="btn-primary op-modal-write-mini">+ Write</button>
+          <button type="button" id="closeAllOpinionsBtn" class="icon-btn" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <div class="op-all-controls">
+        <input type="text" id="allOpSearchInput" class="op-all-search" placeholder="Search opinions or names..." />
+        <select id="allOpCategoryFilter" class="op-all-select" aria-label="Filter by category">
+          <option value="all">All Types</option>
+          <option value="REVIEW">Reviews</option>
+          <option value="SUGGESTION">Suggestions</option>
+          <option value="PRAISE">Praise</option>
+          <option value="BUG">Bugs</option>
+        </select>
+        <select id="allOpSortSelect" class="op-all-select" aria-label="Sort opinions">
+          <option value="likes">Most Liked</option>
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+        </select>
+      </div>
+
+      <div id="allOpinionsList" class="op-all-scroll-list"></div>
+
+      <div id="allOpLoadMoreWrap" class="op-load-more-wrap hidden">
+        <button type="button" id="allOpLoadMoreBtn" class="pill-btn mono">Load More</button>
+      </div>
+    </div>
+  </div>
   
 
   <!-- =========================================================
