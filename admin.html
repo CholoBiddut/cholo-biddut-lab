@@ -38,7 +38,6 @@
       font-size: 1.55rem;
     }
 
-    /* Keep Admin Logout always visible even on small phones */
     #adminLogoutBtn {
       display: inline-flex !important;
       align-items: center;
@@ -55,7 +54,7 @@
       min-height: 38px;
     }
 
-    /* Tabs */
+    /* Navigation Tabs */
     .admin-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -183,6 +182,7 @@
       width: 18px;
       height: 18px;
       accent-color: var(--brand-blue);
+      flex-shrink: 0;
     }
 
     .options-editor {
@@ -230,7 +230,7 @@
       border-color: var(--brand-blue);
     }
 
-    /* Card Items */
+    /* List Items */
     .q-list-item {
       background: var(--bg-input);
       border: 1px solid var(--border-color);
@@ -242,6 +242,11 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
+    }
+
+    .q-list-item.op-list-item {
+      flex-direction: column;
+      align-items: stretch;
     }
 
     .q-list-meta {
@@ -318,6 +323,60 @@
       color: var(--brand-blue-bright);
     }
 
+    .op-admin-filter.active {
+      background: var(--brand-blue);
+      color: #ffffff;
+      border-color: var(--brand-blue);
+    }
+
+    .op-admin-reply-preview {
+      font-size: 0.83rem;
+      color: var(--text-main);
+      background: var(--brand-blue-soft);
+      border-left: 3px solid var(--brand-blue);
+      padding: 7px 10px;
+      border-radius: 6px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .op-admin-reply-preview strong {
+      color: var(--brand-blue-bright);
+    }
+
+    .op-reply-editor {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    .op-reply-textarea {
+      width: 100%;
+      min-height: 76px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      resize: vertical;
+      outline: none;
+    }
+
+    .op-reply-textarea:focus {
+      border-color: var(--brand-blue);
+    }
+
+    .op-mod-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
     /* YouTube Thumbnail Preview */
     .yt-preview-box {
       display: flex;
@@ -361,6 +420,10 @@
 
     .users-kpi-grid.kpi-grid-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .users-kpi-grid.kpi-grid-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .kpi-box {
@@ -477,6 +540,10 @@
         grid-template-columns: 1fr;
       }
 
+      .users-kpi-grid.kpi-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
       .opt-letter-badge {
         width: 40px;
         height: 32px;
@@ -491,7 +558,8 @@
       .field-group textarea,
       .options-editor input,
       .users-toolbar input,
-      .users-toolbar select {
+      .users-toolbar select,
+      .op-reply-textarea {
         font-size: 16px;
       }
     }
@@ -562,7 +630,7 @@
           </div>
         </div>
 
-        <!-- 7 Navigation Tabs -->
+        <!-- 8 Navigation Tabs -->
         <div class="admin-tabs" role="tablist">
           <button type="button" class="admin-tab-btn active" data-tab="tabQuestions" role="tab">1. Questions</button>
           <button type="button" class="admin-tab-btn" data-tab="tabPending" role="tab">
@@ -578,6 +646,9 @@
           </button>
           <button type="button" class="admin-tab-btn" data-tab="tabFacts" role="tab">
             7. Facts &amp; Myths <span id="factsCountBadge" class="pending-badge">0</span>
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="tabOpinions" role="tab">
+            8. Opinions <span id="opinionsCountBadge" class="pending-badge">0</span>
           </button>
         </div>
 
@@ -797,7 +868,6 @@
                 </div>
               </div>
 
-              <!-- Live Thumbnail Preview -->
               <div id="pThumbPreviewBox" class="yt-preview-box hidden">
                 <img id="pThumbPreviewImg" class="yt-preview-img" src="" alt="Thumbnail preview" />
                 <div style="flex:1; min-width:180px;">
@@ -1066,6 +1136,48 @@
             <div id="builtinLikesSummary"></div>
           </div>
         </div>
+
+        <!-- =========================================================
+             TAB 8: OPINIONS & COMMENTS MODERATION
+             ========================================================= -->
+        <div id="tabOpinions" class="admin-tab-panel hidden">
+          <div class="admin-card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+              <div>
+                <h3>User Opinions &amp; Moderation</h3>
+                <p style="color:var(--text-muted); font-size:0.86rem;">Approve, hide, pin, reply to, or delete user opinions and control whether new posts go live immediately.</p>
+              </div>
+              <button type="button" id="refreshOpinionsBtn" class="pill-btn mono">↻ Refresh</button>
+            </div>
+
+            <div class="options-editor op-mod-strip">
+              <label class="check-label" style="margin:0;">
+                <input type="checkbox" id="opRequireApprovalToggle" />
+                <span>Require Admin Approval before publishing new opinions</span>
+              </label>
+              <span id="opModStatusText" class="legacy-tag mono">MODE: AUTO-PUBLISH</span>
+            </div>
+
+            <div class="users-kpi-grid kpi-grid-4 mono">
+              <div class="kpi-box"><div class="kpi-label">TOTAL</div><div class="kpi-val" id="kpiTotalOps">0</div></div>
+              <div class="kpi-box"><div class="kpi-label">PENDING</div><div class="kpi-val" id="kpiPendingOps">0</div></div>
+              <div class="kpi-box"><div class="kpi-label">HIDDEN</div><div class="kpi-val" id="kpiHiddenOps">0</div></div>
+              <div class="kpi-box"><div class="kpi-label">TOTAL LIKES</div><div class="kpi-val" id="kpiTotalOpLikes">0</div></div>
+            </div>
+
+            <div class="users-toolbar">
+              <input type="text" id="opAdminSearch" placeholder="Search by author, opinion text, or reply..." />
+              <div class="action-btn-group" id="opAdminFilters">
+                <button type="button" class="btn-mini-action op-admin-filter active" data-filter="all">All</button>
+                <button type="button" class="btn-mini-action op-admin-filter" data-filter="pending">Pending</button>
+                <button type="button" class="btn-mini-action op-admin-filter" data-filter="approved">Live</button>
+                <button type="button" class="btn-mini-action op-admin-filter" data-filter="hidden">Hidden</button>
+              </div>
+            </div>
+
+            <div id="adminOpinionsList"></div>
+          </div>
+        </div>
       </div>
     </div>
   </main>
@@ -1084,6 +1196,8 @@
       collection,
       addDoc,
       getDocs,
+      getDoc,
+      setDoc,
       deleteDoc,
       updateDoc,
       doc
@@ -1163,6 +1277,9 @@
     let editingNoticeId = null;
     let editingFactId = null;
     let allUsersCache = [];
+    let adminOpinionsCache = [];
+    let adminOpinionLikesMap = new Map();
+    let adminOpFilterStatus = "all";
 
     function showConfigWarning(msg) {
       document.getElementById("loadingBox")?.classList.add("hidden");
@@ -1308,7 +1425,8 @@
           loadCloudProjects(),
           loadCloudNotices(),
           loadAdminUsers(),
-          loadCloudFacts()
+          loadCloudFacts(),
+          loadAdminOpinions()
         ]);
       });
     }
@@ -2237,6 +2355,232 @@
       } catch (err) {
         list.innerHTML = `<p style="color:var(--danger);">Error loading facts: ${escapeHTML(err.message)}</p>`;
       }
+    }
+
+    // ==========================================
+    // TAB 8: OPINIONS & COMMENTS MODERATION
+    // ==========================================
+    function syncOpModStatusUI(requireApproval) {
+      const toggle = document.getElementById("opRequireApprovalToggle");
+      const badge = document.getElementById("opModStatusText");
+      if (toggle) toggle.checked = Boolean(requireApproval);
+      if (badge) {
+        badge.textContent = requireApproval ? "MODE: APPROVAL REQUIRED" : "MODE: AUTO-PUBLISH";
+      }
+    }
+
+    document.getElementById("opRequireApprovalToggle")?.addEventListener("change", async e => {
+      if (!db) return;
+      const reqApproval = Boolean(e.target.checked);
+      try {
+        await setDoc(
+          doc(db, "site_settings", "opinions"),
+          {
+            requireApproval: reqApproval,
+            updatedAt: new Date().toISOString()
+          },
+          { merge: true }
+        );
+        syncOpModStatusUI(reqApproval);
+        toast(reqApproval ? "Manual approval enabled." : "Auto-publish enabled.");
+      } catch (err) {
+        e.target.checked = !reqApproval;
+        toast("Setting update failed: " + err.message, "err");
+      }
+    });
+
+    document.getElementById("refreshOpinionsBtn")?.addEventListener("click", loadAdminOpinions);
+    document.getElementById("opAdminSearch")?.addEventListener("input", renderAdminOpinionsList);
+
+    document.querySelectorAll("#opAdminFilters .op-admin-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#opAdminFilters .op-admin-filter").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        adminOpFilterStatus = btn.dataset.filter || "all";
+        renderAdminOpinionsList();
+      });
+    });
+
+    async function loadAdminOpinions() {
+      const list = document.getElementById("adminOpinionsList");
+      if (!list || !db) return;
+      list.innerHTML = `<p class="mono" style="color:var(--text-muted);">Loading opinions...</p>`;
+
+      try {
+        const [opsSnap, statsSnap, settingSnap] = await Promise.all([
+          getDocs(collection(db, "opinions")),
+          getDocs(collection(db, "opinion_stats")),
+          getDoc(doc(db, "site_settings", "opinions"))
+        ]);
+
+        syncOpModStatusUI(settingSnap.exists() && settingSnap.data()?.requireApproval === true);
+
+        adminOpinionLikesMap = new Map();
+        let totalLikes = 0;
+        statsSnap.forEach(d => {
+          const c = Math.max(0, Number(d.data()?.count) || 0);
+          adminOpinionLikesMap.set(d.id, c);
+          totalLikes += c;
+        });
+
+        adminOpinionsCache = opsSnap.docs
+          .map(d => ({ docId: d.id, ...d.data() }))
+          .sort((a, b) => {
+            if (Boolean(b.isPinned) !== Boolean(a.isPinned)) return b.isPinned ? 1 : -1;
+            if ((a.status === "pending") !== (b.status === "pending")) return a.status === "pending" ? -1 : 1;
+            return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+          });
+
+        const pendingCount = adminOpinionsCache.filter(o => o.status === "pending").length;
+        const hiddenCount = adminOpinionsCache.filter(o => o.status === "hidden").length;
+
+        document.getElementById("opinionsCountBadge").textContent = pendingCount > 0 ? pendingCount : adminOpinionsCache.length;
+        document.getElementById("kpiTotalOps").textContent = adminOpinionsCache.length;
+        document.getElementById("kpiPendingOps").textContent = pendingCount;
+        document.getElementById("kpiHiddenOps").textContent = hiddenCount;
+        document.getElementById("kpiTotalOpLikes").textContent = totalLikes;
+
+        renderAdminOpinionsList();
+      } catch (err) {
+        list.innerHTML = `<p style="color:var(--danger);">Error loading opinions: ${escapeHTML(err.message)}</p>`;
+      }
+    }
+
+    function renderAdminOpinionsList() {
+      const list = document.getElementById("adminOpinionsList");
+      if (!list) return;
+      const q = (document.getElementById("opAdminSearch")?.value || "").trim().toLowerCase();
+
+      const filtered = adminOpinionsCache
+        .filter(o => adminOpFilterStatus === "all" || o.status === adminOpFilterStatus)
+        .filter(o => !q || `${o.authorName || ""} ${o.text || ""} ${o.adminReply || ""}`.toLowerCase().includes(q));
+
+      if (!filtered.length) {
+        list.innerHTML = `<p style="color:var(--text-muted);">No opinions found for this filter.</p>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      filtered.forEach(op => {
+        const likes = adminOpinionLikesMap.get(op.docId) || 0;
+        const ratingTxt = Number(op.rating) > 0 ? `★ ${op.rating}/5` : "No rating";
+        const statusUpper = String(op.status || "approved").toUpperCase();
+        const approveLabel = op.status === "hidden" ? "Show" : "Approve";
+
+        const div = document.createElement("div");
+        div.className = "q-list-item op-list-item";
+
+        div.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px;">
+            <div style="flex:1; min-width:240px;">
+              <div class="q-list-meta mono">
+                ${escapeHTML(op.category || "REVIEW")} • ${escapeHTML(ratingTxt)} • ${escapeHTML(statusUpper)}
+                ${op.isPinned ? " • PINNED" : ""} • ❤ ${likes} • ${escapeHTML(formatDateTime(op.createdAt))}
+              </div>
+              <strong style="display:block; margin-bottom:4px;">${escapeHTML(op.authorName || "Learner")}</strong>
+              <p style="font-size:0.9rem; color:var(--text-main); margin:0 0 6px; line-height:1.5; word-break:break-word;">${escapeHTML(op.text || "").replace(/\n/g, "<br />")}</p>
+              ${op.adminReply ? `<div class="op-admin-reply-preview"><strong>Admin Reply:</strong> ${escapeHTML(op.adminReply).replace(/\n/g, "<br />")}</div>` : ""}
+            </div>
+            <div class="action-btn-group">
+              ${op.status !== "approved" ? `<button type="button" class="btn-approve btn-op-approve">${approveLabel}</button>` : ""}
+              ${op.status !== "hidden" ? `<button type="button" class="btn-mini-action btn-op-hide">Hide</button>` : ""}
+              <button type="button" class="btn-mini-action btn-op-pin">${op.isPinned ? "Unpin" : "Pin"}</button>
+              <button type="button" class="btn-mini-action btn-op-reply-toggle">${op.adminReply ? "Edit Reply" : "Reply"}</button>
+              <button type="button" class="btn-delete btn-op-del">Delete</button>
+            </div>
+          </div>
+          <div class="op-reply-editor hidden">
+            <textarea class="op-reply-textarea" placeholder="Write official reply as Cholo Biddut Lab..."></textarea>
+            <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-approve btn-op-save-reply">Save Reply</button>
+              ${op.adminReply ? `<button type="button" class="btn-delete btn-op-clear-reply">Remove Reply</button>` : ""}
+              <button type="button" class="btn-mini-action btn-op-cancel-reply">Cancel</button>
+            </div>
+          </div>
+        `;
+
+        const replyTextarea = div.querySelector(".op-reply-textarea");
+        if (replyTextarea) replyTextarea.value = op.adminReply || "";
+
+        div.querySelector(".btn-op-approve")?.addEventListener("click", async () => {
+          try {
+            await updateDoc(doc(db, "opinions", op.docId), { status: "approved", updatedAt: new Date().toISOString() });
+            toast(op.status === "hidden" ? "Opinion is live again!" : "Opinion approved & live!");
+            await loadAdminOpinions();
+          } catch (err) {
+            toast("Failed: " + err.message, "err");
+          }
+        });
+
+        div.querySelector(".btn-op-hide")?.addEventListener("click", async () => {
+          try {
+            await updateDoc(doc(db, "opinions", op.docId), { status: "hidden", isPinned: false, updatedAt: new Date().toISOString() });
+            toast("Opinion hidden.");
+            await loadAdminOpinions();
+          } catch (err) {
+            toast("Failed: " + err.message, "err");
+          }
+        });
+
+        div.querySelector(".btn-op-pin").addEventListener("click", async () => {
+          try {
+            await updateDoc(doc(db, "opinions", op.docId), { isPinned: !op.isPinned, updatedAt: new Date().toISOString() });
+            toast(op.isPinned ? "Unpinned." : "Pinned to front!");
+            await loadAdminOpinions();
+          } catch (err) {
+            toast("Failed: " + err.message, "err");
+          }
+        });
+
+        const replyBox = div.querySelector(".op-reply-editor");
+        div.querySelector(".btn-op-reply-toggle").addEventListener("click", () => {
+          replyBox.classList.toggle("hidden");
+        });
+        div.querySelector(".btn-op-cancel-reply").addEventListener("click", () => {
+          replyBox.classList.add("hidden");
+        });
+        div.querySelector(".btn-op-save-reply").addEventListener("click", async () => {
+          const text = (replyTextarea?.value || "").trim();
+          try {
+            await updateDoc(doc(db, "opinions", op.docId), {
+              adminReply: text,
+              adminReplyAt: text ? new Date().toISOString() : "",
+              updatedAt: new Date().toISOString()
+            });
+            toast(text ? "Reply saved!" : "Reply cleared.");
+            await loadAdminOpinions();
+          } catch (err) {
+            toast("Failed: " + err.message, "err");
+          }
+        });
+        div.querySelector(".btn-op-clear-reply")?.addEventListener("click", async () => {
+          try {
+            await updateDoc(doc(db, "opinions", op.docId), {
+              adminReply: "",
+              adminReplyAt: "",
+              updatedAt: new Date().toISOString()
+            });
+            toast("Reply removed.");
+            await loadAdminOpinions();
+          } catch (err) {
+            toast("Failed: " + err.message, "err");
+          }
+        });
+
+        div.querySelector(".btn-op-del").addEventListener("click", async () => {
+          if (!confirm("Delete this opinion permanently?")) return;
+          try {
+            await deleteDoc(doc(db, "opinions", op.docId));
+            await deleteDoc(doc(db, "opinion_stats", op.docId)).catch(() => {});
+            toast("Opinion deleted.");
+            await loadAdminOpinions();
+          } catch (err) {
+            toast("Delete failed: " + err.message, "err");
+          }
+        });
+
+        list.appendChild(div);
+      });
     }
   </script>
 </body>
