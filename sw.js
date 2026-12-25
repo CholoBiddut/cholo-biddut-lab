@@ -1,4 +1,4 @@
-const CACHE_NAME = "cholo-biddut-pwa-v16";
+const CACHE_NAME = "cholo-biddut-pwa-v17";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,7 +6,8 @@ const ASSETS = [
   "./app.js",
   "./questions.js",
   "./CholoBiddut.png",
-  "./CB.jpg"
+  "./cb-192.png",
+  "./cb-512.png",
   "./manifest.json"
 ];
 
