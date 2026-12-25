@@ -1,26 +1,25 @@
 {
-  "name": "Cholo Biddut | Electronics & Programming Lab",
+  "name": "Cholo Biddut Lab",
   "short_name": "Cholo Biddut",
-  "description": "Interactive Electronics, C/C++, Python Q&A, Circuit Calculators, Pinouts & Code Templates.",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#f4f7fb",
-  "theme_color": "#0b74de",
-  "icons": [
-    "name": "Cholo Biddut Lab",
-  "short_name": "Cholo Biddut",
+  "description": "Learn Electronics, C/C++, and Python with bilingual Q&A, Timed Quiz Scorecards, Circuit Calculators, and Projects.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#f4f7fb",
   "theme_color": "#0b74de",
   "icons": [
     {
-      "src": "./CB.jpg",
-      "sizes": "2048x2048",
-      "type": "image/jpeg",
+      "src": "./cb-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./cb-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
-  ]
   ]
 }
